@@ -258,6 +258,24 @@ The existing BPMN accepts a starter name, start date and remote flag, rather tha
 
 The main result is the semantic bridge: a business capability selects entities and requirements from the subject, an existing executable process realizes its work, workspaces expose that work in context, and contracts connect it to business systems. AI integrates what is available and generates only the missing functionality.
 
+### 4.9 Extended HR demo context: workforce, projects and clients
+
+The current demo model, as described by the product owner, also includes Skills, Projects, Clients, Contacts and Responsibilities. The preceding onboarding and leave examples are therefore intentionally narrow slices of a broader operational environment, not its complete scope.
+
+| Concept | Canonical knowledge to select | Operational role |
+|---|---|---|
+| Skill | [Skill](model/subjects/workforce/worker/skill.md), [Worker Skill](model/subjects/workforce/worker/worker-skill.md) | Resource capabilities and qualifications for work. |
+| Project | [Project](model/subjects/work/project/project.md) | Target of project-related work; provides context for deliverables and assignments. |
+| Client | [Customer](model/subjects/party/party/customer.md) where the client is a customer; otherwise the appropriate Party Role | Target or business context for projects and service work. |
+| Contact | Person, Party Role, and [Party Contact](model/subjects/party/contact-mechanism/party-contact.md), according to the meaning of the contact record | Client relationship and communication context. |
+| Responsibility | A relationship between a resource or role and the target for which it is accountable; [Assignment](model/subjects/work/work-effort/assignment.md) supplies related work-allocation semantics | Determines accountability and can inform task assignment and workspace scope. |
+
+A responsibility for a Target is distinct from an assignment to perform a particular Work item. Neither requires duplicating the Employee identity. The exact responsibility mapping is a metamodel question, not a claim that Assignment is an equivalent canonical concept.
+
+For illustration, a client sponsors a project, a contact participates in the client relationship, employees possess skills, and employees or teams hold responsibilities for targets. Project work can require skills and be assigned to suitable resources. A manager's workspace can expose both the people and projects within their responsibility; a project workspace exposes the project's client, contacts, work and assigned people. All use shared contracts and authoritative providers. These are proposed composition relationships; the demo's precise implementation and cardinalities have not been inspected in this exercise.
+
+This broader scope provides a useful illustration of horizontal reuse: the same Target, Work, Resource, Workspace, Contract and Connector concepts serve HR and project management together. No separate application boundary or duplicated workforce model is needed.
+
 ## 5. Example: Engineering management
 
 An engineering company manages projects and deliverables using a common business model.
