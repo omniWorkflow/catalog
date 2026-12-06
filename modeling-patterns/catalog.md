@@ -25,6 +25,7 @@ The [coherent industry model](../model/README.md) supplies reusable concept defi
 | **Work Queue** | Work awaits selection or assignment by eligible workers | Work item, queue, eligibility, priority, claim/assignment |
 | **Party / Role** | A person or organization participates in different capacities | Party, role, participation, relationship |
 | **Audit / History** | Significant actions or changes must be traceable | Event/change, actor, timestamp, subject, before/after context |
+| **[Workspace](workspace.md)** | Participants need contextual views, actions and work across business objects or providers | Participant, scope, views, actions, contracts, policies |
 | **Workflow** | Activities require sequencing, branching, waiting, coordination, parallelism, or human work | Activities, transitions, conditions, events, work steps |
 | **Recurring Service** | A service need repeats by cadence, quantity, condition, or trigger and generates future service demand | Service plan, recurrence, demand generation, continuity, completion |
 | **Constraint-Based Scheduling** | Demand must be matched to limited resources subject to time, capability, location, capacity, equipment, or team constraints | Demand, resource, requirement, availability, constraint, assignment, optimization |
@@ -96,5 +97,5 @@ The AI reconciles these bindings into one canonical model.
 
 Full pattern definitions should follow [pattern-anatomy.md](pattern-anatomy.md).
 
-See [Recurring Service and Constraint-Based Scheduling](service-scheduling.md) for the reusable scheduling pattern.
+See [Workspace](workspace.md) for the cross-industry interaction pattern and [Recurring Service and Constraint-Based Scheduling](service-scheduling.md) for the reusable scheduling pattern.
 

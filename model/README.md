@@ -49,6 +49,8 @@ The files in `industry-patterns/` provide business context, variants, modeling q
 
 [Modeling patterns](../modeling-patterns/catalog.md) bind their abstract roles to the canonical model. [Data Migration](../modeling-patterns/data-migration.md), formerly the Legacy Conversion domain, describes a migration project rather than the business; identity, ownership, and data quality are in the Information Governance subject.
 
+[Workspace](../modeling-patterns/workspace.md) is a cross-industry interaction pattern over selected business objects, work and resources. Workspace definitions are first-class composition artifacts, distinct from canonical subject-owned business entities; specific UI and provider bindings remain environment-specific.
+
 ## Composition
 
 1. Understand the business goal and required capabilities.

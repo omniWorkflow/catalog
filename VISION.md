@@ -101,6 +101,8 @@ OWM supplies the generic work-management concepts; OWF orchestrates the executab
 
 ### 4.3 Workspace: a first-class interaction model
 
+The [Workspace modeling pattern](modeling-patterns/workspace.md) defines the reusable metamodel for this interaction layer.
+
 A workspace defines a participant's business context and the UIs, views, actions, capabilities and contracts available within that context. It is not a new data silo, nor a fourth operational tower. Multiple workspaces may operate on the same Targets, Work and Resources.
 
 | Workspace | Scope | UI components and actions |

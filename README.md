@@ -26,6 +26,7 @@ The industry patterns adapt recurring business concepts inspired by *The Data Mo
 | Business rule | A constraint, decision or invariant governing business behavior. |
 | Business role | A responsibility or capacity in which a participant acts. |
 | Use case | An interaction that achieves a business objective, with preconditions, outcomes and alternatives. |
+| Workspace | A first-class, cross-industry interaction definition composing scope, UIs, actions and contracts; see [Workspace pattern](modeling-patterns/workspace.md). |
 | Business process | Coordinated behavior that achieves a business outcome by acting on business entities and realizing requirements. |
 | Policy | A configurable rule or governance mechanism controlling how work or decisions are carried out. |
 | Scenario | Concrete circumstances and expected business outcomes used to establish or verify behavior. |
@@ -41,7 +42,12 @@ flowchart TD
     P[Modeling pattern] -->|binds to| E
     B[Business process] -->|acts on| E
     B -->|realizes| R
+    W[Workspace] -->|presents| E
+    W -->|exposes work and actions| B
+    W -->|uses| C[Shared contracts]
+    B -->|uses| C
     B -->|governed by| G[Policies]
+    W -->|scoped by| G
     B -->|implemented by| X[Executable artifacts]
     T[Business scenarios] -->|verify| B
 ```
@@ -56,7 +62,7 @@ The catalog supports discovery, assessment, composition, realization and verific
 | Work | Represents manual and process-generated cases, tasks and other work. |
 | Resource | Represents people, groups or other capacity that can perform work. |
 | Responsibility | Links an internal or external participant to a target in an accountable capacity. Distinct from assignment to a work item. |
-| Workspace | First-class interaction model composed of UIs, scope, views, actions and capabilities over the three towers. |
+| [Workspace](modeling-patterns/workspace.md) | First-class interaction model composed of UIs, scope, views, actions and capabilities over the three towers. |
 | Contract | Declares a business-facing interface shared by workspaces, workflows and functional components. |
 | Connector | Adapts communication with an existing system or tool; a binding selects the provider. |
 
