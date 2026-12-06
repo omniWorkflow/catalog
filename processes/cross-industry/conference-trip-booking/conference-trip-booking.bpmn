@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ConferenceTripBooking_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:error id="Error_SOLD_OUT" name="SOLD_OUT" errorCode="SOLD_OUT" />
+  <bpmn:error id="Error_NO_FLIGHT" name="NO_FLIGHT" errorCode="NO_FLIGHT" />
+  <bpmn:error id="Error_HOTEL_FULL" name="HOTEL_FULL" errorCode="HOTEL_FULL" />
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Conference Trip Booking" processRef="ConferenceTripBooking" /></bpmn:collaboration>
+  <bpmn:process id="ConferenceTripBooking" name="Conference Trip Booking" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Register</bpmn:flowNodeRef><bpmn:flowNodeRef>SoldOut</bpmn:flowNodeRef><bpmn:flowNodeRef>NoPlace</bpmn:flowNodeRef><bpmn:flowNodeRef>Fly</bpmn:flowNodeRef><bpmn:flowNodeRef>NoFlight</bpmn:flowNodeRef><bpmn:flowNodeRef>Stay</bpmn:flowNodeRef><bpmn:flowNodeRef>Full</bpmn:flowNodeRef><bpmn:flowNodeRef>CancelFlight</bpmn:flowNodeRef><bpmn:flowNodeRef>CancelPlace</bpmn:flowNodeRef><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef><bpmn:flowNodeRef>Unwound</bpmn:flowNodeRef><bpmn:flowNodeRef>Itinerary</bpmn:flowNodeRef><bpmn:flowNodeRef>Booked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_TravelDesk" name="Travel Desk"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef><bpmn:flowNodeRef>Another</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A trip to a conference is booked in order: the conference place, then the flight, then the hotel; when the hotel is full the travel desk may pick another; if a later booking cannot be made the earlier ones are cancelled in reverse order and the traveller told.</bpmn:documentation>
+    <bpmn:startEvent id="Asked" name="Trip asked for"><bpmn:extensionElements><camunda:formData><camunda:formField id="traveller" label="Traveller" type="string" /><camunda:formField id="conference" label="Conference" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Register" name="Register for the conference" camunda:delegateExpression="events.register"><bpmn:documentation>Registers the traveller for the conference.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="traveller">${data.traveller}</camunda:inputParameter><camunda:inputParameter name="conference">${data.conference}</camunda:inputParameter><camunda:outputParameter name="registration">${output.registration}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:boundaryEvent id="SoldOut" name="Sold out" attachedToRef="Register"><bpmn:errorEventDefinition errorRef="Error_SOLD_OUT" /></bpmn:boundaryEvent>
+    <bpmn:endEvent id="NoPlace" name="No place at the conference" />
+    <bpmn:serviceTask id="Fly" name="Book the flight" camunda:delegateExpression="travel.bookFlight"><bpmn:documentation>Books the flight to the conference.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="traveller">${data.traveller}</camunda:inputParameter><camunda:outputParameter name="flightRef">${output.flightRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:boundaryEvent id="NoFlight" name="No flight" attachedToRef="Fly"><bpmn:errorEventDefinition errorRef="Error_NO_FLIGHT" /></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Stay" name="Book the hotel" camunda:delegateExpression="travel.bookHotel"><bpmn:documentation>Books the hotel near the conference.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="hotel">${data.hotel}</camunda:inputParameter><camunda:outputParameter name="hotelRef">${output.hotelRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Full" name="Hotel full" attachedToRef="Stay"><bpmn:errorEventDefinition errorRef="Error_HOTEL_FULL" /></bpmn:boundaryEvent>
+    <bpmn:userTask id="Desk" name="Travel desk picks another hotel" camunda:candidateGroups="TravelDesk"><bpmn:documentation>The travel desk picks another hotel when the first is full.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="hotel" label="Hotel (blank to give up)" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Another" name="Another hotel?" default="Flow_Another_CancelFlight" />
+    <bpmn:serviceTask id="CancelFlight" name="Cancel the flight" camunda:delegateExpression="travel.cancelFlight"><bpmn:documentation>Cancels the flight booked, when the trip cannot go ahead.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="flightRef">${data.flightRef}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="CancelPlace" name="Cancel the registration" camunda:delegateExpression="events.cancel"><bpmn:documentation>Cancels the conference registration, when the trip cannot go ahead.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="registration">${data.registration}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Tell" name="Tell the traveller" camunda:delegateExpression="notify.tripFailed"><bpmn:documentation>Tells the traveller the trip could not be booked.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="traveller">${data.traveller}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Unwound" name="Trip cancelled" />
+    <bpmn:serviceTask id="Itinerary" name="Send the itinerary" camunda:delegateExpression="notify.itinerary"><bpmn:documentation>Sends the traveller the itinerary.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="traveller">${data.traveller}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Booked" name="Trip booked" />
+    <bpmn:sequenceFlow id="Flow_Asked_Register" sourceRef="Asked" targetRef="Register"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SoldOut_NoPlace" sourceRef="SoldOut" targetRef="NoPlace"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Register_Fly" sourceRef="Register" targetRef="Fly"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_NoFlight_CancelPlace" sourceRef="NoFlight" targetRef="CancelPlace"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Fly_Stay" sourceRef="Fly" targetRef="Stay"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Full_Desk" sourceRef="Full" targetRef="Desk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Desk_Another" sourceRef="Desk" targetRef="Another"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Another_Stay" sourceRef="Another" targetRef="Stay"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.hotel != ''</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Another_CancelFlight" sourceRef="Another" targetRef="CancelFlight"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CancelFlight_CancelPlace" sourceRef="CancelFlight" targetRef="CancelPlace"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CancelPlace_Tell" sourceRef="CancelPlace" targetRef="Tell"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tell_Unwound" sourceRef="Tell" targetRef="Unwound"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Stay_Itinerary" sourceRef="Stay" targetRef="Itinerary"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Itinerary_Booked" sourceRef="Itinerary" targetRef="Booked"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ConferenceTripBooking">
+    <bpmndi:BPMNPlane id="BPMNPlane_ConferenceTripBooking" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1128" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1098" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TravelDesk_di" bpmnElement="Lane_TravelDesk" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1098" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Asked_di" bpmnElement="Asked"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoPlace_di" bpmnElement="NoPlace"><dc:Bounds x="357" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fly_di" bpmnElement="Fly"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stay_di" bpmnElement="Stay"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Desk_di" bpmnElement="Desk"><dc:Bounds x="625" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Another_di" bpmnElement="Another" isMarkerVisible="true"><dc:Bounds x="800" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelFlight_di" bpmnElement="CancelFlight"><dc:Bounds x="925" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelPlace_di" bpmnElement="CancelPlace"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tell_di" bpmnElement="Tell"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Unwound_di" bpmnElement="Unwound"><dc:Bounds x="807" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Itinerary_di" bpmnElement="Itinerary"><dc:Bounds x="625" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Booked_di" bpmnElement="Booked"><dc:Bounds x="807" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SoldOut_di" bpmnElement="SoldOut"><dc:Bounds x="229" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoFlight_di" bpmnElement="NoFlight"><dc:Bounds x="379" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Full_di" bpmnElement="Full"><dc:Bounds x="529" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Asked_Register_di" bpmnElement="Flow_Asked_Register"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SoldOut_NoPlace_di" bpmnElement="Flow_SoldOut_NoPlace"><di:waypoint x="247" y="153" /><di:waypoint x="247" y="425" /><di:waypoint x="357" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Register_Fly_di" bpmnElement="Flow_Register_Fly"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoFlight_CancelPlace_di" bpmnElement="Flow_NoFlight_CancelPlace"><di:waypoint x="397" y="153" /><di:waypoint x="397" y="315" /><di:waypoint x="475" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fly_Stay_di" bpmnElement="Flow_Fly_Stay"><di:waypoint x="425" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Full_Desk_di" bpmnElement="Flow_Full_Desk"><di:waypoint x="547" y="153" /><di:waypoint x="547" y="535" /><di:waypoint x="625" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Desk_Another_di" bpmnElement="Flow_Desk_Another"><di:waypoint x="725" y="535" /><di:waypoint x="800" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Another_Stay_di" bpmnElement="Flow_Another_Stay"><di:waypoint x="825" y="560" /><di:waypoint x="825" y="582" /><di:waypoint x="525" y="582" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Another_CancelFlight_di" bpmnElement="Flow_Another_CancelFlight"><di:waypoint x="850" y="535" /><di:waypoint x="888" y="535" /><di:waypoint x="888" y="205" /><di:waypoint x="925" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelFlight_CancelPlace_di" bpmnElement="Flow_CancelFlight_CancelPlace"><di:waypoint x="975" y="245" /><di:waypoint x="975" y="377" /><di:waypoint x="525" y="377" /><di:waypoint x="525" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelPlace_Tell_di" bpmnElement="Flow_CancelPlace_Tell"><di:waypoint x="575" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tell_Unwound_di" bpmnElement="Flow_Tell_Unwound"><di:waypoint x="725" y="315" /><di:waypoint x="807" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stay_Itinerary_di" bpmnElement="Flow_Stay_Itinerary"><di:waypoint x="575" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Itinerary_Booked_di" bpmnElement="Flow_Itinerary_Booked"><di:waypoint x="725" y="95" /><di:waypoint x="807" y="95" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

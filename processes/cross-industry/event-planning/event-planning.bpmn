@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="EventPlanning_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:escalation id="Esc_OverBudget" name="Over budget" escalationCode="OVER_BUDGET" />
+  <bpmn:escalation id="Esc_NoVenue" name="No venue" escalationCode="NO_VENUE" />
+  <bpmn:process id="EventPlanning" name="Event Planning" isExecutable="true"><bpmn:documentation>An event is prepared: its venue, then its catering. Preparing it escalates what it cannot settle itself: a venue over budget goes to the sponsor while the work goes on (a non-interrupting escalation); no venue free stops the preparation and a new date is chosen (an interrupting one).</bpmn:documentation>
+    <bpmn:startEvent id="Planned" name="Event planned"><bpmn:documentation>An event is planned: its name, date and budget.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="eventName" label="Event" type="string" /><camunda:formField id="date" label="Date" type="date" /><camunda:formField id="budget" label="Budget" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Planned_Prepare</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:subProcess id="Prepare" name="Prepare the event"><bpmn:documentation>The venue and the catering; it escalates what it cannot settle on its own.</bpmn:documentation><bpmn:incoming>Flow_Planned_Prepare</bpmn:incoming><bpmn:outgoing>Flow_Prepare_Invite</bpmn:outgoing>
+      <bpmn:startEvent id="PStart"><bpmn:documentation>Preparing the event starts with its venue.</bpmn:documentation><bpmn:outgoing>Flow_PStart_Venue</bpmn:outgoing></bpmn:startEvent>
+      <bpmn:userTask id="Venue" name="Book the venue" camunda:candidateGroups="Organiser"><bpmn:documentation>The organiser books a venue for the date and records its cost, or says none is free.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="venueFree" label="A venue is free" type="boolean" /><camunda:formField id="cost" label="Cost" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_PStart_Venue</bpmn:incoming><bpmn:outgoing>Flow_Venue_Free</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="Free" name="Venue free?" default="Flow_Free_Budget"><bpmn:documentation>No venue on the date stops the preparation: an escalation the event catches.</bpmn:documentation><bpmn:incoming>Flow_Venue_Free</bpmn:incoming><bpmn:outgoing>Flow_Free_Budget</bpmn:outgoing><bpmn:outgoing>Flow_Free_NoVenue</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:endEvent id="NoVenue" name="No venue"><bpmn:documentation>Escalates &quot;no venue&quot; (interrupting): the preparation stops, a new date is chosen.</bpmn:documentation><bpmn:incoming>Flow_Free_NoVenue</bpmn:incoming><bpmn:escalationEventDefinition escalationRef="Esc_NoVenue" /></bpmn:endEvent>
+      <bpmn:exclusiveGateway id="Budget" name="Over budget?" default="Flow_Budget_BudgetJoin"><bpmn:documentation>A venue dearer than the budget is escalated to the sponsor while the preparation goes on.</bpmn:documentation><bpmn:incoming>Flow_Free_Budget</bpmn:incoming><bpmn:outgoing>Flow_Budget_BudgetJoin</bpmn:outgoing><bpmn:outgoing>Flow_Budget_OverBudget</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:intermediateThrowEvent id="OverBudget" name="Over budget"><bpmn:documentation>Escalates &quot;over budget&quot; (not interrupting): the sponsor is asked to review the budget; the preparation goes on.</bpmn:documentation><bpmn:incoming>Flow_Budget_OverBudget</bpmn:incoming><bpmn:outgoing>Flow_OverBudget_BudgetJoin</bpmn:outgoing><bpmn:escalationEventDefinition escalationRef="Esc_OverBudget" /></bpmn:intermediateThrowEvent>
+      <bpmn:exclusiveGateway id="BudgetJoin"><bpmn:documentation>Either way the catering is ordered next.</bpmn:documentation><bpmn:incoming>Flow_Budget_BudgetJoin</bpmn:incoming><bpmn:incoming>Flow_OverBudget_BudgetJoin</bpmn:incoming><bpmn:outgoing>Flow_BudgetJoin_Catering</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:userTask id="Catering" name="Order the catering" camunda:candidateGroups="Organiser"><bpmn:documentation>The organiser orders food and drink for the expected number of guests.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="guests" label="Guests" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_BudgetJoin_Catering</bpmn:incoming><bpmn:outgoing>Flow_Catering_PEnd</bpmn:outgoing></bpmn:userTask>
+      <bpmn:endEvent id="PEnd" name="Prepared"><bpmn:documentation>Venue and catering are booked.</bpmn:documentation><bpmn:incoming>Flow_Catering_PEnd</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_PStart_Venue" sourceRef="PStart" targetRef="Venue"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Venue_Free" sourceRef="Venue" targetRef="Free"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Free_Budget" name="Yes" sourceRef="Free" targetRef="Budget"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Free_NoVenue" name="No" sourceRef="Free" targetRef="NoVenue"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.venueFree != true</bpmn:conditionExpression></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Budget_BudgetJoin" name="Within" sourceRef="Budget" targetRef="BudgetJoin"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Budget_OverBudget" name="Over" sourceRef="Budget" targetRef="OverBudget"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.cost &gt; data.budget</bpmn:conditionExpression></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_OverBudget_BudgetJoin" sourceRef="OverBudget" targetRef="BudgetJoin"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_BudgetJoin_Catering" sourceRef="BudgetJoin" targetRef="Catering"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Catering_PEnd" sourceRef="Catering" targetRef="PEnd"></bpmn:sequenceFlow>
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="CatchOver" name="Over budget" attachedToRef="Prepare" cancelActivity="false"><bpmn:documentation>Not interrupting: the sponsor reviews the budget while the preparation goes on.</bpmn:documentation><bpmn:outgoing>Flow_CatchOver_Sponsor</bpmn:outgoing><bpmn:escalationEventDefinition escalationRef="Esc_OverBudget" /></bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="CatchNoVenue" name="No venue" attachedToRef="Prepare"><bpmn:documentation>Interrupting: the preparation stops; a new date is chosen.</bpmn:documentation><bpmn:outgoing>Flow_CatchNoVenue_NewDate</bpmn:outgoing><bpmn:escalationEventDefinition escalationRef="Esc_NoVenue" /></bpmn:boundaryEvent>
+    <bpmn:userTask id="Sponsor" name="Sponsor reviews the budget" camunda:candidateGroups="Sponsor"><bpmn:documentation>The sponsor raises the budget or asks for savings.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="newBudget" label="New budget" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_CatchOver_Sponsor</bpmn:incoming><bpmn:outgoing>Flow_Sponsor_Reviewed</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="NewDate" name="Choose another date" camunda:candidateGroups="Organiser"><bpmn:documentation>With no venue free, the organiser proposes another date to plan for.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="date" label="New date" type="date" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_CatchNoVenue_NewDate</bpmn:incoming><bpmn:outgoing>Flow_NewDate_Moved</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Invite" name="Send the invitations" camunda:delegateExpression="events.sendInvitations"><bpmn:documentation>Invites the guests to the prepared event.</bpmn:documentation><bpmn:incoming>Flow_Prepare_Invite</bpmn:incoming><bpmn:outgoing>Flow_Invite_Ready</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="Ready" name="Event ready"><bpmn:documentation>The event is prepared and the guests invited.</bpmn:documentation><bpmn:incoming>Flow_Invite_Ready</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Reviewed" name="Budget reviewed"><bpmn:documentation>The sponsor has reviewed the budget.</bpmn:documentation><bpmn:incoming>Flow_Sponsor_Reviewed</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Moved" name="Event moved"><bpmn:documentation>The event is to be planned again for a new date.</bpmn:documentation><bpmn:incoming>Flow_NewDate_Moved</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Planned_Prepare" sourceRef="Planned" targetRef="Prepare"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Prepare_Invite" sourceRef="Prepare" targetRef="Invite"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Invite_Ready" sourceRef="Invite" targetRef="Ready"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CatchOver_Sponsor" sourceRef="CatchOver" targetRef="Sponsor"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sponsor_Reviewed" sourceRef="Sponsor" targetRef="Reviewed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CatchNoVenue_NewDate" sourceRef="CatchNoVenue" targetRef="NewDate"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_NewDate_Moved" sourceRef="NewDate" targetRef="Moved"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_EventPlanning">
+    <bpmndi:BPMNPlane id="BPMNPlane_EventPlanning" bpmnElement="EventPlanning">
+      <bpmndi:BPMNShape id="Planned_di" bpmnElement="Planned">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prepare_di" bpmnElement="Prepare" isExpanded="true">
+        <dc:Bounds x="175" y="30" width="1300" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchOver_di" bpmnElement="CatchOver">
+        <dc:Bounds x="590.3333333333333" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchNoVenue_di" bpmnElement="CatchNoVenue">
+        <dc:Bounds x="1023.6666666666665" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Invite_di" bpmnElement="Invite">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ready_di" bpmnElement="Ready">
+        <dc:Bounds x="1707" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NewDate_di" bpmnElement="NewDate">
+        <dc:Bounds x="1525" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Moved_di" bpmnElement="Moved">
+        <dc:Bounds x="1707" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sponsor_di" bpmnElement="Sponsor">
+        <dc:Bounds x="1525" y="590" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed">
+        <dc:Bounds x="1707" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Planned_Prepare_di" bpmnElement="Flow_Planned_Prepare">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prepare_Invite_di" bpmnElement="Flow_Prepare_Invite">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchOver_Sponsor_di" bpmnElement="Flow_CatchOver_Sponsor">
+        <di:waypoint x="608.3333333333333" y="408" />
+        <di:waypoint x="608.3333333333333" y="630" />
+        <di:waypoint x="1525" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchNoVenue_NewDate_di" bpmnElement="Flow_CatchNoVenue_NewDate">
+        <di:waypoint x="1041.6666666666665" y="408" />
+        <di:waypoint x="1041.6666666666665" y="490" />
+        <di:waypoint x="1525" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invite_Ready_di" bpmnElement="Flow_Invite_Ready">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1707" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NewDate_Moved_di" bpmnElement="Flow_NewDate_Moved">
+        <di:waypoint x="1625" y="490" />
+        <di:waypoint x="1707" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sponsor_Reviewed_di" bpmnElement="Flow_Sponsor_Reviewed">
+        <di:waypoint x="1625" y="630" />
+        <di:waypoint x="1707" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="PStart_di" bpmnElement="PStart">
+        <dc:Bounds x="282" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Venue_di" bpmnElement="Venue">
+        <dc:Bounds x="400" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Free_di" bpmnElement="Free" isMarkerVisible="true">
+        <dc:Bounds x="575" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Budget_di" bpmnElement="Budget" isMarkerVisible="true">
+        <dc:Bounds x="725" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BudgetJoin_di" bpmnElement="BudgetJoin" isMarkerVisible="true">
+        <dc:Bounds x="1025" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catering_di" bpmnElement="Catering">
+        <dc:Bounds x="1150" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PEnd_di" bpmnElement="PEnd">
+        <dc:Bounds x="1332" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoVenue_di" bpmnElement="NoVenue">
+        <dc:Bounds x="732" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OverBudget_di" bpmnElement="OverBudget">
+        <dc:Bounds x="882" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PStart_Venue_di" bpmnElement="Flow_PStart_Venue">
+        <di:waypoint x="318" y="140" />
+        <di:waypoint x="400" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Venue_Free_di" bpmnElement="Flow_Venue_Free">
+        <di:waypoint x="500" y="140" />
+        <di:waypoint x="575" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Free_Budget_di" bpmnElement="Flow_Free_Budget">
+        <di:waypoint x="625" y="140" />
+        <di:waypoint x="725" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Free_NoVenue_di" bpmnElement="Flow_Free_NoVenue">
+        <di:waypoint x="600" y="165" />
+        <di:waypoint x="600" y="280" />
+        <di:waypoint x="732" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Budget_BudgetJoin_di" bpmnElement="Flow_Budget_BudgetJoin">
+        <di:waypoint x="775" y="140" />
+        <di:waypoint x="1025" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Budget_OverBudget_di" bpmnElement="Flow_Budget_OverBudget">
+        <di:waypoint x="775" y="140" />
+        <di:waypoint x="825" y="140" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="825" y="280" />
+        <di:waypoint x="882" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BudgetJoin_Catering_di" bpmnElement="Flow_BudgetJoin_Catering">
+        <di:waypoint x="1075" y="140" />
+        <di:waypoint x="1150" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Catering_PEnd_di" bpmnElement="Flow_Catering_PEnd">
+        <di:waypoint x="1250" y="140" />
+        <di:waypoint x="1332" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OverBudget_BudgetJoin_di" bpmnElement="Flow_OverBudget_BudgetJoin">
+        <di:waypoint x="918" y="280" />
+        <di:waypoint x="1050" y="280" />
+        <di:waypoint x="1050" y="165" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

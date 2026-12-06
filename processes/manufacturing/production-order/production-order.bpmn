@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ProductionOrder_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Production Order" processRef="ProductionOrder" /></bpmn:collaboration>
+  <bpmn:process id="ProductionOrder" name="Production Order" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Planned</bpmn:flowNodeRef><bpmn:flowNodeRef>Materials</bpmn:flowNodeRef><bpmn:flowNodeRef>Have</bpmn:flowNodeRef><bpmn:flowNodeRef>Yield</bpmn:flowNodeRef><bpmn:flowNodeRef>Low</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Close</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Planner" name="Planner"><bpmn:flowNodeRef>Reschedule</bpmn:flowNodeRef><bpmn:flowNodeRef>Cancel</bpmn:flowNodeRef><bpmn:flowNodeRef>Cancelled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Operator" name="Operator"><bpmn:flowNodeRef>Setup</bpmn:flowNodeRef><bpmn:flowNodeRef>Run</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ProcessEngineer" name="Process Engineer"><bpmn:flowNodeRef>Investigate</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A production order is released when its materials are available (else the planner reschedules it), run through setup and production, its output counted against the plan (a yield under 95% is investigated), and closed into finished stock.</bpmn:documentation>
+    <bpmn:startEvent id="Planned" name="Order planned"><bpmn:extensionElements><camunda:formData><camunda:formField id="product" label="Product" type="string" /><camunda:formField id="planned" label="Planned quantity" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Materials" name="Check materials" camunda:delegateExpression="mrp.materialsAvailable"><bpmn:documentation>Checks the order's materials are available.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="product">${data.product}</camunda:inputParameter><camunda:inputParameter name="quantity">${data.planned}</camunda:inputParameter><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Have" name="Available?" default="Flow_Have_Reschedule" />
+    <bpmn:userTask id="Reschedule" name="Reschedule" camunda:candidateGroups="Planner"><bpmn:documentation>The planner reschedules an order whose materials are missing, or cancels it.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="cancel" label="Cancel instead" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Cancel" name="Cancel?" default="Flow_Cancel_Materials" />
+    <bpmn:endEvent id="Cancelled" name="Cancelled" />
+    <bpmn:userTask id="Setup" name="Set up the line" camunda:candidateGroups="Operator"><bpmn:documentation>An operator sets up the line.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Run" name="Run production" camunda:candidateGroups="Operator"><bpmn:documentation>An operator runs production and records the good output.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="good" label="Good units" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:scriptTask id="Yield" name="Yield" scriptFormat="JavaScript"><bpmn:documentation>Works out the yield: good output as a share of the planned quantity.</bpmn:documentation><bpmn:script>data.yieldPct = Math.round(Number(data.good) * 100 / Number(data.planned));</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Low" name="Under 95%?" default="Flow_Low_Merge" />
+    <bpmn:userTask id="Investigate" name="Investigate the yield" camunda:candidateGroups="ProcessEngineer"><bpmn:documentation>A process engineer investigates a low yield and records the cause.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="cause" label="Cause" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Merge" />
+    <bpmn:serviceTask id="Close" name="Close into stock" camunda:delegateExpression="erp.closeProductionOrder"><bpmn:documentation>Closes the order and puts the output into stock.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="product">${data.product}</camunda:inputParameter><camunda:inputParameter name="good">${data.good}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Closed" name="Closed" />
+    <bpmn:sequenceFlow id="Flow_Planned_Materials" sourceRef="Planned" targetRef="Materials"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Materials_Have" sourceRef="Materials" targetRef="Have"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Have_Setup" sourceRef="Have" targetRef="Setup"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.available == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Have_Reschedule" sourceRef="Have" targetRef="Reschedule"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reschedule_Cancel" sourceRef="Reschedule" targetRef="Cancel"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cancel_Cancelled" sourceRef="Cancel" targetRef="Cancelled"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.cancel == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cancel_Materials" sourceRef="Cancel" targetRef="Materials"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Setup_Run" sourceRef="Setup" targetRef="Run"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Run_Yield" sourceRef="Run" targetRef="Yield"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Yield_Low" sourceRef="Yield" targetRef="Low"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Low_Investigate" sourceRef="Low" targetRef="Investigate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.yieldPct &lt; 95</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Low_Merge" sourceRef="Low" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Investigate_Merge" sourceRef="Investigate" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Close" sourceRef="Merge" targetRef="Close"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Close_Closed" sourceRef="Close" targetRef="Closed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ProductionOrder">
+    <bpmndi:BPMNPlane id="BPMNPlane_ProductionOrder" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Planner_di" bpmnElement="Lane_Planner" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Operator_di" bpmnElement="Lane_Operator" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ProcessEngineer_di" bpmnElement="Lane_ProcessEngineer" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planned_di" bpmnElement="Planned"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Materials_di" bpmnElement="Materials"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Have_di" bpmnElement="Have" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reschedule_di" bpmnElement="Reschedule"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancel_di" bpmnElement="Cancel" isMarkerVisible="true"><dc:Bounds x="650" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled"><dc:Bounds x="807" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Setup_di" bpmnElement="Setup"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Run_di" bpmnElement="Run"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Yield_di" bpmnElement="Yield"><dc:Bounds x="775" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Low_di" bpmnElement="Low" isMarkerVisible="true"><dc:Bounds x="950" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate"><dc:Bounds x="1075" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="1250" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="1557" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Planned_Materials_di" bpmnElement="Flow_Planned_Materials"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Materials_Have_di" bpmnElement="Flow_Materials_Have"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Have_Setup_di" bpmnElement="Flow_Have_Setup"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="315" /><di:waypoint x="475" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Have_Reschedule_di" bpmnElement="Flow_Have_Reschedule"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="205" /><di:waypoint x="475" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reschedule_Cancel_di" bpmnElement="Flow_Reschedule_Cancel"><di:waypoint x="575" y="205" /><di:waypoint x="650" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cancel_Cancelled_di" bpmnElement="Flow_Cancel_Cancelled"><di:waypoint x="700" y="205" /><di:waypoint x="807" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cancel_Materials_di" bpmnElement="Flow_Cancel_Materials"><di:waypoint x="675" y="230" /><di:waypoint x="675" y="252" /><di:waypoint x="225" y="252" /><di:waypoint x="225" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Setup_Run_di" bpmnElement="Flow_Setup_Run"><di:waypoint x="575" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Run_Yield_di" bpmnElement="Flow_Run_Yield"><di:waypoint x="725" y="315" /><di:waypoint x="750" y="315" /><di:waypoint x="750" y="95" /><di:waypoint x="775" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yield_Low_di" bpmnElement="Flow_Yield_Low"><di:waypoint x="875" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Low_Investigate_di" bpmnElement="Flow_Low_Investigate"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="425" /><di:waypoint x="1075" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Low_Merge_di" bpmnElement="Flow_Low_Merge"><di:waypoint x="1000" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Investigate_Merge_di" bpmnElement="Flow_Investigate_Merge"><di:waypoint x="1175" y="425" /><di:waypoint x="1213" y="425" /><di:waypoint x="1213" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Close_di" bpmnElement="Flow_Merge_Close"><di:waypoint x="1300" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Closed_di" bpmnElement="Flow_Close_Closed"><di:waypoint x="1475" y="95" /><di:waypoint x="1557" y="95" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

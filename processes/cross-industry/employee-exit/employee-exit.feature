@@ -1,0 +1,58 @@
+Feature: Employee Exit
+  Someone leaves: their equipment comes back (or its value is deducted), their access is revoked and their work handed over in parallel, the final pay is settled, an exit interview is held when they want one, and the record is archived.
+
+  Scenario: Everything returned, an exit interview held
+    Given @stub service:it.revokeAccess with
+      """javascript
+      return {"revoked":true};
+      """
+      And @stub service:payroll.finalSettlement with
+      """javascript
+      return {"finalPay":4200};
+      """
+      And @stub service:hr.archiveEmployee with
+      """javascript
+      return {};
+      """
+    When @start process:employee-exit as :c
+      | employee | "ana.ruiz" |
+      | lastDay | "2026-12-31" |
+      | wantsInterview | true |
+      And @invoke element:ReturnEquipment in :c
+        | returned | true |
+      And @invoke element:Handover in :c
+        | handedOver | true |
+      And @invoke element:ExitInterview in :c
+        | feedback | "Good team" |
+    Then @check :c passed element:ExitInterview
+      And @check :c passed element:Exited
+      And @check :c passed element:Deduct 0 times
+      And @check :c data.finalPay is 4200
+      And @check :c status is "end"
+
+  Scenario: A laptop is missing; no interview
+    Given @stub service:it.revokeAccess with
+      """javascript
+      return {"revoked":true};
+      """
+      And @stub service:payroll.finalSettlement with
+      """javascript
+      return {"finalPay":3100};
+      """
+      And @stub service:hr.archiveEmployee with
+      """javascript
+      return {};
+      """
+    When @start process:employee-exit as :c
+      | employee | "tom.lee" |
+      | lastDay | "2027-01-15" |
+      | wantsInterview | false |
+      And @invoke element:ReturnEquipment in :c
+        | returned | false |
+      And @invoke element:Handover in :c
+        | handedOver | true |
+    Then @check :c passed element:Deduct
+      And @check :c passed element:Exited
+      And @check :c passed element:ExitInterview 0 times
+      And @check :c data.deduction is 500
+      And @check :c status is "end"

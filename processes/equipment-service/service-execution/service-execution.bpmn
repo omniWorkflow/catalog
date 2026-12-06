@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ServiceExecution_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="ServiceExecution" name="Service Execution" isExecutable="true">
+    <bpmn:documentation>A technician checks in, authorization is verified, the service is performed and captured, and the work order is closed; unauthorized work is stopped.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Work order assigned"></bpmn:startEvent>
+    <bpmn:userTask id="CheckIn" name="Check in at site" camunda:candidateGroups="Technician"></bpmn:userTask>
+    <bpmn:serviceTask id="Authorize" name="Authorize work" camunda:delegateExpression="field.authorizeWork"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="authorized">${output.authorized}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Authorized" name="Work authorized?" default="Flow_Authorized_Stopped" />
+    <bpmn:userTask id="Perform" name="Perform service" camunda:candidateGroups="Technician"></bpmn:userTask>
+    <bpmn:userTask id="Capture" name="Capture completion" camunda:candidateGroups="Technician"></bpmn:userTask>
+    <bpmn:serviceTask id="Close" name="Close work order" camunda:delegateExpression="field.closeWorkOrder"></bpmn:serviceTask>
+    <bpmn:endEvent id="Completed" name="Service completed" />
+    <bpmn:endEvent id="Stopped" name="Service stopped" />
+    <bpmn:sequenceFlow id="Flow_Start_CheckIn" sourceRef="Start" targetRef="CheckIn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CheckIn_Authorize" sourceRef="CheckIn" targetRef="Authorize"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorize_Authorized" sourceRef="Authorize" targetRef="Authorized"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorized_Perform" sourceRef="Authorized" targetRef="Perform"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.authorized == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorized_Stopped" sourceRef="Authorized" targetRef="Stopped"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Perform_Capture" sourceRef="Perform" targetRef="Capture"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Capture_Close" sourceRef="Capture" targetRef="Close"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Close_Completed" sourceRef="Close" targetRef="Completed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ServiceExecution"><bpmndi:BPMNPlane id="BPMNPlane_ServiceExecution" bpmnElement="ServiceExecution">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckIn_di" bpmnElement="CheckIn"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorize_di" bpmnElement="Authorize"><dc:Bounds x="420" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="590" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Perform_di" bpmnElement="Perform"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Capture_di" bpmnElement="Capture"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1100" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Completed_di" bpmnElement="Completed"><dc:Bounds x="1270" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stopped_di" bpmnElement="Stopped"><dc:Bounds x="80" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_CheckIn_di" bpmnElement="Flow_Start_CheckIn"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckIn_Authorize_di" bpmnElement="Flow_CheckIn_Authorize"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorize_Authorized_di" bpmnElement="Flow_Authorize_Authorized"><di:waypoint x="530" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_Perform_di" bpmnElement="Flow_Authorized_Perform"><di:waypoint x="640" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_Stopped_di" bpmnElement="Flow_Authorized_Stopped"><di:waypoint x="640" y="85" /><di:waypoint x="80" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Perform_Capture_di" bpmnElement="Flow_Perform_Capture"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Capture_Close_di" bpmnElement="Flow_Capture_Close"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Completed_di" bpmnElement="Flow_Close_Completed"><di:waypoint x="1210" y="85" /><di:waypoint x="1270" y="85" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

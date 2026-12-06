@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ContractorEngagement_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="ContractorEngagement" name="Contractor Engagement" isExecutable="true"><bpmn:documentation>A contractor is engaged only once cleared: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract, or the manager is told.</bpmn:documentation>
+    <bpmn:startEvent id="Proposed" name="Contractor proposed"><bpmn:documentation>A manager proposes a contractor for a role.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="contractor" label="Contractor" type="string" /><camunda:formField id="role" label="Role" type="string" /><camunda:formField id="dailyRate" label="Daily rate" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Proposed_Vet</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:callActivity id="Vet" name="Background check" calledElement="background-check"><bpmn:documentation>Calls the process Background Check for the contractor and waits for its result.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="person">${data.contractor}</camunda:inputParameter><camunda:outputParameter name="cleared">${output.cleared}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements><bpmn:incoming>Flow_Proposed_Vet</bpmn:incoming><bpmn:outgoing>Flow_Vet_Vetted</bpmn:outgoing></bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Vetted" name="Cleared?" default="Flow_Vetted_Decline"><bpmn:documentation>Only a cleared contractor is offered a contract.</bpmn:documentation><bpmn:incoming>Flow_Vet_Vetted</bpmn:incoming><bpmn:outgoing>Flow_Vetted_Sign</bpmn:outgoing><bpmn:outgoing>Flow_Vetted_Decline</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="Sign" name="Sign the contract" camunda:candidateGroups="Procurement"><bpmn:documentation>Procurement agrees the rate and signs the contract.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="signed" label="Signed" type="boolean" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_Vetted_Sign</bpmn:incoming><bpmn:outgoing>Flow_Sign_Engaged</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Decline" name="Tell the manager" camunda:delegateExpression="hr.declineContractor"><bpmn:documentation>Tells the manager the contractor was not cleared.</bpmn:documentation><bpmn:incoming>Flow_Vetted_Decline</bpmn:incoming><bpmn:outgoing>Flow_Decline_Declined</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="Engaged" name="Contractor engaged"><bpmn:documentation>The contractor is engaged.</bpmn:documentation><bpmn:incoming>Flow_Sign_Engaged</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Declined" name="Not engaged"><bpmn:documentation>The contractor was not cleared and is not engaged.</bpmn:documentation><bpmn:incoming>Flow_Decline_Declined</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Proposed_Vet" sourceRef="Proposed" targetRef="Vet"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Vet_Vetted" sourceRef="Vet" targetRef="Vetted"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Vetted_Sign" name="Yes" sourceRef="Vetted" targetRef="Sign"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.cleared == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Vetted_Decline" name="No" sourceRef="Vetted" targetRef="Decline"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sign_Engaged" sourceRef="Sign" targetRef="Engaged"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decline_Declined" sourceRef="Decline" targetRef="Declined"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ContractorEngagement">
+    <bpmndi:BPMNPlane id="BPMNPlane_ContractorEngagement" bpmnElement="ContractorEngagement">
+      <bpmndi:BPMNShape id="Proposed_di" bpmnElement="Proposed">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Vet_di" bpmnElement="Vet">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Vetted_di" bpmnElement="Vetted" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sign_di" bpmnElement="Sign">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Engaged_di" bpmnElement="Engaged">
+        <dc:Bounds x="657" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decline_di" bpmnElement="Decline">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="657" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Proposed_Vet_di" bpmnElement="Flow_Proposed_Vet">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Vet_Vetted_di" bpmnElement="Flow_Vet_Vetted">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Vetted_Sign_di" bpmnElement="Flow_Vetted_Sign">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Vetted_Decline_di" bpmnElement="Flow_Vetted_Decline">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sign_Engaged_di" bpmnElement="Flow_Sign_Engaged">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="657" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decline_Declined_di" bpmnElement="Flow_Decline_Declined">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="657" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

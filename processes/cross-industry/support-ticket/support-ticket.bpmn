@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="SupportTicket_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Support Ticket" processRef="SupportTicket" /></bpmn:collaboration>
+  <bpmn:process id="SupportTicket" name="Support Ticket" isExecutable="true" owf:policy="Ticket oversight">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Agent" name="Agent"><bpmn:flowNodeRef>Opened</bpmn:flowNodeRef><bpmn:flowNodeRef>Respond</bpmn:flowNodeRef><bpmn:flowNodeRef>Breach</bpmn:flowNodeRef><bpmn:flowNodeRef>Status</bpmn:flowNodeRef><bpmn:flowNodeRef>Work</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>TellLead</bpmn:flowNodeRef><bpmn:flowNodeRef>Breached</bpmn:flowNodeRef><bpmn:flowNodeRef>Survey</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>Customer</bpmn:flowNodeRef><bpmn:flowNodeRef>Silent</bpmn:flowNodeRef><bpmn:flowNodeRef>AutoClosed</bpmn:flowNodeRef><bpmn:flowNodeRef>Solved</bpmn:flowNodeRef><bpmn:flowNodeRef>Confirmed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Tier2" name="Tier2"><bpmn:flowNodeRef>Tier2</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A ticket must get a first response within four hours (the team lead is told when it does not); the agent solves it, waits on the customer (closed after seven days without a reply), or passes it to second-tier support; the customer confirms, and is sent a short survey.</bpmn:documentation>
+    <bpmn:startEvent id="Opened" name="Ticket opened" owf:actor="requestor"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="subject" label="Subject" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="Respond" name="First response" camunda:candidateGroups="Agent" owf:policy="Support desk"><bpmn:documentation>An agent gives the first response and sets the ticket's status.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="status" label="Status" type="enum"><camunda:value id="solved" name="solved" /><camunda:value id="waiting" name="waiting" /><camunda:value id="escalate" name="escalate" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Breach" name="Four hours" attachedToRef="Respond" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT4H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="TellLead" name="Tell the team lead" camunda:delegateExpression="notify.slaBreach"><bpmn:documentation>Tells the team lead the four-hour first response was missed.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="subject">${data.subject}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Breached" name="Breach reported" />
+    <bpmn:exclusiveGateway id="Status" name="Status?" default="Flow_Status_Tier2" />
+    <bpmn:userTask id="Customer" name="Customer replies" camunda:candidateGroups="Customer"><bpmn:documentation>The customer replies to the agent's question.</bpmn:documentation></bpmn:userTask>
+    <bpmn:boundaryEvent id="Silent" name="Seven days" attachedToRef="Customer"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:endEvent id="AutoClosed" name="Closed, no reply" />
+    <bpmn:userTask id="Work" name="Agent works it" camunda:candidateGroups="Agent" owf:policy="Support desk"><bpmn:documentation>An agent works the ticket and sets its status.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="status" label="Status" type="enum"><camunda:value id="solved" name="solved" /><camunda:value id="waiting" name="waiting" /><camunda:value id="escalate" name="escalate" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Tier2" name="Second tier solves it" camunda:candidateGroups="Tier2"><bpmn:documentation>Second-tier support solves a ticket the agent could not.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Solved" name="Customer confirms" camunda:candidateGroups="Customer"><bpmn:documentation>The customer confirms the ticket is solved.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="confirmed" label="Solved for me" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Confirmed" name="Confirmed?" default="Flow_Confirmed_Work" />
+    <bpmn:serviceTask id="Survey" name="Send the survey" camunda:delegateExpression="survey.send"><bpmn:documentation>Sends the customer the satisfaction survey.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Closed" name="Closed" />
+    <bpmn:sequenceFlow id="Flow_Opened_Respond" sourceRef="Opened" targetRef="Respond"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Breach_TellLead" sourceRef="Breach" targetRef="TellLead"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellLead_Breached" sourceRef="TellLead" targetRef="Breached"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Respond_Status" sourceRef="Respond" targetRef="Status"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Work_Status" sourceRef="Work" targetRef="Status"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Status_Solved" sourceRef="Status" targetRef="Solved"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.status == 'solved'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Status_Customer" sourceRef="Status" targetRef="Customer"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.status == 'waiting'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Status_Tier2" sourceRef="Status" targetRef="Tier2"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Customer_Work" sourceRef="Customer" targetRef="Work"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Silent_AutoClosed" sourceRef="Silent" targetRef="AutoClosed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tier2_Solved" sourceRef="Tier2" targetRef="Solved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Solved_Confirmed" sourceRef="Solved" targetRef="Confirmed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirmed_Survey" sourceRef="Confirmed" targetRef="Survey"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.confirmed == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirmed_Work" sourceRef="Confirmed" targetRef="Work"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Survey_Closed" sourceRef="Survey" targetRef="Closed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SupportTicket">
+    <bpmndi:BPMNPlane id="BPMNPlane_SupportTicket" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1546" height="880" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Agent_di" bpmnElement="Lane_Agent" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1516" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1516" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1516" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tier2_di" bpmnElement="Lane_Tier2" isHorizontal="true"><dc:Bounds x="-23" y="810" width="1516" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Opened_di" bpmnElement="Opened"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Respond_di" bpmnElement="Respond"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellLead_di" bpmnElement="TellLead"><dc:Bounds x="325" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Breached_di" bpmnElement="Breached"><dc:Bounds x="507" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Status_di" bpmnElement="Status" isMarkerVisible="true"><dc:Bounds x="650" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_di" bpmnElement="Customer"><dc:Bounds x="775" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AutoClosed_di" bpmnElement="AutoClosed"><dc:Bounds x="957" y="737" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Work_di" bpmnElement="Work"><dc:Bounds x="1225" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tier2_di" bpmnElement="Tier2"><dc:Bounds x="775" y="825" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Solved_di" bpmnElement="Solved"><dc:Bounds x="925" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed" isMarkerVisible="true"><dc:Bounds x="1100" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Survey_di" bpmnElement="Survey"><dc:Bounds x="1225" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="1407" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Breach_di" bpmnElement="Breach"><dc:Bounds x="229" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Silent_di" bpmnElement="Silent"><dc:Bounds x="829" y="667" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Opened_Respond_di" bpmnElement="Flow_Opened_Respond"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Breach_TellLead_di" bpmnElement="Flow_Breach_TellLead"><di:waypoint x="247" y="153" /><di:waypoint x="247" y="425" /><di:waypoint x="325" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellLead_Breached_di" bpmnElement="Flow_TellLead_Breached"><di:waypoint x="425" y="425" /><di:waypoint x="507" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Respond_Status_di" bpmnElement="Flow_Respond_Status"><di:waypoint x="275" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Work_Status_di" bpmnElement="Flow_Work_Status"><di:waypoint x="1275" y="245" /><di:waypoint x="1275" y="267" /><di:waypoint x="675" y="267" /><di:waypoint x="675" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Status_Solved_di" bpmnElement="Flow_Status_Solved"><di:waypoint x="700" y="95" /><di:waypoint x="813" y="95" /><di:waypoint x="813" y="535" /><di:waypoint x="925" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Status_Customer_di" bpmnElement="Flow_Status_Customer"><di:waypoint x="700" y="95" /><di:waypoint x="738" y="95" /><di:waypoint x="738" y="645" /><di:waypoint x="775" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Status_Tier2_di" bpmnElement="Flow_Status_Tier2"><di:waypoint x="700" y="95" /><di:waypoint x="738" y="95" /><di:waypoint x="738" y="865" /><di:waypoint x="775" y="865" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Customer_Work_di" bpmnElement="Flow_Customer_Work"><di:waypoint x="875" y="645" /><di:waypoint x="1050" y="645" /><di:waypoint x="1050" y="205" /><di:waypoint x="1225" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Silent_AutoClosed_di" bpmnElement="Flow_Silent_AutoClosed"><di:waypoint x="847" y="703" /><di:waypoint x="847" y="755" /><di:waypoint x="957" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tier2_Solved_di" bpmnElement="Flow_Tier2_Solved"><di:waypoint x="875" y="865" /><di:waypoint x="900" y="865" /><di:waypoint x="900" y="535" /><di:waypoint x="925" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Solved_Confirmed_di" bpmnElement="Flow_Solved_Confirmed"><di:waypoint x="1025" y="535" /><di:waypoint x="1100" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_Survey_di" bpmnElement="Flow_Confirmed_Survey"><di:waypoint x="1150" y="535" /><di:waypoint x="1188" y="535" /><di:waypoint x="1188" y="315" /><di:waypoint x="1225" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_Work_di" bpmnElement="Flow_Confirmed_Work"><di:waypoint x="1150" y="535" /><di:waypoint x="1188" y="535" /><di:waypoint x="1188" y="205" /><di:waypoint x="1225" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Survey_Closed_di" bpmnElement="Flow_Survey_Closed"><di:waypoint x="1325" y="315" /><di:waypoint x="1407" y="315" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

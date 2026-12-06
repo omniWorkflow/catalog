@@ -1,18 +1,13 @@
-# Adding a model to the catalog
+# Contributing to the Business Knowledge Catalog
 
-The catalog takes models by pull request. A model is accepted when it meets the rules below; the review checks them.
+The catalog takes business knowledge and executable models by pull request. For canonical concepts and industry patterns, follow [AGENTS.md](AGENTS.md). This guide covers process and policy contributions to the unified layout.
 
 ## The quickest way
 
 1. Make the model and its tests on [try.omniworkflow.com](https://try.omniworkflow.com) (or in your own OWF install).
    On the try site, the model editor's **Add to catalog** gives you its files and these steps.
-2. Open the catalog's [upload page](https://github.com/omniWorkflow/catalog/upload/main/models) (sign in to GitHub) and
-   drop the model's `.bpmn` and `.feature` files there. A policy goes on the
-   [policies' page](https://github.com/omniWorkflow/catalog/upload/main/models/policies).
-3. Say what the model does, and choose **Propose changes**: GitHub makes your copy of the repository and opens the pull
-   request.
-
-Or the usual way: fork, add the files under `models/`, open a pull request.
+2. Fork the repository and add the complete process package under `processes/<industry>/<process>/`, or the policy and tests under `policies/`. Use the target branch that contains the unified layout.
+3. Open a pull request explaining the business purpose, canonical object links, rules, scenarios and test results. The try site's exported files may need to be arranged into the unified package layout.
 
 ## Your own work
 
@@ -23,29 +18,21 @@ Or the usual way: fork, add the files under `models/`, open a pull request.
 
 ## The files
 
-```
-models/<Model name>.bpmn
-models/<Model name>.feature
-models/policies/<Policy>.rules            (when the model attaches a policy of its own)
-models/policies/<Policy>.rules.feature
+```text
+processes/<industry>/<process>/<process>.md
+processes/<industry>/<process>/<process>.bpmn
+processes/<industry>/<process>/<process>.feature
+policies/<Policy>.rules
+policies/<Policy>.rules.feature
 ```
 
-**Name**: what it does, in plain words ("Expense Claim", "Supplier Onboarding"); the files and the process's `name` the
-same. No folders per model or per category: the category is on the process.
+Use a descriptive title and consistent package filenames. Industry folders are a discovery layout, not the semantic owner of a process. Link the primary canonical business object first and related objects thereafter.
 
 ## The model
 
 - BPMN 2.0, as OWF's model editor saves it, with its diagram; it passes OWF's model check with no errors.
-- Its process has:
-  - a **description**: the process's documentation, a sentence or two on what it does and its main rules;
-  - `owf:category`: one of the catalog's categories (Administration, AI, Customer service, Finance, HR, Industry, IT,
-    Operations, Procurement, Sales, …); propose a new one in the pull request if none fits;
-  - `owf:keywords`: five to eight words someone looking for it would type, comma separated.
-  ```xml
-  <bpmn:process id="ExpenseClaim" name="Expense Claim" owf:category="Finance"
-      owf:keywords="expenses, reimbursement, receipts, travel, audit, payroll" isExecutable="true">
-    <bpmn:documentation>An employee claims expenses; …</bpmn:documentation>
-  ```
+- The companion Markdown describes purpose, performers, steps, policies where applicable and scenarios. Its front matter carries `type: workflow`, `title`, `description`, `tags`, `category`, `industries`, `objects`, `model` and `tests`. Use canonical entity paths in `objects`; document unresolved concepts in `objects-missing` when applicable. Discovery metadata belongs in Markdown, not BPMN `owf:category`/`owf:keywords` extensions.
+- BPMN process documentation describes the behavior and principal business rules.
 - **Each step is described** (its documentation): what it does and who does it, in one sentence. The catalog's Report
   and Simulate show it.
 - Services are named (a service task's implementation, or a Camunda job type), not called directly: the installation
@@ -53,7 +40,7 @@ same. No folders per model or per category: the category is on the process.
 
 ## Its tests
 
-- A `.feature` file of scenarios in OWF's Gherkin, one for each way through the model.
+- A `.feature` file of scenarios in OWF's Gherkin, covering business outcomes, alternative paths and meaningful rule violations or failures; structural coverage alone does not establish business correctness.
 - **Every scenario passes** in OWF, and together they reach every step and every flow of the model (the model
   editor's Test tab shows the coverage).
 - Every service the model calls is **stubbed** in each scenario (`@stub service:<name>`): the tests need no outside

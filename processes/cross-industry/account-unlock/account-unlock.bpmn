@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="AccountUnlock_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Account Unlock" processRef="AccountUnlock" /></bpmn:collaboration>
+  <bpmn:process id="AccountUnlock" name="Account Unlock" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>LockedOut</bpmn:flowNodeRef><bpmn:flowNodeRef>SendCode</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Count</bpmn:flowNodeRef><bpmn:flowNodeRef>Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>Tries</bpmn:flowNodeRef><bpmn:flowNodeRef>Report</bpmn:flowNodeRef><bpmn:flowNodeRef>Reported</bpmn:flowNodeRef><bpmn:flowNodeRef>Reset</bpmn:flowNodeRef><bpmn:flowNodeRef>Unlocked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Requester" name="Requester"><bpmn:flowNodeRef>EnterCode</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ServiceDesk" name="Service Desk"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef><bpmn:flowNodeRef>Verified</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call; the password is reset and they must change it at the next sign-in.</bpmn:documentation>
+    <bpmn:startEvent id="LockedOut" name="Locked out"><bpmn:extensionElements><camunda:formData><camunda:formField id="user" label="Account" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="SendCode" name="Send a one-time code" camunda:delegateExpression="iam.sendCode"><bpmn:documentation>Sends a one-time code to the person's registered phone or email.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="EnterCode" name="Enter the code" camunda:candidateGroups="Requester"><bpmn:documentation>The person enters the code they received.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="code" label="Code" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Check" name="Check the code" camunda:delegateExpression="iam.checkCode"><bpmn:documentation>Checks the code entered against the one sent.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter><camunda:inputParameter name="code">${data.code}</camunda:inputParameter><camunda:outputParameter name="valid">${output.valid}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Count" name="Count the attempts" scriptFormat="JavaScript"><bpmn:documentation>Counts the failed attempts; the third sends the person to the service desk.</bpmn:documentation><bpmn:script>data.attempts = (Number(data.attempts) || 0) + 1;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Valid" name="Valid?" default="Flow_Valid_Tries" />
+    <bpmn:exclusiveGateway id="Tries" name="Three tries?" default="Flow_Tries_EnterCode" />
+    <bpmn:userTask id="Desk" name="Verify by a call" camunda:candidateGroups="ServiceDesk"><bpmn:documentation>The service desk calls the person back and verifies who they are.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="verified" label="Identity verified" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Verified" name="Verified?" default="Flow_Verified_Report" />
+    <bpmn:serviceTask id="Report" name="Report to security" camunda:delegateExpression="security.report"><bpmn:documentation>Reports the failed unlock to security when the person could not be verified.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Reported" name="Reported to security" />
+    <bpmn:serviceTask id="Reset" name="Reset, change at next sign-in" camunda:delegateExpression="iam.resetPassword"><bpmn:documentation>Unlocks the account with a temporary password to change at the next sign-in.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter><camunda:inputParameter name="mustChange">true</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Unlocked" name="Unlocked" />
+    <bpmn:sequenceFlow id="Flow_LockedOut_SendCode" sourceRef="LockedOut" targetRef="SendCode"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SendCode_EnterCode" sourceRef="SendCode" targetRef="EnterCode"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_EnterCode_Check" sourceRef="EnterCode" targetRef="Check"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Check_Count" sourceRef="Check" targetRef="Count"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Count_Valid" sourceRef="Count" targetRef="Valid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Valid_Reset" sourceRef="Valid" targetRef="Reset"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.valid == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Valid_Tries" sourceRef="Valid" targetRef="Tries"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tries_Desk" sourceRef="Tries" targetRef="Desk"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.attempts &gt;= 3</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tries_EnterCode" sourceRef="Tries" targetRef="EnterCode"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Desk_Verified" sourceRef="Desk" targetRef="Verified"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verified_Reset" sourceRef="Verified" targetRef="Reset"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.verified == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verified_Report" sourceRef="Verified" targetRef="Report"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Report_Reported" sourceRef="Report" targetRef="Reported"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reset_Unlocked" sourceRef="Reset" targetRef="Unlocked"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_AccountUnlock">
+    <bpmndi:BPMNPlane id="BPMNPlane_AccountUnlock" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1996" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Requester_di" bpmnElement="Lane_Requester" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ServiceDesk_di" bpmnElement="Lane_ServiceDesk" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LockedOut_di" bpmnElement="LockedOut"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendCode_di" bpmnElement="SendCode"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EnterCode_di" bpmnElement="EnterCode"><dc:Bounds x="325" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Count_di" bpmnElement="Count"><dc:Bounds x="625" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Valid_di" bpmnElement="Valid" isMarkerVisible="true"><dc:Bounds x="800" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tries_di" bpmnElement="Tries" isMarkerVisible="true"><dc:Bounds x="1250" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Desk_di" bpmnElement="Desk"><dc:Bounds x="1375" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verified_di" bpmnElement="Verified" isMarkerVisible="true"><dc:Bounds x="1550" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Report_di" bpmnElement="Report"><dc:Bounds x="1675" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reported_di" bpmnElement="Reported"><dc:Bounds x="1857" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reset_di" bpmnElement="Reset"><dc:Bounds x="925" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Unlocked_di" bpmnElement="Unlocked"><dc:Bounds x="1107" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_LockedOut_SendCode_di" bpmnElement="Flow_LockedOut_SendCode"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SendCode_EnterCode_di" bpmnElement="Flow_SendCode_EnterCode"><di:waypoint x="275" y="95" /><di:waypoint x="300" y="95" /><di:waypoint x="300" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EnterCode_Check_di" bpmnElement="Flow_EnterCode_Check"><di:waypoint x="425" y="205" /><di:waypoint x="450" y="205" /><di:waypoint x="450" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Check_Count_di" bpmnElement="Flow_Check_Count"><di:waypoint x="575" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Count_Valid_di" bpmnElement="Flow_Count_Valid"><di:waypoint x="725" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_Reset_di" bpmnElement="Flow_Valid_Reset"><di:waypoint x="850" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_Tries_di" bpmnElement="Flow_Valid_Tries"><di:waypoint x="850" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tries_Desk_di" bpmnElement="Flow_Tries_Desk"><di:waypoint x="1300" y="95" /><di:waypoint x="1338" y="95" /><di:waypoint x="1338" y="315" /><di:waypoint x="1375" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tries_EnterCode_di" bpmnElement="Flow_Tries_EnterCode"><di:waypoint x="1275" y="120" /><di:waypoint x="1275" y="267" /><di:waypoint x="375" y="267" /><di:waypoint x="375" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Desk_Verified_di" bpmnElement="Flow_Desk_Verified"><di:waypoint x="1475" y="315" /><di:waypoint x="1550" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Reset_di" bpmnElement="Flow_Verified_Reset"><di:waypoint x="1575" y="340" /><di:waypoint x="1575" y="362" /><di:waypoint x="975" y="362" /><di:waypoint x="975" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Report_di" bpmnElement="Flow_Verified_Report"><di:waypoint x="1600" y="315" /><di:waypoint x="1638" y="315" /><di:waypoint x="1638" y="95" /><di:waypoint x="1675" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Report_Reported_di" bpmnElement="Flow_Report_Reported"><di:waypoint x="1775" y="95" /><di:waypoint x="1857" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reset_Unlocked_di" bpmnElement="Flow_Reset_Unlocked"><di:waypoint x="1025" y="95" /><di:waypoint x="1107" y="95" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

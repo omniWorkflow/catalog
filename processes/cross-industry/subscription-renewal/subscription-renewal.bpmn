@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="SubscriptionRenewal_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Subscription Renewal" processRef="SubscriptionRenewal" /></bpmn:collaboration>
+  <bpmn:process id="SubscriptionRenewal" name="Subscription Renewal" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Upcoming</bpmn:flowNodeRef><bpmn:flowNodeRef>Usage</bpmn:flowNodeRef><bpmn:flowNodeRef>Health</bpmn:flowNodeRef><bpmn:flowNodeRef>AtRisk</bpmn:flowNodeRef><bpmn:flowNodeRef>Notice</bpmn:flowNodeRef><bpmn:flowNodeRef>Renew</bpmn:flowNodeRef><bpmn:flowNodeRef>Renewed</bpmn:flowNodeRef><bpmn:flowNodeRef>Churn</bpmn:flowNodeRef><bpmn:flowNodeRef>Churned</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AccountManager" name="Account Manager"><bpmn:flowNodeRef>Call</bpmn:flowNodeRef><bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>Sixty days before a subscription renews, its health is scored from usage and support history; a healthy one renews automatically with notice, an at-risk one goes to its account manager for a renewal call, which renews (maybe at a new price) or records the churn.</bpmn:documentation>
+    <bpmn:startEvent id="Upcoming" name="60 days to renewal"><bpmn:extensionElements><camunda:formData><camunda:formField id="account" label="Account" type="string" /><camunda:formField id="price" label="Price" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Usage" name="Pull usage and tickets" camunda:delegateExpression="saas.health"><bpmn:documentation>Pulls the subscription's usage and support tickets.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="account">${data.account}</camunda:inputParameter><camunda:outputParameter name="activeUsersPct">${output.activeUsersPct}</camunda:outputParameter><camunda:outputParameter name="openTickets">${output.openTickets}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Health" name="Health score" scriptFormat="JavaScript"><bpmn:documentation>Scores the subscription's health from usage and open tickets.</bpmn:documentation><bpmn:script>data.health = Number(data.activeUsersPct) - Number(data.openTickets) * 10;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="AtRisk" name="Healthy?" default="Flow_AtRisk_Call" />
+    <bpmn:serviceTask id="Notice" name="Send the renewal notice" camunda:delegateExpression="notify.renewalNotice"><bpmn:documentation>Sends a healthy subscription's renewal notice.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="account">${data.account}</camunda:inputParameter><camunda:inputParameter name="price">${data.price}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Call" name="Renewal call" camunda:candidateGroups="AccountManager"><bpmn:documentation>The account manager calls an at-risk customer and records the outcome.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="outcome" label="Decision" type="enum"><camunda:value id="renew" name="renew" /><camunda:value id="churn" name="churn" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Outcome" name="Renewing?" default="Flow_Outcome_Churn" />
+    <bpmn:serviceTask id="Renew" name="Renew" camunda:delegateExpression="billing.renew"><bpmn:documentation>Renews the subscription.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="account">${data.account}</camunda:inputParameter><camunda:inputParameter name="price">${data.price}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Renewed" name="Renewed" />
+    <bpmn:serviceTask id="Churn" name="Record the churn" camunda:delegateExpression="crm.recordChurn"><bpmn:documentation>Records that the customer left.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="account">${data.account}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Churned" name="Churned" />
+    <bpmn:sequenceFlow id="Flow_Upcoming_Usage" sourceRef="Upcoming" targetRef="Usage"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Usage_Health" sourceRef="Usage" targetRef="Health"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Health_AtRisk" sourceRef="Health" targetRef="AtRisk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AtRisk_Notice" sourceRef="AtRisk" targetRef="Notice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.health &gt;= 50</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AtRisk_Call" sourceRef="AtRisk" targetRef="Call"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Notice_Renew" sourceRef="Notice" targetRef="Renew"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Call_Outcome" sourceRef="Call" targetRef="Outcome"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Outcome_Renew" sourceRef="Outcome" targetRef="Renew"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.outcome == 'renew'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Outcome_Churn" sourceRef="Outcome" targetRef="Churn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Renew_Renewed" sourceRef="Renew" targetRef="Renewed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Churn_Churned" sourceRef="Churn" targetRef="Churned"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SubscriptionRenewal">
+    <bpmndi:BPMNPlane id="BPMNPlane_SubscriptionRenewal" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1246" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1216" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AccountManager_di" bpmnElement="Lane_AccountManager" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1216" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Upcoming_di" bpmnElement="Upcoming"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Usage_di" bpmnElement="Usage"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Health_di" bpmnElement="Health"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AtRisk_di" bpmnElement="AtRisk" isMarkerVisible="true"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notice_di" bpmnElement="Notice"><dc:Bounds x="625" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_di" bpmnElement="Call"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome" isMarkerVisible="true"><dc:Bounds x="800" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Renew_di" bpmnElement="Renew"><dc:Bounds x="925" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Renewed_di" bpmnElement="Renewed"><dc:Bounds x="1107" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Churn_di" bpmnElement="Churn"><dc:Bounds x="925" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Churned_di" bpmnElement="Churned"><dc:Bounds x="1107" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Upcoming_Usage_di" bpmnElement="Flow_Upcoming_Usage"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Usage_Health_di" bpmnElement="Flow_Usage_Health"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Health_AtRisk_di" bpmnElement="Flow_Health_AtRisk"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AtRisk_Notice_di" bpmnElement="Flow_AtRisk_Notice"><di:waypoint x="550" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AtRisk_Call_di" bpmnElement="Flow_AtRisk_Call"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Notice_Renew_di" bpmnElement="Flow_Notice_Renew"><di:waypoint x="725" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Call_Outcome_di" bpmnElement="Flow_Call_Outcome"><di:waypoint x="725" y="315" /><di:waypoint x="800" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_Renew_di" bpmnElement="Flow_Outcome_Renew"><di:waypoint x="850" y="315" /><di:waypoint x="888" y="315" /><di:waypoint x="888" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_Churn_di" bpmnElement="Flow_Outcome_Churn"><di:waypoint x="850" y="315" /><di:waypoint x="888" y="315" /><di:waypoint x="888" y="205" /><di:waypoint x="925" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Renew_Renewed_di" bpmnElement="Flow_Renew_Renewed"><di:waypoint x="1025" y="95" /><di:waypoint x="1107" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Churn_Churned_di" bpmnElement="Flow_Churn_Churned"><di:waypoint x="1025" y="205" /><di:waypoint x="1107" y="205" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
