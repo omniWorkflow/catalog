@@ -1,0 +1,37 @@
+Feature: Dispatch
+  A field service request is matched to a technician, confirmed, and sent to the customer, or queued when no technician is available.
+
+  Scenario: Technician assigned
+    Given @stub service:field.findTechnician with
+      """javascript
+      return {"available":true};
+      """
+    And @stub service:field.notifyCustomer with
+      """javascript
+      return {};
+      """
+    And @stub service:field.queueRequest with
+      """javascript
+      return {};
+      """
+    When @start process:dispatch as :c
+    And @invoke element:Confirm in :c
+    Then @check :c passed element:Dispatched
+      And @check :c status is "end"
+
+  Scenario: No technician available
+    And @stub service:field.findTechnician with
+      """javascript
+      return {"available":false};
+      """
+    And @stub service:field.notifyCustomer with
+      """javascript
+      return {};
+      """
+    And @stub service:field.queueRequest with
+      """javascript
+      return {};
+      """
+    When @start process:dispatch as :c
+    Then @check :c passed element:Queued
+      And @check :c status is "end"

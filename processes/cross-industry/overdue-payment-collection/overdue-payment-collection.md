@@ -1,0 +1,51 @@
+---
+type: workflow
+title: "Overdue Payment Collection"
+description: "An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector"
+tags: ["collections", "dunning", "accounts receivable", "reminders", "late fee", "credit control"]
+category: "Finance"
+industries: [cross-industry]
+model: overdue-payment-collection.bpmn
+tests: overdue-payment-collection.feature
+---
+
+# Overdue Payment Collection
+
+## Purpose
+
+An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager; a customer who cannot be reached or breaks the promise goes to the collection agency.
+
+## Industry
+
+[Cross Industry](../../../industry-patterns/cross-industry.md)
+
+## Performers
+
+- System
+- Credit Control
+- Collector
+- Account Manager
+
+## Steps
+
+In the model ([overdue-payment-collection.bpmn](overdue-payment-collection.bpmn)), each with its description there:
+
+| Step | Element |
+|---|---|
+| Send a reminder | `Remind` |
+| Next stage | `Stage` |
+| Payment received? | `Wait` |
+| Collector calls | `Call` |
+| Promised payment arrives | `Promise` |
+| Account manager settles the dispute | `Dispute` |
+| Pass to the agency | `Agency` |
+
+## Scenarios
+
+[overdue-payment-collection.feature](overdue-payment-collection.feature):
+
+- Paid after the first reminder
+- Two reminders, a promise kept
+- A promise broken: to the agency
+- Disputed and credited
+- Cannot be reached

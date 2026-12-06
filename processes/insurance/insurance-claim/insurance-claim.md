@@ -1,0 +1,53 @@
+---
+type: workflow
+title: "Insurance Claim"
+description: "A claim is checked against the policy (cover and excess)"
+tags: ["insurance", "claims", "adjuster", "fraud", "excess", "appeal"]
+category: "Industry"
+industries: [insurance]
+model: insurance-claim.bpmn
+tests: insurance-claim.feature
+---
+
+# Insurance Claim
+
+## Purpose
+
+A claim is checked against the policy (cover and excess); a small clean claim is paid at once; a larger one is assessed by an adjuster, a fraud flag goes to investigation first; the payment is the loss less the excess, and the customer may appeal a refusal once.
+
+## Industry
+
+[Insurance](../../../industry-patterns/insurance.md)
+
+## Performers
+
+- System
+- Customer
+- Claims Manager
+- Fraud Investigator
+- Adjuster
+
+## Steps
+
+In the model ([insurance-claim.bpmn](insurance-claim.bpmn)), each with its description there:
+
+| Step | Element |
+|---|---|
+| Check the policy | `Cover` |
+| Refuse the claim | `Refuse` |
+| Customer may appeal | `Appeal` |
+| Count the appeal | `Count` |
+| Claims manager reviews | `Review` |
+| Investigate | `Investigate` |
+| Adjuster assesses | `Adjust` |
+| Less the excess | `Settle` |
+| Pay the claim | `Pay` |
+
+## Scenarios
+
+[insurance-claim.feature](insurance-claim.feature):
+
+- Small and clean: paid at once
+- Large, flagged but genuine, adjusted down
+- Not covered; the appeal succeeds
+- Fraud found; appeal refused; a second appeal is not heard

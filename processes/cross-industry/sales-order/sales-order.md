@@ -1,0 +1,51 @@
+---
+type: workflow
+title: "Sales Order"
+description: "An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse."
+tags: ["sales order", "order to cash", "credit check", "backorder", "invoicing", "fulfilment"]
+category: "Sales"
+industries: [cross-industry]
+model: sales-order.bpmn
+tests: sales-order.feature
+---
+
+# Sales Order
+
+## Purpose
+
+An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse.
+
+## Industry
+
+[Cross Industry](../../../industry-patterns/cross-industry.md)
+
+## Performers
+
+- System
+- Credit Control
+- Finance
+- Customer
+
+## Steps
+
+In the model ([sales-order.bpmn](sales-order.bpmn)), each with its description there:
+
+| Step | Element |
+|---|---|
+| Check credit | `Credit` |
+| Credit control decides | `Control` |
+| Wait for prepayment | `Prepay` |
+| Reserve stock | `Reserve` |
+| Customer agrees to a backorder | `Consent` |
+| Invoice | `Invoice` |
+| Release to the warehouse | `Release` |
+
+## Scenarios
+
+[sales-order.feature](sales-order.feature):
+
+- Within credit, in stock
+- Over the limit, prepaid; short, backordered
+- Over the limit, released by credit control; short, the customer cancels
+- Prepayment never comes
+- Credit control cancels

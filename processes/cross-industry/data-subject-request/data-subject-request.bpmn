@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="DataSubjectRequest_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Data Subject Request" processRef="DataSubjectRequest" /></bpmn:collaboration>
+  <bpmn:process id="DataSubjectRequest" name="Data Subject Request" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_PrivacyTeam" name="Privacy Team"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Verify</bpmn:flowNodeRef><bpmn:flowNodeRef>Verified</bpmn:flowNodeRef><bpmn:flowNodeRef>Unverified</bpmn:flowNodeRef><bpmn:flowNodeRef>Kind</bpmn:flowNodeRef><bpmn:flowNodeRef>Reply</bpmn:flowNodeRef><bpmn:flowNodeRef>Warn</bpmn:flowNodeRef><bpmn:flowNodeRef>Answered</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Export</bpmn:flowNodeRef><bpmn:flowNodeRef>Holds</bpmn:flowNodeRef><bpmn:flowNodeRef>Keep</bpmn:flowNodeRef><bpmn:flowNodeRef>Erase</bpmn:flowNodeRef><bpmn:flowNodeRef>Refuse</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>SendWarn</bpmn:flowNodeRef><bpmn:flowNodeRef>Warned</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_DataOwner" name="Data Owner"><bpmn:flowNodeRef>Correct</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A person asks to see, correct or erase their personal data; their identity is verified first; the request is answered within 30 days (the privacy team is warned at 25); an erasure is refused where the law requires the data to be kept.</bpmn:documentation>
+    <bpmn:startEvent id="Asked" name="Request received"><bpmn:extensionElements><camunda:formData><camunda:formField id="person" label="Person" type="string" /><camunda:formField id="kind" label="Request" type="enum"><camunda:value id="access" name="access" /><camunda:value id="correct" name="correct" /><camunda:value id="erase" name="erase" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="Verify" name="Verify identity" camunda:candidateGroups="PrivacyTeam"><bpmn:documentation>The privacy team verifies the person's identity.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="verified" label="Verified" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Verified" name="Verified?" default="Flow_Verified_Unverified" />
+    <bpmn:endEvent id="Unverified" name="Not verified, closed" />
+    <bpmn:exclusiveGateway id="Kind" name="Which request?" default="Flow_Kind_Holds" />
+    <bpmn:serviceTask id="Export" name="Export their data" camunda:delegateExpression="privacy.export"><bpmn:documentation>Exports the person's personal data for them.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="person">${data.person}</camunda:inputParameter><camunda:outputParameter name="exportLink">${output.exportLink}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Correct" name="Correct the records" camunda:candidateGroups="DataOwner"><bpmn:documentation>The data's owner corrects the records.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Holds" name="Check legal holds" camunda:delegateExpression="privacy.retentionHolds"><bpmn:documentation>Checks whether the law requires keeping any of the data.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="person">${data.person}</camunda:inputParameter><camunda:outputParameter name="mustKeep">${output.mustKeep}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Keep" name="Must keep?" default="Flow_Keep_Erase" />
+    <bpmn:serviceTask id="Erase" name="Erase" camunda:delegateExpression="privacy.erase"><bpmn:documentation>Erases the person's data.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="person">${data.person}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Refuse" name="Refusal reason" scriptFormat="JavaScript"><bpmn:documentation>Records that the erasure is refused because the law requires keeping the data.</bpmn:documentation><bpmn:script>data.outcome = 'refused: retained by law';</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Merge" />
+    <bpmn:userTask id="Reply" name="Reply to the person" camunda:candidateGroups="PrivacyTeam"><bpmn:documentation>The privacy team replies to the person.</bpmn:documentation></bpmn:userTask>
+    <bpmn:boundaryEvent id="Warn" name="25 days" attachedToRef="Reply" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P25D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="SendWarn" name="Warn the privacy team" camunda:delegateExpression="notify.privacyDeadline"><bpmn:documentation>Warns the privacy team that the 30-day deadline is near.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="person">${data.person}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Warned" name="Deadline warning sent" />
+    <bpmn:endEvent id="Answered" name="Answered" />
+    <bpmn:sequenceFlow id="Flow_Asked_Verify" sourceRef="Asked" targetRef="Verify"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verify_Verified" sourceRef="Verify" targetRef="Verified"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verified_Kind" sourceRef="Verified" targetRef="Kind"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.verified == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verified_Unverified" sourceRef="Verified" targetRef="Unverified"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_Export" sourceRef="Kind" targetRef="Export"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.kind == 'access'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_Correct" sourceRef="Kind" targetRef="Correct"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.kind == 'correct'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_Holds" sourceRef="Kind" targetRef="Holds"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Holds_Keep" sourceRef="Holds" targetRef="Keep"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Keep_Refuse" sourceRef="Keep" targetRef="Refuse"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.mustKeep == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Keep_Erase" sourceRef="Keep" targetRef="Erase"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Export_Merge" sourceRef="Export" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Correct_Merge" sourceRef="Correct" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Erase_Merge" sourceRef="Erase" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Refuse_Merge" sourceRef="Refuse" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Reply" sourceRef="Merge" targetRef="Reply"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Warn_SendWarn" sourceRef="Warn" targetRef="SendWarn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SendWarn_Warned" sourceRef="SendWarn" targetRef="Warned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reply_Answered" sourceRef="Reply" targetRef="Answered"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DataSubjectRequest">
+    <bpmndi:BPMNPlane id="BPMNPlane_DataSubjectRequest" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="770" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PrivacyTeam_di" bpmnElement="Lane_PrivacyTeam" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1666" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DataOwner_di" bpmnElement="Lane_DataOwner" isHorizontal="true"><dc:Bounds x="-23" y="700" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Asked_di" bpmnElement="Asked"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verify_di" bpmnElement="Verify"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verified_di" bpmnElement="Verified" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Unverified_di" bpmnElement="Unverified"><dc:Bounds x="507" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Kind_di" bpmnElement="Kind" isMarkerVisible="true"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Export_di" bpmnElement="Export"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Correct_di" bpmnElement="Correct"><dc:Bounds x="625" y="715" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Holds_di" bpmnElement="Holds"><dc:Bounds x="625" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Keep_di" bpmnElement="Keep" isMarkerVisible="true"><dc:Bounds x="800" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Erase_di" bpmnElement="Erase"><dc:Bounds x="925" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refuse_di" bpmnElement="Refuse"><dc:Bounds x="925" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="1100" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reply_di" bpmnElement="Reply"><dc:Bounds x="1225" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendWarn_di" bpmnElement="SendWarn"><dc:Bounds x="1375" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Warned_di" bpmnElement="Warned"><dc:Bounds x="1557" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered"><dc:Bounds x="1407" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Warn_di" bpmnElement="Warn"><dc:Bounds x="1279" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Asked_Verify_di" bpmnElement="Flow_Asked_Verify"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verify_Verified_di" bpmnElement="Flow_Verify_Verified"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Kind_di" bpmnElement="Flow_Verified_Kind"><di:waypoint x="400" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Unverified_di" bpmnElement="Flow_Verified_Unverified"><di:waypoint x="400" y="95" /><di:waypoint x="454" y="95" /><di:waypoint x="454" y="205" /><di:waypoint x="507" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_Export_di" bpmnElement="Flow_Kind_Export"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_Correct_di" bpmnElement="Flow_Kind_Correct"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="755" /><di:waypoint x="625" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_Holds_di" bpmnElement="Flow_Kind_Holds"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="535" /><di:waypoint x="625" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Holds_Keep_di" bpmnElement="Flow_Holds_Keep"><di:waypoint x="725" y="535" /><di:waypoint x="800" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Keep_Refuse_di" bpmnElement="Flow_Keep_Refuse"><di:waypoint x="850" y="535" /><di:waypoint x="925" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Keep_Erase_di" bpmnElement="Flow_Keep_Erase"><di:waypoint x="850" y="535" /><di:waypoint x="888" y="535" /><di:waypoint x="888" y="645" /><di:waypoint x="925" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Export_Merge_di" bpmnElement="Flow_Export_Merge"><di:waypoint x="725" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Correct_Merge_di" bpmnElement="Flow_Correct_Merge"><di:waypoint x="725" y="755" /><di:waypoint x="913" y="755" /><di:waypoint x="913" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Erase_Merge_di" bpmnElement="Flow_Erase_Merge"><di:waypoint x="1025" y="645" /><di:waypoint x="1063" y="645" /><di:waypoint x="1063" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Refuse_Merge_di" bpmnElement="Flow_Refuse_Merge"><di:waypoint x="1025" y="535" /><di:waypoint x="1063" y="535" /><di:waypoint x="1063" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Reply_di" bpmnElement="Flow_Merge_Reply"><di:waypoint x="1150" y="315" /><di:waypoint x="1188" y="315" /><di:waypoint x="1188" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Warn_SendWarn_di" bpmnElement="Flow_Warn_SendWarn"><di:waypoint x="1297" y="153" /><di:waypoint x="1297" y="425" /><di:waypoint x="1375" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SendWarn_Warned_di" bpmnElement="Flow_SendWarn_Warned"><di:waypoint x="1475" y="425" /><di:waypoint x="1557" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reply_Answered_di" bpmnElement="Flow_Reply_Answered"><di:waypoint x="1325" y="95" /><di:waypoint x="1407" y="95" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

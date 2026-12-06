@@ -1,0 +1,36 @@
+---
+type: workflow
+title: "process-invoices"
+description: "On the first of the month an invoice is started and the month's timesheets are received, one after another, until the last is in (a loop through a receive task)."
+tags: ["invoicing", "timesheets", "monthly", "scheduled", "billing"]
+category: "Examples"
+industries: [examples]
+model: process-invoices.bpmn
+tests: process-invoices.feature
+---
+
+# process-invoices
+
+## Purpose
+
+On the first of the month an invoice is started and the month's timesheets are received, one after another, until the last is in (a loop through a receive task). The timesheets team, in its own pool, processes each one sent to it.
+
+## Industry
+
+An OWF teaching example: no industry.
+
+## Steps
+
+In the model ([process-invoices.bpmn](process-invoices.bpmn)), each with its description there:
+
+| Step | Element |
+|---|---|
+| Create Invoice | `ScriptTask_01yhe42` |
+| Timesheet | `ReceiveTask_0ulkg7f` |
+| Process Timesheets | `ServiceTask_0z24tjo` |
+
+## Scenarios
+
+[process-invoices.feature](process-invoices.feature):
+
+- Three timesheets, then all in

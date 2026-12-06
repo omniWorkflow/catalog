@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="CustomerComplaintResolution_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Customer Complaint Resolution" processRef="CustomerComplaintResolution" /></bpmn:collaboration>
+  <bpmn:process id="CustomerComplaintResolution" name="Customer Complaint Resolution" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Complained</bpmn:flowNodeRef><bpmn:flowNodeRef>Acknowledge</bpmn:flowNodeRef><bpmn:flowNodeRef>Serious</bpmn:flowNodeRef><bpmn:flowNodeRef>TellLead</bpmn:flowNodeRef><bpmn:flowNodeRef>LeadTold</bpmn:flowNodeRef><bpmn:flowNodeRef>IssueCredit</bpmn:flowNodeRef><bpmn:flowNodeRef>Respond</bpmn:flowNodeRef><bpmn:flowNodeRef>Resolved</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Agent" name="Agent"><bpmn:flowNodeRef>Agent</bpmn:flowNodeRef><bpmn:flowNodeRef>Waiting</bpmn:flowNodeRef><bpmn:flowNodeRef>Resolution</bpmn:flowNodeRef><bpmn:flowNodeRef>Large</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SeniorAgent" name="Senior Agent"><bpmn:flowNodeRef>SeniorAgent</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ComplaintsManager" name="Complaints Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Supervisor" name="Supervisor"><bpmn:flowNodeRef>Supervisor</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200 needs a supervisor), escalated to the complaints manager when the agent cannot settle it; the team lead hears of one waiting two days.</bpmn:documentation>
+    <bpmn:startEvent id="Complained" name="Complaint received"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="severity" label="Severity" type="enum"><camunda:value id="normal" name="normal" /><camunda:value id="serious" name="serious" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Acknowledge" name="Acknowledge" camunda:delegateExpression="crm.acknowledge"><bpmn:documentation>Acknowledges the complaint to the customer at once.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:outputParameter name="caseRef">${output.caseRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Serious" name="Serious?" default="Flow_Serious_Agent" />
+    <bpmn:userTask id="Agent" name="Handle the complaint" camunda:candidateGroups="Agent"><bpmn:documentation>An agent handles the complaint and proposes a resolution and any credit.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="resolution" label="Resolution" type="enum"><camunda:value id="apology" name="apology" /><camunda:value id="credit" name="credit" /><camunda:value id="escalate" name="escalate" /></camunda:formField><camunda:formField id="credit" label="Credit" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Waiting" name="Two days" attachedToRef="Agent" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="TellLead" name="Tell the team lead" camunda:delegateExpression="notify.teamLead"><bpmn:documentation>Tells the team lead about a serious complaint.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="caseRef">${data.caseRef}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="LeadTold" name="Team lead told" />
+    <bpmn:userTask id="SeniorAgent" name="Handle the serious complaint" camunda:candidateGroups="SeniorAgent"><bpmn:documentation>A senior agent handles a serious complaint.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="resolution" label="Resolution" type="enum"><camunda:value id="apology" name="apology" /><camunda:value id="credit" name="credit" /><camunda:value id="escalate" name="escalate" /></camunda:formField><camunda:formField id="credit" label="Credit" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Resolution" name="How?" default="Flow_Resolution_Respond" />
+    <bpmn:userTask id="Manager" name="Complaints manager decides" camunda:candidateGroups="ComplaintsManager"><bpmn:documentation>The complaints manager decides a complaint escalated to them.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="resolution" label="Resolution" type="enum"><camunda:value id="apology" name="apology" /><camunda:value id="credit" name="credit" /></camunda:formField><camunda:formField id="credit" label="Credit" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Large" name="Over 200?" default="Flow_Large_IssueCredit" />
+    <bpmn:userTask id="Supervisor" name="Approve the credit" camunda:candidateGroups="Supervisor"><bpmn:documentation>A supervisor approves a goodwill credit over 200.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_Manager" />
+    <bpmn:serviceTask id="IssueCredit" name="Issue the credit" camunda:delegateExpression="billing.credit"><bpmn:documentation>Credits the customer's account.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:inputParameter name="amount">${data.credit}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Respond" name="Reply to the customer" camunda:delegateExpression="crm.respond"><bpmn:documentation>Replies to the customer with the resolution.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="caseRef">${data.caseRef}</camunda:inputParameter><camunda:inputParameter name="resolution">${data.resolution}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Resolved" name="Complaint resolved" />
+    <bpmn:sequenceFlow id="Flow_Complained_Acknowledge" sourceRef="Complained" targetRef="Acknowledge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Acknowledge_Serious" sourceRef="Acknowledge" targetRef="Serious"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Serious_SeniorAgent" sourceRef="Serious" targetRef="SeniorAgent"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.severity == 'serious'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Serious_Agent" sourceRef="Serious" targetRef="Agent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Waiting_TellLead" sourceRef="Waiting" targetRef="TellLead"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellLead_LeadTold" sourceRef="TellLead" targetRef="LeadTold"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Agent_Resolution" sourceRef="Agent" targetRef="Resolution"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SeniorAgent_Resolution" sourceRef="SeniorAgent" targetRef="Resolution"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolution_Large" sourceRef="Resolution" targetRef="Large"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resolution == 'credit'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolution_Manager" sourceRef="Resolution" targetRef="Manager"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resolution == 'escalate'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolution_Respond" sourceRef="Resolution" targetRef="Respond"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Manager_Resolution" sourceRef="Manager" targetRef="Resolution"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Large_Supervisor" sourceRef="Large" targetRef="Supervisor"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.credit &gt; 200</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Large_IssueCredit" sourceRef="Large" targetRef="IssueCredit"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Supervisor_Approved" sourceRef="Supervisor" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_IssueCredit" sourceRef="Approved" targetRef="IssueCredit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Manager" sourceRef="Approved" targetRef="Manager"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IssueCredit_Respond" sourceRef="IssueCredit" targetRef="Respond"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Respond_Resolved" sourceRef="Respond" targetRef="Resolved"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_CustomerComplaintResolution">
+    <bpmndi:BPMNPlane id="BPMNPlane_CustomerComplaintResolution" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="770" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Agent_di" bpmnElement="Lane_Agent" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1666" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SeniorAgent_di" bpmnElement="Lane_SeniorAgent" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ComplaintsManager_di" bpmnElement="Lane_ComplaintsManager" isHorizontal="true"><dc:Bounds x="-23" y="590" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Supervisor_di" bpmnElement="Lane_Supervisor" isHorizontal="true"><dc:Bounds x="-23" y="700" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complained_di" bpmnElement="Complained"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Acknowledge_di" bpmnElement="Acknowledge"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Serious_di" bpmnElement="Serious" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agent_di" bpmnElement="Agent"><dc:Bounds x="475" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellLead_di" bpmnElement="TellLead"><dc:Bounds x="625" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LeadTold_di" bpmnElement="LeadTold"><dc:Bounds x="807" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SeniorAgent_di" bpmnElement="SeniorAgent"><dc:Bounds x="475" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolution_di" bpmnElement="Resolution" isMarkerVisible="true"><dc:Bounds x="650" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager"><dc:Bounds x="775" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Large_di" bpmnElement="Large" isMarkerVisible="true"><dc:Bounds x="800" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supervisor_di" bpmnElement="Supervisor"><dc:Bounds x="925" y="715" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="1100" y="730" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IssueCredit_di" bpmnElement="IssueCredit"><dc:Bounds x="1225" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Respond_di" bpmnElement="Respond"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolved_di" bpmnElement="Resolved"><dc:Bounds x="1557" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Waiting_di" bpmnElement="Waiting"><dc:Bounds x="529" y="447" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Complained_Acknowledge_di" bpmnElement="Flow_Complained_Acknowledge"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Acknowledge_Serious_di" bpmnElement="Flow_Acknowledge_Serious"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Serious_SeniorAgent_di" bpmnElement="Flow_Serious_SeniorAgent"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="535" /><di:waypoint x="475" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Serious_Agent_di" bpmnElement="Flow_Serious_Agent"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="425" /><di:waypoint x="475" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Waiting_TellLead_di" bpmnElement="Flow_Waiting_TellLead"><di:waypoint x="547" y="483" /><di:waypoint x="547" y="205" /><di:waypoint x="625" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellLead_LeadTold_di" bpmnElement="Flow_TellLead_LeadTold"><di:waypoint x="725" y="205" /><di:waypoint x="807" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Agent_Resolution_di" bpmnElement="Flow_Agent_Resolution"><di:waypoint x="575" y="425" /><di:waypoint x="613" y="425" /><di:waypoint x="613" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SeniorAgent_Resolution_di" bpmnElement="Flow_SeniorAgent_Resolution"><di:waypoint x="575" y="535" /><di:waypoint x="613" y="535" /><di:waypoint x="613" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolution_Large_di" bpmnElement="Flow_Resolution_Large"><di:waypoint x="700" y="315" /><di:waypoint x="800" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolution_Manager_di" bpmnElement="Flow_Resolution_Manager"><di:waypoint x="700" y="315" /><di:waypoint x="738" y="315" /><di:waypoint x="738" y="645" /><di:waypoint x="775" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolution_Respond_di" bpmnElement="Flow_Resolution_Respond"><di:waypoint x="700" y="315" /><di:waypoint x="1038" y="315" /><di:waypoint x="1038" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Manager_Resolution_di" bpmnElement="Flow_Manager_Resolution"><di:waypoint x="825" y="685" /><di:waypoint x="825" y="707" /><di:waypoint x="675" y="707" /><di:waypoint x="675" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Large_Supervisor_di" bpmnElement="Flow_Large_Supervisor"><di:waypoint x="850" y="315" /><di:waypoint x="888" y="315" /><di:waypoint x="888" y="755" /><di:waypoint x="925" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Large_IssueCredit_di" bpmnElement="Flow_Large_IssueCredit"><di:waypoint x="850" y="315" /><di:waypoint x="1038" y="315" /><di:waypoint x="1038" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Supervisor_Approved_di" bpmnElement="Flow_Supervisor_Approved"><di:waypoint x="1025" y="755" /><di:waypoint x="1100" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_IssueCredit_di" bpmnElement="Flow_Approved_IssueCredit"><di:waypoint x="1150" y="755" /><di:waypoint x="1188" y="755" /><di:waypoint x="1188" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Manager_di" bpmnElement="Flow_Approved_Manager"><di:waypoint x="1125" y="780" /><di:waypoint x="1125" y="802" /><di:waypoint x="825" y="802" /><di:waypoint x="825" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IssueCredit_Respond_di" bpmnElement="Flow_IssueCredit_Respond"><di:waypoint x="1325" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Respond_Resolved_di" bpmnElement="Flow_Respond_Resolved"><di:waypoint x="1475" y="95" /><di:waypoint x="1557" y="95" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

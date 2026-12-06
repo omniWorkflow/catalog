@@ -1,0 +1,50 @@
+---
+type: workflow
+title: "Quote Approval"
+description: "A quote is priced from the price list"
+tags: ["quotes", "pricing", "discount approval", "sales", "CPQ", "deal desk"]
+category: "Sales"
+industries: [cross-industry]
+model: quote-approval.bpmn
+tests: quote-approval.feature
+---
+
+# Quote Approval
+
+## Purpose
+
+A quote is priced from the price list; a discount up to 10% is the rep's own, up to 25% needs the sales manager, more needs finance as well; a quote is valid for 30 days and the customer accepts, asks for a revision, or lets it lapse.
+
+## Industry
+
+[Cross Industry](../../../industry-patterns/cross-industry.md)
+
+## Performers
+
+- System
+- Sales Manager
+- Finance
+- Sales Rep
+- Customer
+
+## Steps
+
+In the model ([quote-approval.bpmn](quote-approval.bpmn)), each with its description there:
+
+| Step | Element |
+|---|---|
+| Price it | `Price` |
+| Work out the total | `Total` |
+| Sales manager approves | `Manager` |
+| Finance approves | `Finance` |
+| Rework the discount | `Rework` |
+| Send the quote | `Send` |
+| Customer responds | `Customer` |
+
+## Scenarios
+
+[quote-approval.feature](quote-approval.feature):
+
+- A rep's own discount, accepted
+- 20%: the manager approves; the customer asks for more, finance refuses 30%, 25% is accepted
+- 40%: manager refuses, 28% approved by both, then it lapses

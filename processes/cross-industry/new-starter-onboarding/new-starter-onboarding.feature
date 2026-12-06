@@ -1,0 +1,53 @@
+Feature: New Starter Onboarding
+  When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; a check-in at 30 days closes it.
+
+  Scenario: Office starter, settles in
+    Given @stub service:iam.createUser with
+      """javascript
+      return {"username":"ann"};
+      """
+      And @stub service:payroll.addEmployee with
+      """javascript
+      return {"employeeNumber":"E-1"};
+      """
+    When @start process:new-starter-onboarding as :c
+      | starter | "Ann" |
+      | startDate | "2027-01-04" |
+      | remote | false |
+      And @invoke element:Desk in :c
+      And @invoke element:Induction in :c
+        | buddy | "Bob" |
+      And @invoke element:CheckIn in :c
+        | settledIn | true |
+    Then @check :c passed element:Desk
+      And @check :c passed element:Onboarded
+      And @check :c passed element:Post 0 times
+      And @check :c passed element:HrFollowUp 0 times
+      And @check :c data.username is "ann"
+      And @check :c status is "end"
+
+  Scenario: Remote starter, HR follows up
+    Given @stub service:iam.createUser with
+      """javascript
+      return {"username":"cy"};
+      """
+      And @stub service:payroll.addEmployee with
+      """javascript
+      return {"employeeNumber":"E-2"};
+      """
+    When @start process:new-starter-onboarding as :c
+      | starter | "Cy" |
+      | startDate | "2027-01-11" |
+      | remote | true |
+      And @invoke element:Post in :c
+        | tracking | "TRK9" |
+      And @invoke element:Induction in :c
+        | buddy | "Di" |
+      And @invoke element:CheckIn in :c
+        | settledIn | false |
+      And @invoke element:HrFollowUp in :c
+    Then @check :c passed element:Post
+      And @check :c passed element:HrFollowUp
+      And @check :c passed element:Onboarded
+      And @check :c passed element:Desk 0 times
+      And @check :c status is "end"

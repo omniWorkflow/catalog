@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ResolutionExecution_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="ResolutionExecution" name="Resolution Execution" isExecutable="true">
+    <bpmn:documentation>A governance resolution is checked for execution authority, implemented when authorized, and published in the official record.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Resolution ready"></bpmn:startEvent>
+    <bpmn:serviceTask id="Verify" name="Verify execution authority" camunda:delegateExpression="governance.verifyAuthority"><bpmn:documentation>Verifies the resolution may be executed and by whom.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="authorized">${output.authorized}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Authorized" name="Authorized?" default="Flow_Authorized_Blocked" />
+    <bpmn:userTask id="Execute" name="Execute resolution" camunda:candidateGroups="ResolutionOwner"><bpmn:documentation>The resolution's owner carries it out.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Publish" name="Publish resolution record" camunda:delegateExpression="governance.publishResolution"><bpmn:documentation>Publishes the resolution in the official record.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:endEvent id="Executed" name="Resolution executed" />
+    <bpmn:endEvent id="Blocked" name="Execution blocked" />
+    <bpmn:sequenceFlow id="Flow_Start_Verify" sourceRef="Start" targetRef="Verify"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verify_Authorized" sourceRef="Verify" targetRef="Authorized"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorized_Execute" sourceRef="Authorized" targetRef="Execute"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.authorized == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorized_Blocked" sourceRef="Authorized" targetRef="Blocked"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Execute_Publish" sourceRef="Execute" targetRef="Publish"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Publish_Executed" sourceRef="Publish" targetRef="Executed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ResolutionExecution"><bpmndi:BPMNPlane id="BPMNPlane_ResolutionExecution" bpmnElement="ResolutionExecution">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verify_di" bpmnElement="Verify"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Execute_di" bpmnElement="Execute"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Executed_di" bpmnElement="Executed"><dc:Bounds x="930" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Blocked_di" bpmnElement="Blocked"><dc:Bounds x="1100" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Verify_di" bpmnElement="Flow_Start_Verify"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verify_Authorized_di" bpmnElement="Flow_Verify_Authorized"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_Execute_di" bpmnElement="Flow_Authorized_Execute"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_Blocked_di" bpmnElement="Flow_Authorized_Blocked"><di:waypoint x="470" y="85" /><di:waypoint x="1100" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Execute_Publish_di" bpmnElement="Flow_Execute_Publish"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Publish_Executed_di" bpmnElement="Flow_Publish_Executed"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
