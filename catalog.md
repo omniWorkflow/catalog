@@ -1,12 +1,20 @@
-# Industry Pattern Catalog
+# Business Knowledge Catalog — Industry Discovery
+
+This is the industry-oriented discovery index of the unified [Business Knowledge Catalog](README.md). The [vision](VISION.md) explains the broader purpose.
 
 ## Canonical model
 
 This catalog is a discovery view of the [coherent industry model](model/README.md). Select patterns here, then follow their canonical bindings to [Subjects and ABEs](model/subjects/index.md). Shared definitions are reused; industry specializations preserve distinct meaning. See the [integration review](model/integration-review.md) for unresolved relationship expressions.
 
+## Business process discovery
+
+The [process catalog](processes/) adds executable business behavior to the industry and canonical model knowledge. Its Markdown descriptions reference canonical business objects; the associated BPMN and Gherkin files realize and verify the process.
+
+The semantic link is through **subject matter**, not through industry folders alone. A process acts on entities belonging to one or more canonical subjects and realizes applicable business requirements. Industries select and specialize those subjects and processes. Discover a process by industry, subject, business object, capability or rule; the latter discovery relationships are the intended metamodel direction and are not all indexed yet.
+
 ## Cross-Industry Modeling Patterns
 
-Industry patterns may compose reusable modeling patterns that cut across domains. The governing structure is documented in [Industry Model Architecture](docs/industry-model-architecture.md), including Domain → ABE → Entity organization, Capabilities, Modules, Interfaces, ownership, and internal-versus-external realization.
+Industry patterns may compose reusable modeling patterns that cut across domains. The governing structure is documented in [Industry Model Architecture](docs/industry-model-architecture.md), including Subject → ABE → Entity organization, Capabilities, Modules, Interfaces, ownership, and internal-versus-external realization.
 
 External standards can be studied through the [Reference Model Importer and Analyzer](docs/reference-model-importer.md), which normalizes source models such as SID and BIAN for comparison without making their source artifacts part of the MDE canonical model.
 
