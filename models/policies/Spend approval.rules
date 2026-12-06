@@ -1,0 +1,26 @@
+# Who approves a spend and by when: the budget holder of its cost centre (the directory's @areas), how soon and how
+# urgent by the amount, the first row that matches. The one who raised it never approves it. Attached to Purchase
+# Order Approval's budget holder task; the requester is the actor of its start event (owf:actor="requestor").
+Policy: Spend approval
+
+Definitions:
+  - 'budget holder' : a resource whose @areas includes ${data.costCentre}
+
+Rule: The cost centre's budget holder
+  on <task created>
+  then <assign> to a 'budget holder'
+    <fewest open tasks>
+    or to role "BudgetHolder" if there is none
+
+Rule: How soon, by the amount
+  on <task created>
+  then by the first row that matches:
+    | ${data.amount} | <set due date>  | <set priority> |
+    | > 25000        | 1 working day   | "high"         |
+    | > 5000         | 2 working days  | "normal"       |
+    | -              | 3 working days  | "low"          |
+
+Rule: Not the one who raised it
+  on <completion requested>
+    if ${user} is ${actors.requestor}
+      then <deny>

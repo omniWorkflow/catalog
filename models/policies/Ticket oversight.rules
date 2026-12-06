@@ -1,0 +1,20 @@
+# A ticket as a whole (attached to Support Ticket's process, owf:policy on the process): who is told when it stalls or
+# stays open, and who may see it. The one who opened it is the actor of its start event (owf:actor="requestor").
+Policy: Ticket oversight
+
+Rule: A stuck ticket
+  on <case hung>
+  then <notify> role "admin" with "Ticket ${case.id} is stuck"
+
+Rule: Open too long
+  on 5 days after <case started>
+  then <notify> role "Support Lead" with "Ticket ${case.id} is still open after 5 days"
+
+Rule: Who sees the ticket
+  on <view requested>
+    if @groups-of ${user} includes "Support Lead"
+      then <allow>
+    else if ${user} is ${actors.requestor}
+      then <allow>
+    else if ${user} in [${actors.assignee}, ${actors.candidate}]
+      then <allow>

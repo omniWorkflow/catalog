@@ -1,0 +1,24 @@
+# Who audits a claim or an invoice in Finance: the auditor with the fewest open tasks; a large amount first. Only an
+# auditor completes it. Attached to Expense Claim's audit (owf:policy="Finance audit").
+Policy: Finance audit
+
+Definitions:
+  - 'auditor' : a resource whose @groups includes "FinanceAudit"
+  - 'large amount' : when ${data.amount} > 5000
+
+Rule: Who audits
+  on <task created>
+    if 'large amount'
+      then <assign> to a 'auditor'
+        <fewest open tasks>
+      and <set priority> to "high"
+      and <set due date> to 2 working days
+    else
+      then <assign> to a 'auditor'
+        <fewest open tasks>
+      and <set due date> to 5 working days
+
+Rule: Auditors only
+  on <completion requested>
+    if ${user} is not a 'auditor'
+      then <deny>
