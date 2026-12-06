@@ -67,6 +67,10 @@ flowchart TD
 
 This does not require a single database, monolith or unrestricted access. Capabilities still need explicit contracts, ownership, authorization, transactional guarantees and independent verification. The integrated experience must not erase modular boundaries.
 
+### Primary architect workflow
+
+The architect composes an application by dragging and dropping subject matters and workspace templates. The [architect-led composition model](docs/architect-composition.md) defines two logical structures: a subject-based knowledge catalog (Subject → Capability → Concept, with industries as collections of subjects) and a workspace template/composition tree. Subject workspaces are useful defaults, not mandatory one-to-one mappings. AI resolves dependencies, selects OWF when required, and integrates or generates the missing functionality.
+
 ## 4. Illustrative composition: the HR demo
 
 The existing [OmniWorkflow HR demo](https://demo.omniworkflow.com/) is a useful reference for the intended experience: a running business environment in which people interact with HR business objects, perform work and initiate processes.

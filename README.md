@@ -72,6 +72,12 @@ A client contact may hold project responsibility and act as an external resource
 
 OWF remains usable standalone, without MDE. It can also be embedded in existing applications or selected automatically by an AI application integrator when workflow is needed. Both modes share the knowledge base, contracts and reusable connector definitions. Workspace contracts can be satisfied by horizontal services, AI-generated components or existing applications. See [VISION.md](VISION.md) for the adoption model and the HR/workforce/project/client illustration.
 
+## Architect-led composition
+
+The primary engineering workflow is for an architect to drag and drop subject matters, capabilities and workspace templates into an application composition. Two logical trees support this: the subject-based catalog (Subject → Capability → Concept, with industries as subject collections) and workspace templates/compositions. A subject can have an associated workspace template, but workspaces may span subjects. AI resolves dependencies, reconciles shared concepts, selects execution mechanisms and binds connectors; the architect controls scope and reviews the result.
+
+See [Architect-led composition](docs/architect-composition.md) for the proposed structure and primary process. The existing Subject → ABE → Entity storage and process packages remain unchanged.
+
 ## Coherent model
 
 The [canonical model](model/README.md) owns reusable business definitions and behavior. It carries **common models only**, organized as **Subject → ABE → Entity**: a subject is an area of reusable business knowledge with one responsibility (Parties and Roles, Agreements, Billing and Payments, Workforce, …). Industries are patterns: they select and explain subjects and name what an application typically adds; the application adds its own concepts. Start with the [Subject index](model/subjects/index.md), or see how the model was [reclassified by subject](docs/subject-reclassification.md).

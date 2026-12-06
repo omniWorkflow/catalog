@@ -19,6 +19,8 @@ You are eliciting the requirements of an application, usually as an MDE agent fo
 
 Relationships marked `review` in the model are open semantic questions: decide them for the application; do not assume them.
 
+When composing an integrated environment, follow the [architect-led composition process](docs/architect-composition.md): accept the architect's selected subjects, capabilities and workspace templates, resolve references and dependencies, reconcile concepts, propose contracts and provider bindings, and surface gaps for review. Do not expand every selected subject indiscriminately or duplicate canonical concepts. The proposed logical trees do not authorize relocating existing files.
+
 ## Changing the catalog
 
 You are maintaining the model or a pattern in this repository.

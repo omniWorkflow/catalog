@@ -17,6 +17,10 @@ Industry guides live in `industry-patterns/`. A concept keeps its canonical Subj
 
 The [Workspace pattern](../modeling-patterns/workspace.md) is the first-class reusable interaction definition; concrete workspaces are constructed on demand in the consuming environment, not canonical business entities. The catalog retains illustrative workspace templates, beginning with the Engineering / HR composition in the vision. Workspace is the entry point for selecting and composing the relevant knowledge, capabilities, UIs and integrations. The [vision](../VISION.md) defines the proposed composition layer: Target, Work, Resource, Workspace, Responsibility, contracts, connectors and bindings. These concepts describe how reusable knowledge becomes a running environment; concrete UI choices, credentials, deployment and provider bindings remain with the consuming environment. Standalone OWF and AI-integrated environments use the same knowledge and integration foundation.
 
+## Proposed architect-facing structures
+
+The [architect-led composition model](architect-composition.md) distinguishes the subject catalog tree (Subject → Capability → Concept; industries collect subjects) from the workspace template and composition tree. Capability-to-concept links are selections of canonical knowledge, not duplicate definitions. This is the proposed navigation and composition structure; the existing physical Subject → ABE → Entity layout remains in place pending a separate migration decision.
+
 ## Health Care consolidation
 
 The former separate requirements collection has been removed. Its 15 use cases, four workflows, six capabilities, eight roles, and 22 rules now live directly under [Health Care](../industry-patterns/health-care.md). Eighteen entity specifications were merged into existing canonical entities; no new entity identities were created. Canonical attributes already covered the selected vocabulary except Service Delivery's Service Code, which was retained in its canonical attribute list. Operations invoked by use cases, including search and authorized audit query, now appear on their target entity pages.
