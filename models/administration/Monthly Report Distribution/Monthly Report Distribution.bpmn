@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="MonthlyReportDistribution_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="MonthlyReportDistribution" name="Monthly Report Distribution" owf:category="Administration" owf:keywords="reporting, month end, scheduled report, data collection, distribution, BI" isExecutable="true">
+    <bpmn:documentation>At month end the figures are collected from each source; sources still missing are waited for one working day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.</bpmn:documentation>
+    <bpmn:startEvent id="MonthEnd" name="Month ended"><bpmn:extensionElements><camunda:formData><camunda:formField id="month" label="Month" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Collect" name="Collect the figures" camunda:delegateExpression="bi.collect"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="month">${data.month}</camunda:inputParameter><camunda:outputParameter name="missingSources">${output.missingSources}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="AllIn" name="All sources in?" default="Flow_AllIn_Chase" />
+    <bpmn:userTask id="Chase" name="Chase the missing sources" camunda:candidateGroups="ReportingAnalyst"><bpmn:extensionElements><camunda:formData><camunda:formField id="missingSources" label="Still missing" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="OneDay" name="One working day" attachedToRef="Chase"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P1D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:scriptTask id="Partial" name="Mark it partial" scriptFormat="JavaScript"><bpmn:script>data.partial = Number(data.missingSources) &gt; 0;</bpmn:script></bpmn:scriptTask>
+    <bpmn:serviceTask id="Build" name="Build the report" camunda:delegateExpression="bi.buildReport"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="month">${data.month}</camunda:inputParameter><camunda:inputParameter name="partial">${data.partial}</camunda:inputParameter><camunda:outputParameter name="reportUrl">${output.reportUrl}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="IsPartial" name="Partial?" default="Flow_IsPartial_Distribute" />
+    <bpmn:userTask id="Controller" name="Controller approves sending it partial" camunda:candidateGroups="Controller"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Ok" name="Approved?" default="Flow_Ok_Held" />
+    <bpmn:endEvent id="Held" name="Held back" />
+    <bpmn:serviceTask id="Distribute" name="Send to the list" camunda:delegateExpression="mail.distribute"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="reportUrl">${data.reportUrl}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Sent" name="Distributed" />
+    <bpmn:sequenceFlow id="Flow_MonthEnd_Collect" sourceRef="MonthEnd" targetRef="Collect"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Collect_AllIn" sourceRef="Collect" targetRef="AllIn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AllIn_Partial" sourceRef="AllIn" targetRef="Partial"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.missingSources == 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AllIn_Chase" sourceRef="AllIn" targetRef="Chase"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Chase_Partial" sourceRef="Chase" targetRef="Partial"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OneDay_Partial" sourceRef="OneDay" targetRef="Partial"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Partial_Build" sourceRef="Partial" targetRef="Build"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Build_IsPartial" sourceRef="Build" targetRef="IsPartial"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IsPartial_Controller" sourceRef="IsPartial" targetRef="Controller"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.partial == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IsPartial_Distribute" sourceRef="IsPartial" targetRef="Distribute"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Controller_Ok" sourceRef="Controller" targetRef="Ok"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Ok_Distribute" sourceRef="Ok" targetRef="Distribute"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Ok_Held" sourceRef="Ok" targetRef="Held"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Distribute_Sent" sourceRef="Distribute" targetRef="Sent"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_MonthlyReportDistribution">
+    <bpmndi:BPMNPlane id="BPMNPlane_MonthlyReportDistribution" bpmnElement="MonthlyReportDistribution">
+      <bpmndi:BPMNShape id="MonthEnd_di" bpmnElement="MonthEnd">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Collect_di" bpmnElement="Collect">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AllIn_di" bpmnElement="AllIn" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Partial_di" bpmnElement="Partial">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Build_di" bpmnElement="Build">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IsPartial_di" bpmnElement="IsPartial" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Controller_di" bpmnElement="Controller">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ok_di" bpmnElement="Ok" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Distribute_di" bpmnElement="Distribute">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent">
+        <dc:Bounds x="1557" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chase_di" bpmnElement="Chase">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OneDay_di" bpmnElement="OneDay">
+        <dc:Bounds x="507" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Held_di" bpmnElement="Held">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_MonthEnd_Collect_di" bpmnElement="Flow_MonthEnd_Collect">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_AllIn_di" bpmnElement="Flow_Collect_AllIn">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AllIn_Partial_di" bpmnElement="Flow_AllIn_Partial">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AllIn_Chase_di" bpmnElement="Flow_AllIn_Chase">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Partial_Build_di" bpmnElement="Flow_Partial_Build">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Build_IsPartial_di" bpmnElement="Flow_Build_IsPartial">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsPartial_Controller_di" bpmnElement="Flow_IsPartial_Controller">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsPartial_Distribute_di" bpmnElement="Flow_IsPartial_Distribute">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="1425" y="140" />
+        <di:waypoint x="1425" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Controller_Ok_di" bpmnElement="Flow_Controller_Ok">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ok_Distribute_di" bpmnElement="Flow_Ok_Distribute">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ok_Held_di" bpmnElement="Flow_Ok_Held">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Distribute_Sent_di" bpmnElement="Flow_Distribute_Sent">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1557" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Chase_Partial_di" bpmnElement="Flow_Chase_Partial">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OneDay_Partial_di" bpmnElement="Flow_OneDay_Partial">
+        <di:waypoint x="525" y="268" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="675" y="280" />
+        <di:waypoint x="675" y="250" />
+        <di:waypoint x="675" y="110" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

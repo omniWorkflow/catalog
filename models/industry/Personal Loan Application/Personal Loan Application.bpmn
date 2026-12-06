@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PersonalLoanApplication_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="PersonalLoanApplication" name="Personal Loan Application" owf:category="Industry" owf:keywords="loan, banking, credit score, affordability, underwriting, lending" isExecutable="true">
+    <bpmn:documentation>A loan application is credit-scored and its affordability worked out (repayments no more than 35% of income); a clear case is decided automatically, a borderline one by an underwriter who may ask for documents; an offer is signed within 14 days and the money paid out.</bpmn:documentation>
+    <bpmn:startEvent id="Applied" name="Application made"><bpmn:extensionElements><camunda:formData><camunda:formField id="applicant" label="Applicant" type="string" /><camunda:formField id="amount" label="Amount" type="long" /><camunda:formField id="months" label="Months" type="long" /><camunda:formField id="monthlyIncome" label="Monthly income" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Bureau" name="Credit score" camunda:delegateExpression="bureau.score"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="applicant">${data.applicant}</camunda:inputParameter><camunda:outputParameter name="creditScore">${output.creditScore}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Afford" name="Affordability" scriptFormat="JavaScript"><bpmn:script>const r = 0.09 / 12; const n = Number(data.months); data.repayment = Math.round(Number(data.amount) * r / (1 - Math.pow(1 + r, -n))); data.ratio = Math.round(data.repayment * 100 / Number(data.monthlyIncome));</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Hard" name="Clearly unaffordable?" default="Flow_Hard_Rule" />
+    <bpmn:exclusiveGateway id="Rule" name="Clearly fine?" default="Flow_Rule_Underwrite" />
+    <bpmn:userTask id="Underwrite" name="Underwriter decides" camunda:candidateGroups="Underwriter"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="documents" name="documents" /><camunda:value id="decline" name="decline" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Says" name="Decision?" default="Flow_Says_Decline" />
+    <bpmn:userTask id="Documents" name="Applicant uploads payslips" camunda:candidateGroups="Applicant"></bpmn:userTask>
+    <bpmn:serviceTask id="Decline" name="Send the decline letter" camunda:delegateExpression="notify.declineLetter"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="applicant">${data.applicant}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Declined" name="Declined" />
+    <bpmn:userTask id="Offer" name="Applicant signs the offer" camunda:candidateGroups="Applicant"><bpmn:extensionElements><camunda:formData><camunda:formField id="signed" label="Signed" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="OfferLapses" name="14 days" attachedToRef="Offer"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:endEvent id="Lapsed" name="Offer lapsed" />
+    <bpmn:exclusiveGateway id="Signed" name="Signed?" default="Flow_Signed_NotSigned" />
+    <bpmn:endEvent id="NotSigned" name="Offer refused" />
+    <bpmn:serviceTask id="Payout" name="Pay out" camunda:delegateExpression="core.disburse"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="applicant">${data.applicant}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter><camunda:outputParameter name="loanAccount">${output.loanAccount}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Funded" name="Loan paid out" />
+    <bpmn:sequenceFlow id="Flow_Applied_Bureau" sourceRef="Applied" targetRef="Bureau"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Bureau_Afford" sourceRef="Bureau" targetRef="Afford"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Afford_Hard" sourceRef="Afford" targetRef="Hard"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Hard_Decline" sourceRef="Hard" targetRef="Decline"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.creditScore &lt; 500 || data.ratio &gt; 50</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Hard_Rule" sourceRef="Hard" targetRef="Rule"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rule_Offer" sourceRef="Rule" targetRef="Offer"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.creditScore &gt;= 700 &amp;&amp; data.ratio &lt;= 35</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rule_Underwrite" sourceRef="Rule" targetRef="Underwrite"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Underwrite_Says" sourceRef="Underwrite" targetRef="Says"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Says_Offer" sourceRef="Says" targetRef="Offer"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Says_Documents" sourceRef="Says" targetRef="Documents"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'documents'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Says_Decline" sourceRef="Says" targetRef="Decline"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Documents_Underwrite" sourceRef="Documents" targetRef="Underwrite"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decline_Declined" sourceRef="Decline" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OfferLapses_Lapsed" sourceRef="OfferLapses" targetRef="Lapsed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Offer_Signed" sourceRef="Offer" targetRef="Signed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Signed_Payout" sourceRef="Signed" targetRef="Payout"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.signed == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Signed_NotSigned" sourceRef="Signed" targetRef="NotSigned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Payout_Funded" sourceRef="Payout" targetRef="Funded"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PersonalLoanApplication">
+    <bpmndi:BPMNPlane id="BPMNPlane_PersonalLoanApplication" bpmnElement="PersonalLoanApplication">
+      <bpmndi:BPMNShape id="Applied_di" bpmnElement="Applied">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bureau_di" bpmnElement="Bureau">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Afford_di" bpmnElement="Afford">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hard_di" bpmnElement="Hard" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decline_di" bpmnElement="Decline">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="807" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rule_di" bpmnElement="Rule" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Offer_di" bpmnElement="Offer">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OfferLapses_di" bpmnElement="OfferLapses">
+        <dc:Bounds x="1107" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Signed_di" bpmnElement="Signed" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payout_di" bpmnElement="Payout">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Funded_di" bpmnElement="Funded">
+        <dc:Bounds x="1557" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lapsed_di" bpmnElement="Lapsed">
+        <dc:Bounds x="1257" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotSigned_di" bpmnElement="NotSigned">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Underwrite_di" bpmnElement="Underwrite">
+        <dc:Bounds x="1075" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Says_di" bpmnElement="Says" isMarkerVisible="true">
+        <dc:Bounds x="1700" y="325" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Documents_di" bpmnElement="Documents">
+        <dc:Bounds x="1825" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Applied_Bureau_di" bpmnElement="Flow_Applied_Bureau">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Bureau_Afford_di" bpmnElement="Flow_Bureau_Afford">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Afford_Hard_di" bpmnElement="Flow_Afford_Hard">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hard_Decline_di" bpmnElement="Flow_Hard_Decline">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hard_Rule_di" bpmnElement="Flow_Hard_Rule">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decline_Declined_di" bpmnElement="Flow_Decline_Declined">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="807" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rule_Offer_di" bpmnElement="Flow_Rule_Offer">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rule_Underwrite_di" bpmnElement="Flow_Rule_Underwrite">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="350" />
+        <di:waypoint x="1075" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Offer_Signed_di" bpmnElement="Flow_Offer_Signed">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OfferLapses_Lapsed_di" bpmnElement="Flow_OfferLapses_Lapsed">
+        <di:waypoint x="1125" y="128" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1257" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Payout_di" bpmnElement="Flow_Signed_Payout">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_NotSigned_di" bpmnElement="Flow_Signed_NotSigned">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1350" y="70" />
+        <di:waypoint x="1350" y="140" />
+        <di:waypoint x="1350" y="140" />
+        <di:waypoint x="1350" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Payout_Funded_di" bpmnElement="Flow_Payout_Funded">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1557" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Underwrite_Says_di" bpmnElement="Flow_Underwrite_Says">
+        <di:waypoint x="1175" y="350" />
+        <di:waypoint x="1700" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Says_Offer_di" bpmnElement="Flow_Says_Offer">
+        <di:waypoint x="1725" y="375" />
+        <di:waypoint x="1725" y="420" />
+        <di:waypoint x="1125" y="420" />
+        <di:waypoint x="1125" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Says_Documents_di" bpmnElement="Flow_Says_Documents">
+        <di:waypoint x="1750" y="350" />
+        <di:waypoint x="1825" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Says_Decline_di" bpmnElement="Flow_Says_Decline">
+        <di:waypoint x="1725" y="375" />
+        <di:waypoint x="1725" y="420" />
+        <di:waypoint x="675" y="420" />
+        <di:waypoint x="675" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Documents_Underwrite_di" bpmnElement="Flow_Documents_Underwrite">
+        <di:waypoint x="1875" y="390" />
+        <di:waypoint x="1875" y="420" />
+        <di:waypoint x="1125" y="420" />
+        <di:waypoint x="1125" y="390" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

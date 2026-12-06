@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PayrollRun_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="PayrollRun" name="Payroll Run" owf:category="Finance" owf:keywords="payroll, salaries, approval, HR, payments, payslips" isExecutable="true">
+    <bpmn:documentation>Paying staff for a period: missing timesheets are chased, pay is calculated, exceptions are reviewed and pay recalculated, finance approves (the CFO if the cut-off passes), net pay is paid and payslips issued.</bpmn:documentation>
+    <bpmn:startEvent id="PeriodClosed" name="Pay period closed"><bpmn:extensionElements><camunda:formData><camunda:formField id="period" label="Period" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Collect" name="Collect timesheets" camunda:delegateExpression="payroll.collectTimesheets"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="period">${data.period}</camunda:inputParameter><camunda:outputParameter name="missing">${output.missing}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Missing" name="Any missing?" default="Flow_Missing_Calculate" />
+    <bpmn:userTask id="ChaseManagers" name="Chase missing timesheets" camunda:candidateGroups="PayrollAdmin"><bpmn:extensionElements><camunda:formData><camunda:formField id="chased" label="Chased" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Calculate" name="Calculate pay" camunda:delegateExpression="payroll.calculate"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="period">${data.period}</camunda:inputParameter><camunda:outputParameter name="gross">${output.gross}</camunda:outputParameter><camunda:outputParameter name="net">${output.net}</camunda:outputParameter><camunda:outputParameter name="exceptions">${output.exceptions}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Exceptions" name="Any exceptions?" default="Flow_Exceptions_Approve" />
+    <bpmn:userTask id="ReviewExceptions" name="Review exceptions" camunda:candidateGroups="PayrollAdmin"><bpmn:extensionElements><camunda:formData><camunda:formField id="reviewed" label="Reviewed and corrected" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Approve" name="Approve the payroll" camunda:candidateGroups="FinanceManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approve" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Cutoff" name="Bank cut-off" attachedToRef="Approve"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT8H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:userTask id="CfoApproves" name="CFO approves" camunda:candidateGroups="CFO"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approve" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_ReviewExceptions" />
+    <bpmn:serviceTask id="Pay" name="Pay net salaries" camunda:delegateExpression="payroll.payNet"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="net">${data.net}</camunda:inputParameter><camunda:outputParameter name="bankReference">${output.bankReference}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Payslips" name="Issue payslips" camunda:delegateExpression="payroll.issuePayslips"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="period">${data.period}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Paid" name="Staff paid" />
+    <bpmn:sequenceFlow id="Flow_PeriodClosed_Collect" sourceRef="PeriodClosed" targetRef="Collect"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Collect_Missing" sourceRef="Collect" targetRef="Missing"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Missing_ChaseManagers" sourceRef="Missing" targetRef="ChaseManagers"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.missing &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Missing_Calculate" sourceRef="Missing" targetRef="Calculate"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ChaseManagers_Collect" sourceRef="ChaseManagers" targetRef="Collect"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Calculate_Exceptions" sourceRef="Calculate" targetRef="Exceptions"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Exceptions_ReviewExceptions" sourceRef="Exceptions" targetRef="ReviewExceptions"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.exceptions &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Exceptions_Approve" sourceRef="Exceptions" targetRef="Approve"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReviewExceptions_Calculate" sourceRef="ReviewExceptions" targetRef="Calculate"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approve_Approved" sourceRef="Approve" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cutoff_CfoApproves" sourceRef="Cutoff" targetRef="CfoApproves"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CfoApproves_Approved" sourceRef="CfoApproves" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Pay" sourceRef="Approved" targetRef="Pay"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.approved == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_ReviewExceptions" sourceRef="Approved" targetRef="ReviewExceptions"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Pay_Payslips" sourceRef="Pay" targetRef="Payslips"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Payslips_Paid" sourceRef="Payslips" targetRef="Paid"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PayrollRun">
+    <bpmndi:BPMNPlane id="BPMNPlane_PayrollRun" bpmnElement="PayrollRun">
+      <bpmndi:BPMNShape id="PeriodClosed_di" bpmnElement="PeriodClosed">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Collect_di" bpmnElement="Collect">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Missing_di" bpmnElement="Missing" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChaseManagers_di" bpmnElement="ChaseManagers">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Calculate_di" bpmnElement="Calculate">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Exceptions_di" bpmnElement="Exceptions" isMarkerVisible="true">
+        <dc:Bounds x="650" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewExceptions_di" bpmnElement="ReviewExceptions">
+        <dc:Bounds x="775" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve">
+        <dc:Bounds x="775" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cutoff_di" bpmnElement="Cutoff">
+        <dc:Bounds x="807" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
+        <dc:Bounds x="1100" y="325" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_di" bpmnElement="Pay">
+        <dc:Bounds x="1225" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payslips_di" bpmnElement="Payslips">
+        <dc:Bounds x="1375" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid">
+        <dc:Bounds x="1557" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CfoApproves_di" bpmnElement="CfoApproves">
+        <dc:Bounds x="925" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PeriodClosed_Collect_di" bpmnElement="Flow_PeriodClosed_Collect">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_Missing_di" bpmnElement="Flow_Collect_Missing">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Missing_ChaseManagers_di" bpmnElement="Flow_Missing_ChaseManagers">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Missing_Calculate_di" bpmnElement="Flow_Missing_Calculate">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ChaseManagers_Collect_di" bpmnElement="Flow_ChaseManagers_Collect">
+        <di:waypoint x="525" y="110" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="225" y="140" />
+        <di:waypoint x="225" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Calculate_Exceptions_di" bpmnElement="Flow_Calculate_Exceptions">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="650" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Exceptions_ReviewExceptions_di" bpmnElement="Flow_Exceptions_ReviewExceptions">
+        <di:waypoint x="700" y="210" />
+        <di:waypoint x="775" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Exceptions_Approve_di" bpmnElement="Flow_Exceptions_Approve">
+        <di:waypoint x="675" y="235" />
+        <di:waypoint x="675" y="350" />
+        <di:waypoint x="775" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReviewExceptions_Calculate_di" bpmnElement="Flow_ReviewExceptions_Calculate">
+        <di:waypoint x="825" y="250" />
+        <di:waypoint x="825" y="280" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="525" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve_Approved_di" bpmnElement="Flow_Approve_Approved">
+        <di:waypoint x="875" y="350" />
+        <di:waypoint x="1100" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cutoff_CfoApproves_di" bpmnElement="Flow_Cutoff_CfoApproves">
+        <di:waypoint x="825" y="408" />
+        <di:waypoint x="825" y="490" />
+        <di:waypoint x="925" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Pay_di" bpmnElement="Flow_Approved_Pay">
+        <di:waypoint x="1150" y="350" />
+        <di:waypoint x="1225" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_ReviewExceptions_di" bpmnElement="Flow_Approved_ReviewExceptions">
+        <di:waypoint x="1125" y="375" />
+        <di:waypoint x="1125" y="420" />
+        <di:waypoint x="825" y="420" />
+        <di:waypoint x="825" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pay_Payslips_di" bpmnElement="Flow_Pay_Payslips">
+        <di:waypoint x="1325" y="350" />
+        <di:waypoint x="1375" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Payslips_Paid_di" bpmnElement="Flow_Payslips_Paid">
+        <di:waypoint x="1475" y="350" />
+        <di:waypoint x="1557" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CfoApproves_Approved_di" bpmnElement="Flow_CfoApproves_Approved">
+        <di:waypoint x="1025" y="490" />
+        <di:waypoint x="1125" y="490" />
+        <di:waypoint x="1125" y="375" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

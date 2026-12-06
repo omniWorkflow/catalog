@@ -1,0 +1,85 @@
+Feature: Quality Inspection
+  A finished batch is inspected against its specification; a pass is released; a minor defect can be reworked once and re-inspected; a major one, or a second failure, goes to the quality manager to scrap or release under a concession, and a scrap opens a corrective action.
+
+  Scenario: Passes
+    Given @stub service:mes.scrap with
+      """javascript
+      return {};
+      """
+      And @stub service:mes.release with
+      """javascript
+      return {};
+      """
+    When @start process:"Quality Inspection" as :c
+      | batch | "B-1" |
+      And @invoke element:Inspect in :c
+        | result | "pass" |
+    Then @check :c passed element:Released
+      And @check :c passed element:Rework 0 times
+      And @check :c status is "end"
+
+  Scenario: Minor, reworked, passes
+    Given @stub service:mes.scrap with
+      """javascript
+      return {};
+      """
+      And @stub service:mes.release with
+      """javascript
+      return {};
+      """
+    When @start process:"Quality Inspection" as :c
+      | batch | "B-2" |
+      And @invoke element:Inspect in :c
+        | result | "minor" |
+      And @invoke element:Rework in :c
+      And @invoke element:Inspect in :c
+        | result | "pass" |
+    Then @check :c passed element:Rework
+      And @check :c passed element:Released
+      And @check :c data.inspections is 2
+      And @check :c status is "end"
+
+  Scenario: Minor twice: released under a concession
+    Given @stub service:mes.scrap with
+      """javascript
+      return {};
+      """
+      And @stub service:mes.release with
+      """javascript
+      return {};
+      """
+    When @start process:"Quality Inspection" as :c
+      | batch | "B-3" |
+      And @invoke element:Inspect in :c
+        | result | "minor" |
+      And @invoke element:Rework in :c
+      And @invoke element:Inspect in :c
+        | result | "minor" |
+      And @invoke element:Manager in :c
+        | disposition | "concession" |
+    Then @check :c passed element:Manager
+      And @check :c passed element:Released
+      And @check :c passed element:Scrap 0 times
+      And @check :c status is "end"
+
+  Scenario: Major: scrapped, a corrective action
+    Given @stub service:mes.scrap with
+      """javascript
+      return {};
+      """
+      And @stub service:mes.release with
+      """javascript
+      return {};
+      """
+    When @start process:"Quality Inspection" as :c
+      | batch | "B-4" |
+      And @invoke element:Inspect in :c
+        | result | "major" |
+      And @invoke element:Manager in :c
+        | disposition | "scrap" |
+      And @invoke element:Capa in :c
+        | rootCause | "Worn tool" |
+    Then @check :c passed element:Capa
+      And @check :c passed element:Scrapped
+      And @check :c passed element:Rework 0 times
+      And @check :c status is "end"

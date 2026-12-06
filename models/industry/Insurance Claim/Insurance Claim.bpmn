@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="InsuranceClaim_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="InsuranceClaim" name="Insurance Claim" owf:category="Industry" owf:keywords="insurance, claims, adjuster, fraud, excess, appeal" isExecutable="true">
+    <bpmn:documentation>A claim is checked against the policy (cover and excess); a small clean claim is paid at once; a larger one is assessed by an adjuster, a fraud flag goes to investigation first; the payment is the loss less the excess, and the customer may appeal a refusal once.</bpmn:documentation>
+    <bpmn:startEvent id="Notified" name="Claim notified"><bpmn:extensionElements><camunda:formData><camunda:formField id="policy" label="Policy" type="string" /><camunda:formField id="loss" label="Loss" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Cover" name="Check the policy" camunda:delegateExpression="policy.cover"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="policy">${data.policy}</camunda:inputParameter><camunda:outputParameter name="covered">${output.covered}</camunda:outputParameter><camunda:outputParameter name="excess">${output.excess}</camunda:outputParameter><camunda:outputParameter name="fraudFlag">${output.fraudFlag}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Covered" name="Covered?" default="Flow_Covered_Refuse" />
+    <bpmn:serviceTask id="Refuse" name="Refuse the claim" camunda:delegateExpression="notify.claimRefused"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="policy">${data.policy}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Appeal" name="Customer may appeal" camunda:candidateGroups="Customer"><bpmn:extensionElements><camunda:formData><camunda:formField id="appeal" label="Appeal" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Appeals" name="Appealed (first time)?" default="Flow_Appeals_Closed" />
+    <bpmn:scriptTask id="Count" name="Count the appeal" scriptFormat="JavaScript"><bpmn:script>data.appeals = (Number(data.appeals) || 0) + 1;</bpmn:script></bpmn:scriptTask>
+    <bpmn:userTask id="Review" name="Claims manager reviews" camunda:candidateGroups="ClaimsManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="covered" label="Covered after all" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:endEvent id="Closed" name="Closed, not paid" />
+    <bpmn:exclusiveGateway id="Fraud" name="Fraud flag?" default="Flow_Fraud_Size" />
+    <bpmn:userTask id="Investigate" name="Investigate" camunda:candidateGroups="FraudInvestigator"><bpmn:extensionElements><camunda:formData><camunda:formField id="genuine" label="Genuine" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Genuine" name="Genuine?" default="Flow_Genuine_Refuse" />
+    <bpmn:exclusiveGateway id="Size" name="Over 2,000?" default="Flow_Size_Settle" />
+    <bpmn:userTask id="Adjust" name="Adjuster assesses" camunda:candidateGroups="Adjuster"><bpmn:extensionElements><camunda:formData><camunda:formField id="loss" label="Agreed loss" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:scriptTask id="Settle" name="Less the excess" scriptFormat="JavaScript"><bpmn:script>data.payment = Math.max(0, Number(data.loss) - Number(data.excess));</bpmn:script></bpmn:scriptTask>
+    <bpmn:serviceTask id="Pay" name="Pay the claim" camunda:delegateExpression="payments.payClaim"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="policy">${data.policy}</camunda:inputParameter><camunda:inputParameter name="amount">${data.payment}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Paid" name="Paid" />
+    <bpmn:sequenceFlow id="Flow_Notified_Cover" sourceRef="Notified" targetRef="Cover"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cover_Covered" sourceRef="Cover" targetRef="Covered"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Covered_Fraud" sourceRef="Covered" targetRef="Fraud"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.covered == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Covered_Refuse" sourceRef="Covered" targetRef="Refuse"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Refuse_Appeal" sourceRef="Refuse" targetRef="Appeal"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Appeal_Appeals" sourceRef="Appeal" targetRef="Appeals"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Appeals_Count" sourceRef="Appeals" targetRef="Count"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.appeal == true &amp;&amp; !data.appeals</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Appeals_Closed" sourceRef="Appeals" targetRef="Closed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Count_Review" sourceRef="Count" targetRef="Review"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Review_Covered" sourceRef="Review" targetRef="Covered"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Fraud_Investigate" sourceRef="Fraud" targetRef="Investigate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.fraudFlag == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Fraud_Size" sourceRef="Fraud" targetRef="Size"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Investigate_Genuine" sourceRef="Investigate" targetRef="Genuine"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Genuine_Size" sourceRef="Genuine" targetRef="Size"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.genuine == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Genuine_Refuse" sourceRef="Genuine" targetRef="Refuse"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Size_Adjust" sourceRef="Size" targetRef="Adjust"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.loss &gt; 2000</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Size_Settle" sourceRef="Size" targetRef="Settle"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Adjust_Settle" sourceRef="Adjust" targetRef="Settle"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Settle_Pay" sourceRef="Settle" targetRef="Pay"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Pay_Paid" sourceRef="Pay" targetRef="Paid"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_InsuranceClaim">
+    <bpmndi:BPMNPlane id="BPMNPlane_InsuranceClaim" bpmnElement="InsuranceClaim">
+      <bpmndi:BPMNShape id="Notified_di" bpmnElement="Notified">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cover_di" bpmnElement="Cover">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Covered_di" bpmnElement="Covered" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fraud_di" bpmnElement="Fraud" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Genuine_di" bpmnElement="Genuine" isMarkerVisible="true">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Size_di" bpmnElement="Size" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Adjust_di" bpmnElement="Adjust">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Settle_di" bpmnElement="Settle">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pay_di" bpmnElement="Pay">
+        <dc:Bounds x="1675" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid">
+        <dc:Bounds x="1857" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refuse_di" bpmnElement="Refuse">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Appeal_di" bpmnElement="Appeal">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Appeals_di" bpmnElement="Appeals" isMarkerVisible="true">
+        <dc:Bounds x="800" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Count_di" bpmnElement="Count">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed">
+        <dc:Bounds x="957" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Notified_Cover_di" bpmnElement="Flow_Notified_Cover">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cover_Covered_di" bpmnElement="Flow_Cover_Covered">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Covered_Fraud_di" bpmnElement="Flow_Covered_Fraud">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Covered_Refuse_di" bpmnElement="Flow_Covered_Refuse">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fraud_Investigate_di" bpmnElement="Flow_Fraud_Investigate">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fraud_Size_di" bpmnElement="Flow_Fraud_Size">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="1275" y="140" />
+        <di:waypoint x="1275" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Investigate_Genuine_di" bpmnElement="Flow_Investigate_Genuine">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Genuine_Size_di" bpmnElement="Flow_Genuine_Size">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Genuine_Refuse_di" bpmnElement="Flow_Genuine_Refuse">
+        <di:waypoint x="825" y="45" />
+        <di:waypoint x="825" y="0" />
+        <di:waypoint x="525" y="0" />
+        <di:waypoint x="525" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Size_Adjust_di" bpmnElement="Flow_Size_Adjust">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Size_Settle_di" bpmnElement="Flow_Size_Settle">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="140" />
+        <di:waypoint x="1575" y="140" />
+        <di:waypoint x="1575" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Adjust_Settle_di" bpmnElement="Flow_Adjust_Settle">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Settle_Pay_di" bpmnElement="Flow_Settle_Pay">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1675" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pay_Paid_di" bpmnElement="Flow_Pay_Paid">
+        <di:waypoint x="1775" y="70" />
+        <di:waypoint x="1857" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Refuse_Appeal_di" bpmnElement="Flow_Refuse_Appeal">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Appeal_Appeals_di" bpmnElement="Flow_Appeal_Appeals">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Appeals_Count_di" bpmnElement="Flow_Appeals_Count">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Appeals_Closed_di" bpmnElement="Flow_Appeals_Closed">
+        <di:waypoint x="825" y="235" />
+        <di:waypoint x="825" y="350" />
+        <di:waypoint x="957" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Count_Review_di" bpmnElement="Flow_Count_Review">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Covered_di" bpmnElement="Flow_Review_Covered">
+        <di:waypoint x="1125" y="250" />
+        <di:waypoint x="1125" y="280" />
+        <di:waypoint x="375" y="280" />
+        <di:waypoint x="375" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="SupportReplyDrafting_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="SupportReplyDrafting" name="Support Reply Drafting" owf:category="AI" owf:keywords="AI, evaluator, drafting, customer service, email reply, quality" isExecutable="true">
+    <bpmn:documentation>An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is revised with the critique, at most three times, then a support agent writes it; a good draft is checked and sent by an agent.</bpmn:documentation>
+    <bpmn:startEvent id="EmailIn" name="Customer email"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="message" label="Message" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Draft" name="Draft a reply" camunda:delegateExpression="ai.draftReply"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="message">${data.message}</camunda:inputParameter><camunda:inputParameter name="critique">${data.critique}</camunda:inputParameter><camunda:outputParameter name="draft">${output.draft}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Count" name="Count the drafts" scriptFormat="JavaScript"><bpmn:script>data.drafts = (Number(data.drafts) || 0) + 1;</bpmn:script></bpmn:scriptTask>
+    <bpmn:serviceTask id="Critique" name="Score against the house style" camunda:delegateExpression="ai.scoreReply"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="draft">${data.draft}</camunda:inputParameter><camunda:outputParameter name="score">${output.score}</camunda:outputParameter><camunda:outputParameter name="critique">${output.critique}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Good" name="Good enough?" default="Flow_Good_Draft" />
+    <bpmn:userTask id="Check" name="Agent checks and sends" camunda:candidateGroups="SupportAgent"><bpmn:extensionElements><camunda:formData><camunda:formField id="draft" label="Reply" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Write" name="Agent writes the reply" camunda:candidateGroups="SupportAgent"><bpmn:extensionElements><camunda:formData><camunda:formField id="draft" label="Reply" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Send" name="Send" camunda:delegateExpression="mail.send"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:inputParameter name="body">${data.draft}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Sent" name="Replied" />
+    <bpmn:sequenceFlow id="Flow_EmailIn_Draft" sourceRef="EmailIn" targetRef="Draft"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Draft_Count" sourceRef="Draft" targetRef="Count"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Count_Critique" sourceRef="Count" targetRef="Critique"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Critique_Good" sourceRef="Critique" targetRef="Good"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Good_Check" sourceRef="Good" targetRef="Check"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.score &gt;= 8</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Good_Write" sourceRef="Good" targetRef="Write"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.drafts &gt;= 3</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Good_Draft" sourceRef="Good" targetRef="Draft"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Check_Send" sourceRef="Check" targetRef="Send"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Write_Send" sourceRef="Write" targetRef="Send"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Send_Sent" sourceRef="Send" targetRef="Sent"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SupportReplyDrafting">
+    <bpmndi:BPMNPlane id="BPMNPlane_SupportReplyDrafting" bpmnElement="SupportReplyDrafting">
+      <bpmndi:BPMNShape id="EmailIn_di" bpmnElement="EmailIn">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Draft_di" bpmnElement="Draft">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Count_di" bpmnElement="Count">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Critique_di" bpmnElement="Critique">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Good_di" bpmnElement="Good" isMarkerVisible="true">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent">
+        <dc:Bounds x="1107" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Write_di" bpmnElement="Write">
+        <dc:Bounds x="775" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_EmailIn_Draft_di" bpmnElement="Flow_EmailIn_Draft">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Draft_Count_di" bpmnElement="Flow_Draft_Count">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Count_Critique_di" bpmnElement="Flow_Count_Critique">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Critique_Good_di" bpmnElement="Flow_Critique_Good">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Good_Check_di" bpmnElement="Flow_Good_Check">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Good_Write_di" bpmnElement="Flow_Good_Write">
+        <di:waypoint x="675" y="95" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="775" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Good_Draft_di" bpmnElement="Flow_Good_Draft">
+        <di:waypoint x="675" y="95" />
+        <di:waypoint x="675" y="140" />
+        <di:waypoint x="225" y="140" />
+        <di:waypoint x="225" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Check_Send_di" bpmnElement="Flow_Check_Send">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Send_Sent_di" bpmnElement="Flow_Send_Sent">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1107" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Write_Send_di" bpmnElement="Flow_Write_Send">
+        <di:waypoint x="875" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="110" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

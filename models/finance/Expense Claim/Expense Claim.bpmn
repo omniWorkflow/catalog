@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ExpenseClaim_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="ExpenseClaim" name="Expense Claim" owf:category="Finance" owf:keywords="expenses, reimbursement, receipts, travel, audit, payroll" isExecutable="true">
+    <bpmn:documentation>An employee claims expenses; each claim is checked against the category limit (meals 60, hotel 200 a night, travel at cost); a claim over 25 without a receipt goes back to the employee; the manager approves; one over 1,000 or over the limit is audited by finance; it is repaid with the next payroll.</bpmn:documentation>
+    <bpmn:startEvent id="Claimed" name="Expenses claimed"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="category" label="Category" type="enum"><camunda:value id="meals" name="meals" /><camunda:value id="hotel" name="hotel" /><camunda:value id="travel" name="travel" /></camunda:formField><camunda:formField id="amount" label="Amount" type="long" /><camunda:formField id="nights" label="Nights" type="long" /><camunda:formField id="hasReceipt" label="Receipt attached" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:scriptTask id="Policy" name="Check the policy" scriptFormat="JavaScript"><bpmn:script>const limit = data.category == 'meals' ? 60 : data.category == 'hotel' ? 200 * (Number(data.nights) || 1) : Infinity; data.overLimit = Number(data.amount) &gt; limit; data.needsReceipt = Number(data.amount) &gt; 25 &amp;&amp; data.hasReceipt != true;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Receipt" name="Receipt missing?" default="Flow_Receipt_Manager" />
+    <bpmn:userTask id="AddReceipt" name="Attach the receipt" camunda:candidateGroups="Employee"><bpmn:extensionElements><camunda:formData><camunda:formField id="hasReceipt" label="Receipt attached" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Manager" name="Manager approves" camunda:candidateGroups="Manager"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="ManagerOk" name="Approved?" default="Flow_ManagerOk_Rejected" />
+    <bpmn:endEvent id="Rejected" name="Not repaid" />
+    <bpmn:exclusiveGateway id="Audit" name="Audit?" default="Flow_Audit_Payroll" />
+    <bpmn:userTask id="Finance" name="Finance audits" camunda:candidateGroups="FinanceAudit"><bpmn:extensionElements><camunda:formData><camunda:formField id="amount" label="Amount allowed" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Payroll" name="Add to the next payroll" camunda:delegateExpression="payroll.addExpense"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Repaid" name="Repaid" />
+    <bpmn:sequenceFlow id="Flow_Claimed_Policy" sourceRef="Claimed" targetRef="Policy"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Policy_Receipt" sourceRef="Policy" targetRef="Receipt"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Receipt_AddReceipt" sourceRef="Receipt" targetRef="AddReceipt"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.needsReceipt == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Receipt_Manager" sourceRef="Receipt" targetRef="Manager"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AddReceipt_Policy" sourceRef="AddReceipt" targetRef="Policy"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Manager_ManagerOk" sourceRef="Manager" targetRef="ManagerOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerOk_Audit" sourceRef="ManagerOk" targetRef="Audit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerOk_Rejected" sourceRef="ManagerOk" targetRef="Rejected"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Audit_Finance" sourceRef="Audit" targetRef="Finance"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.amount &gt; 1000 || data.overLimit == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Audit_Payroll" sourceRef="Audit" targetRef="Payroll"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Finance_Payroll" sourceRef="Finance" targetRef="Payroll"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Payroll_Repaid" sourceRef="Payroll" targetRef="Repaid"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ExpenseClaim">
+    <bpmndi:BPMNPlane id="BPMNPlane_ExpenseClaim" bpmnElement="ExpenseClaim">
+      <bpmndi:BPMNShape id="Claimed_di" bpmnElement="Claimed">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Policy_di" bpmnElement="Policy">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receipt_di" bpmnElement="Receipt" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AddReceipt_di" bpmnElement="AddReceipt">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerOk_di" bpmnElement="ManagerOk" isMarkerVisible="true">
+        <dc:Bounds x="650" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Audit_di" bpmnElement="Audit" isMarkerVisible="true">
+        <dc:Bounds x="800" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Finance_di" bpmnElement="Finance">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payroll_di" bpmnElement="Payroll">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Repaid_di" bpmnElement="Repaid">
+        <dc:Bounds x="1257" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected">
+        <dc:Bounds x="807" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Claimed_Policy_di" bpmnElement="Flow_Claimed_Policy">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Policy_Receipt_di" bpmnElement="Flow_Policy_Receipt">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Receipt_AddReceipt_di" bpmnElement="Flow_Receipt_AddReceipt">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Receipt_Manager_di" bpmnElement="Flow_Receipt_Manager">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AddReceipt_Policy_di" bpmnElement="Flow_AddReceipt_Policy">
+        <di:waypoint x="525" y="110" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="225" y="140" />
+        <di:waypoint x="225" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Manager_ManagerOk_di" bpmnElement="Flow_Manager_ManagerOk">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="650" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerOk_Audit_di" bpmnElement="Flow_ManagerOk_Audit">
+        <di:waypoint x="700" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerOk_Rejected_di" bpmnElement="Flow_ManagerOk_Rejected">
+        <di:waypoint x="675" y="235" />
+        <di:waypoint x="675" y="350" />
+        <di:waypoint x="807" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Audit_Finance_di" bpmnElement="Flow_Audit_Finance">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Audit_Payroll_di" bpmnElement="Flow_Audit_Payroll">
+        <di:waypoint x="825" y="235" />
+        <di:waypoint x="825" y="280" />
+        <di:waypoint x="1125" y="280" />
+        <di:waypoint x="1125" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Finance_Payroll_di" bpmnElement="Flow_Finance_Payroll">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Payroll_Repaid_di" bpmnElement="Flow_Payroll_Repaid">
+        <di:waypoint x="1175" y="210" />
+        <di:waypoint x="1257" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

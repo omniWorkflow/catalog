@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ChangeRequest_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="ChangeRequest" name="Change Request" owf:category="IT" owf:keywords="change management, ITIL, CAB, deployment, rollback, IT operations" isExecutable="true">
+    <bpmn:documentation>A change to a live system is classed by risk: a standard change goes straight to the schedule, a normal one to the change board, an emergency one to the on-call manager; it is deployed, verified and, when verification fails, rolled back.</bpmn:documentation>
+    <bpmn:startEvent id="Raised" name="Change raised"><bpmn:extensionElements><camunda:formData><camunda:formField id="title" label="Change" type="string" /><camunda:formField id="kind" label="Kind" type="enum"><camunda:value id="standard" name="standard" /><camunda:value id="normal" name="normal" /><camunda:value id="emergency" name="emergency" /></camunda:formField><camunda:formField id="system" label="System" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Kind" name="Which kind?" default="Flow_Kind_Board" />
+    <bpmn:userTask id="Board" name="Change board reviews" camunda:candidateGroups="ChangeBoard"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="OnCall" name="On-call manager approves" camunda:candidateGroups="OnCallManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_Refused" />
+    <bpmn:endEvent id="Refused" name="Change refused" />
+    <bpmn:serviceTask id="Schedule" name="Book a window" camunda:delegateExpression="itsm.bookWindow"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="system">${data.system}</camunda:inputParameter><camunda:inputParameter name="kind">${data.kind}</camunda:inputParameter><camunda:outputParameter name="window">${output.window}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Deploy" name="Deploy" camunda:candidateGroups="Engineer"><bpmn:extensionElements><camunda:formData><camunda:formField id="deployed" label="Deployed" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Verify" name="Run the checks" camunda:delegateExpression="monitoring.verify"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="system">${data.system}</camunda:inputParameter><camunda:outputParameter name="healthy">${output.healthy}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Healthy" name="Healthy?" default="Flow_Healthy_Rollback" />
+    <bpmn:userTask id="Rollback" name="Roll back" camunda:candidateGroups="Engineer"></bpmn:userTask>
+    <bpmn:endEvent id="RolledBack" name="Rolled back" />
+    <bpmn:serviceTask id="Close" name="Close the change" camunda:delegateExpression="itsm.close"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="title">${data.title}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Done" name="Change done" />
+    <bpmn:sequenceFlow id="Flow_Raised_Kind" sourceRef="Raised" targetRef="Kind"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_Schedule" sourceRef="Kind" targetRef="Schedule"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.kind == 'standard'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_OnCall" sourceRef="Kind" targetRef="OnCall"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.kind == 'emergency'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Kind_Board" sourceRef="Kind" targetRef="Board"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Board_Approved" sourceRef="Board" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OnCall_Approved" sourceRef="OnCall" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Schedule" sourceRef="Approved" targetRef="Schedule"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Refused" sourceRef="Approved" targetRef="Refused"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Schedule_Deploy" sourceRef="Schedule" targetRef="Deploy"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Deploy_Verify" sourceRef="Deploy" targetRef="Verify"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verify_Healthy" sourceRef="Verify" targetRef="Healthy"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Healthy_Close" sourceRef="Healthy" targetRef="Close"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.healthy == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Healthy_Rollback" sourceRef="Healthy" targetRef="Rollback"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rollback_RolledBack" sourceRef="Rollback" targetRef="RolledBack"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Close_Done" sourceRef="Close" targetRef="Done"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ChangeRequest">
+    <bpmndi:BPMNPlane id="BPMNPlane_ChangeRequest" bpmnElement="ChangeRequest">
+      <bpmndi:BPMNShape id="Raised_di" bpmnElement="Raised">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Kind_di" bpmnElement="Kind" isMarkerVisible="true">
+        <dc:Bounds x="200" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Schedule_di" bpmnElement="Schedule">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deploy_di" bpmnElement="Deploy">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verify_di" bpmnElement="Verify">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Healthy_di" bpmnElement="Healthy" isMarkerVisible="true">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done">
+        <dc:Bounds x="1107" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OnCall_di" bpmnElement="OnCall">
+        <dc:Bounds x="325" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
+        <dc:Bounds x="500" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Refused_di" bpmnElement="Refused">
+        <dc:Bounds x="657" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rollback_di" bpmnElement="Rollback">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RolledBack_di" bpmnElement="RolledBack">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Board_di" bpmnElement="Board">
+        <dc:Bounds x="325" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Raised_Kind_di" bpmnElement="Flow_Raised_Kind">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="200" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_Schedule_di" bpmnElement="Flow_Kind_Schedule">
+        <di:waypoint x="250" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_OnCall_di" bpmnElement="Flow_Kind_OnCall">
+        <di:waypoint x="225" y="95" />
+        <di:waypoint x="225" y="210" />
+        <di:waypoint x="325" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kind_Board_di" bpmnElement="Flow_Kind_Board">
+        <di:waypoint x="225" y="95" />
+        <di:waypoint x="225" y="350" />
+        <di:waypoint x="325" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Schedule_Deploy_di" bpmnElement="Flow_Schedule_Deploy">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deploy_Verify_di" bpmnElement="Flow_Deploy_Verify">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verify_Healthy_di" bpmnElement="Flow_Verify_Healthy">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Healthy_Close_di" bpmnElement="Flow_Healthy_Close">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Healthy_Rollback_di" bpmnElement="Flow_Healthy_Rollback">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Done_di" bpmnElement="Flow_Close_Done">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1107" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OnCall_Approved_di" bpmnElement="Flow_OnCall_Approved">
+        <di:waypoint x="425" y="210" />
+        <di:waypoint x="500" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Schedule_di" bpmnElement="Flow_Approved_Schedule">
+        <di:waypoint x="525" y="235" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="375" y="280" />
+        <di:waypoint x="375" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Refused_di" bpmnElement="Flow_Approved_Refused">
+        <di:waypoint x="550" y="210" />
+        <di:waypoint x="657" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rollback_RolledBack_di" bpmnElement="Flow_Rollback_RolledBack">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Board_Approved_di" bpmnElement="Flow_Board_Approved">
+        <di:waypoint x="425" y="350" />
+        <di:waypoint x="525" y="350" />
+        <di:waypoint x="525" y="235" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

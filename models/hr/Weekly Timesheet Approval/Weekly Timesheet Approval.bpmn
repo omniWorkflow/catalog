@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="WeeklyTimesheetApproval_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="WeeklyTimesheetApproval" name="Weekly Timesheet Approval" owf:category="HR" owf:keywords="timesheets, hours, approval, overtime, payroll, projects" isExecutable="true">
+    <bpmn:documentation>A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects.</bpmn:documentation>
+    <bpmn:startEvent id="Submitted" name="Timesheet submitted"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="hours" label="Hours" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:scriptTask id="Check" name="Check the hours" scriptFormat="JavaScript"><bpmn:script>data.valid = Number(data.hours) &gt; 0 &amp;&amp; Number(data.hours) &lt;= 80; data.overtime = Number(data.hours) &gt; 40;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Valid" name="Valid?" default="Flow_Valid_Correct" />
+    <bpmn:userTask id="Correct" name="Correct the timesheet" camunda:candidateGroups="Employee"><bpmn:extensionElements><camunda:formData><camunda:formField id="hours" label="Hours" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Overtime" name="Overtime?" default="Flow_Overtime_Post" />
+    <bpmn:userTask id="ManagerApproves" name="Approve the overtime" camunda:candidateGroups="Manager"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Escalate" name="Two days" attachedToRef="ManagerApproves"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:userTask id="DeputyApproves" name="Deputy approves" camunda:candidateGroups="DeputyManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Decided" name="Approved?" default="Flow_Decided_Correct" />
+    <bpmn:serviceTask id="Post" name="Post the hours" camunda:delegateExpression="timesheets.post"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="hours">${data.hours}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Posted" name="Hours posted" />
+    <bpmn:sequenceFlow id="Flow_Submitted_Check" sourceRef="Submitted" targetRef="Check"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Check_Valid" sourceRef="Check" targetRef="Valid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Valid_Overtime" sourceRef="Valid" targetRef="Overtime"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.valid == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Valid_Correct" sourceRef="Valid" targetRef="Correct"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Correct_Check" sourceRef="Correct" targetRef="Check"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Overtime_ManagerApproves" sourceRef="Overtime" targetRef="ManagerApproves"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.overtime == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Overtime_Post" sourceRef="Overtime" targetRef="Post"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerApproves_Decided" sourceRef="ManagerApproves" targetRef="Decided"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Escalate_DeputyApproves" sourceRef="Escalate" targetRef="DeputyApproves"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DeputyApproves_Decided" sourceRef="DeputyApproves" targetRef="Decided"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decided_Post" sourceRef="Decided" targetRef="Post"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decided_Correct" sourceRef="Decided" targetRef="Correct"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Post_Posted" sourceRef="Post" targetRef="Posted"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_WeeklyTimesheetApproval">
+    <bpmndi:BPMNPlane id="BPMNPlane_WeeklyTimesheetApproval" bpmnElement="WeeklyTimesheetApproval">
+      <bpmndi:BPMNShape id="Submitted_di" bpmnElement="Submitted">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Valid_di" bpmnElement="Valid" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Overtime_di" bpmnElement="Overtime" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerApproves_di" bpmnElement="ManagerApproves">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalate_di" bpmnElement="Escalate">
+        <dc:Bounds x="657" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decided_di" bpmnElement="Decided" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Post_di" bpmnElement="Post">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Posted_di" bpmnElement="Posted">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Correct_di" bpmnElement="Correct">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DeputyApproves_di" bpmnElement="DeputyApproves">
+        <dc:Bounds x="775" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Submitted_Check_di" bpmnElement="Flow_Submitted_Check">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Check_Valid_di" bpmnElement="Flow_Check_Valid">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_Overtime_di" bpmnElement="Flow_Valid_Overtime">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_Correct_di" bpmnElement="Flow_Valid_Correct">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Overtime_ManagerApproves_di" bpmnElement="Flow_Overtime_ManagerApproves">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Overtime_Post_di" bpmnElement="Flow_Overtime_Post">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="1125" y="140" />
+        <di:waypoint x="1125" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerApproves_Decided_di" bpmnElement="Flow_ManagerApproves_Decided">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_DeputyApproves_di" bpmnElement="Flow_Escalate_DeputyApproves">
+        <di:waypoint x="675" y="128" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="775" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decided_Post_di" bpmnElement="Flow_Decided_Post">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decided_Correct_di" bpmnElement="Flow_Decided_Correct">
+        <di:waypoint x="975" y="45" />
+        <di:waypoint x="975" y="0" />
+        <di:waypoint x="525" y="0" />
+        <di:waypoint x="525" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Post_Posted_di" bpmnElement="Flow_Post_Posted">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Correct_Check_di" bpmnElement="Flow_Correct_Check">
+        <di:waypoint x="525" y="250" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="225" y="280" />
+        <di:waypoint x="225" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DeputyApproves_Decided_di" bpmnElement="Flow_DeputyApproves_Decided">
+        <di:waypoint x="875" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

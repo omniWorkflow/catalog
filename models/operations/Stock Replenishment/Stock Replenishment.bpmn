@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="StockReplenishment_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="StockReplenishment" name="Stock Replenishment" owf:category="Operations" owf:keywords="inventory, replenishment, reorder point, purchasing, supply chain, stock" isExecutable="true">
+    <bpmn:documentation>Each night stock below its reorder point is reordered: the quantity tops it up to the maximum, rounded to the supplier's pack size; an order over 10,000 is checked by the planner; a supplier who does not confirm in two days is chased.</bpmn:documentation>
+    <bpmn:startEvent id="Nightly" name="Nightly check"><bpmn:extensionElements><camunda:formData><camunda:formField id="sku" label="Product" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Levels" name="Read the levels" camunda:delegateExpression="inventory.levels"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="sku">${data.sku}</camunda:inputParameter><camunda:outputParameter name="onHand">${output.onHand}</camunda:outputParameter><camunda:outputParameter name="reorderPoint">${output.reorderPoint}</camunda:outputParameter><camunda:outputParameter name="max">${output.max}</camunda:outputParameter><camunda:outputParameter name="packSize">${output.packSize}</camunda:outputParameter><camunda:outputParameter name="unitCost">${output.unitCost}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Below" name="Below the reorder point?" default="Flow_Below_Fine" />
+    <bpmn:endEvent id="Fine" name="Enough stock" />
+    <bpmn:scriptTask id="Quantity" name="How many" scriptFormat="JavaScript"><bpmn:script>const need = Number(data.max) - Number(data.onHand); const pack = Number(data.packSize) || 1; data.quantity = Math.ceil(need / pack) * pack; data.value = data.quantity * Number(data.unitCost);</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Big" name="Over 10,000?" default="Flow_Big_Order" />
+    <bpmn:userTask id="Planner" name="Planner checks" camunda:candidateGroups="Planner"><bpmn:extensionElements><camunda:formData><camunda:formField id="quantity" label="Quantity" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Order" name="Order from the supplier" camunda:delegateExpression="erp.replenish"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="sku">${data.sku}</camunda:inputParameter><camunda:inputParameter name="quantity">${data.quantity}</camunda:inputParameter><camunda:outputParameter name="poNumber">${output.poNumber}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Confirm" name="Supplier confirms" camunda:candidateGroups="Supplier"><bpmn:extensionElements><camunda:formData><camunda:formField id="eta" label="Delivery date" type="date" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Chase" name="Two days" attachedToRef="Confirm" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="SendChase" name="Chase the supplier" camunda:delegateExpression="notify.supplierChase"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Chased" name="Chased" />
+    <bpmn:endEvent id="Ordered" name="Reordered" />
+    <bpmn:sequenceFlow id="Flow_Nightly_Levels" sourceRef="Nightly" targetRef="Levels"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Levels_Below" sourceRef="Levels" targetRef="Below"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Below_Quantity" sourceRef="Below" targetRef="Quantity"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.onHand &lt; data.reorderPoint</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Below_Fine" sourceRef="Below" targetRef="Fine"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Quantity_Big" sourceRef="Quantity" targetRef="Big"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Big_Planner" sourceRef="Big" targetRef="Planner"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.value &gt; 10000</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Big_Order" sourceRef="Big" targetRef="Order"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Planner_Order" sourceRef="Planner" targetRef="Order"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Order_Confirm" sourceRef="Order" targetRef="Confirm"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Chase_SendChase" sourceRef="Chase" targetRef="SendChase"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SendChase_Chased" sourceRef="SendChase" targetRef="Chased"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirm_Ordered" sourceRef="Confirm" targetRef="Ordered"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_StockReplenishment">
+    <bpmndi:BPMNPlane id="BPMNPlane_StockReplenishment" bpmnElement="StockReplenishment">
+      <bpmndi:BPMNShape id="Nightly_di" bpmnElement="Nightly">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Levels_di" bpmnElement="Levels">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Below_di" bpmnElement="Below" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Quantity_di" bpmnElement="Quantity">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Big_di" bpmnElement="Big" isMarkerVisible="true">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planner_di" bpmnElement="Planner">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_di" bpmnElement="Order">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chase_di" bpmnElement="Chase">
+        <dc:Bounds x="1107" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ordered_di" bpmnElement="Ordered">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fine_di" bpmnElement="Fine">
+        <dc:Bounds x="507" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendChase_di" bpmnElement="SendChase">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chased_di" bpmnElement="Chased">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Nightly_Levels_di" bpmnElement="Flow_Nightly_Levels">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Levels_Below_di" bpmnElement="Flow_Levels_Below">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Below_Quantity_di" bpmnElement="Flow_Below_Quantity">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Below_Fine_di" bpmnElement="Flow_Below_Fine">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="507" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Quantity_Big_di" bpmnElement="Flow_Quantity_Big">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Big_Planner_di" bpmnElement="Flow_Big_Planner">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Big_Order_di" bpmnElement="Flow_Big_Order">
+        <di:waypoint x="675" y="95" />
+        <di:waypoint x="675" y="140" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="975" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Planner_Order_di" bpmnElement="Flow_Planner_Order">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Order_Confirm_di" bpmnElement="Flow_Order_Confirm">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Ordered_di" bpmnElement="Flow_Confirm_Ordered">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Chase_SendChase_di" bpmnElement="Flow_Chase_SendChase">
+        <di:waypoint x="1125" y="128" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SendChase_Chased_di" bpmnElement="Flow_SendChase_Chased">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PatientAdmission_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="PatientAdmission" name="Patient Admission" owf:category="Industry" owf:keywords="healthcare, hospital, admission, triage, bed management, consent" isExecutable="true">
+    <bpmn:documentation>A patient referred for admission is triaged; an emergency is admitted straight to a bed, others are booked when one is free (a 48-hour wait is escalated to the bed manager); on arrival identity and consent are taken, a nurse assesses, and the care plan starts.</bpmn:documentation>
+    <bpmn:startEvent id="Referred" name="Patient referred"><bpmn:extensionElements><camunda:formData><camunda:formField id="patient" label="Patient" type="string" /><camunda:formField id="ward" label="Ward" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="Triage" name="Triage" camunda:candidateGroups="TriageNurse"><bpmn:extensionElements><camunda:formData><camunda:formField id="acuity" label="Acuity" type="enum"><camunda:value id="emergency" name="emergency" /><camunda:value id="urgent" name="urgent" /><camunda:value id="planned" name="planned" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Emergency" name="Emergency?" default="Flow_Emergency_Wait" />
+    <bpmn:serviceTask id="Bed" name="Find a bed" camunda:delegateExpression="pas.findBed"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="ward">${data.ward}</camunda:inputParameter><camunda:outputParameter name="bed">${output.bed}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Wait" name="Book when a bed is free" camunda:candidateGroups="BedManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="bed" label="Bed" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Long" name="48 hours" attachedToRef="Wait" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT48H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Escalate" name="Escalate the wait" camunda:delegateExpression="notify.bedEscalation"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="patient">${data.patient}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Escalated" name="Wait escalated" />
+    <bpmn:exclusiveGateway id="Merge" />
+    <bpmn:userTask id="Arrive" name="Check identity and consent" camunda:candidateGroups="WardClerk"><bpmn:extensionElements><camunda:formData><camunda:formField id="consent" label="Consent given" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Consent" name="Consent?" default="Flow_Consent_NoConsent" />
+    <bpmn:endEvent id="NoConsent" name="Not admitted (no consent)" />
+    <bpmn:userTask id="Assess" name="Nursing assessment" camunda:candidateGroups="Nurse"><bpmn:extensionElements><camunda:formData><camunda:formField id="fallsRisk" label="Falls risk" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Plan" name="Start the care plan" camunda:delegateExpression="ehr.carePlan"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="patient">${data.patient}</camunda:inputParameter><camunda:inputParameter name="fallsRisk">${data.fallsRisk}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Admitted" name="Admitted" />
+    <bpmn:sequenceFlow id="Flow_Referred_Triage" sourceRef="Referred" targetRef="Triage"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Triage_Emergency" sourceRef="Triage" targetRef="Emergency"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Emergency_Bed" sourceRef="Emergency" targetRef="Bed"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.acuity == 'emergency'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Emergency_Wait" sourceRef="Emergency" targetRef="Wait"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Bed_Merge" sourceRef="Bed" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Wait_Merge" sourceRef="Wait" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Long_Escalate" sourceRef="Long" targetRef="Escalate"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Escalate_Escalated" sourceRef="Escalate" targetRef="Escalated"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Arrive" sourceRef="Merge" targetRef="Arrive"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Arrive_Consent" sourceRef="Arrive" targetRef="Consent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Consent_Assess" sourceRef="Consent" targetRef="Assess"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.consent == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Consent_NoConsent" sourceRef="Consent" targetRef="NoConsent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Assess_Plan" sourceRef="Assess" targetRef="Plan"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Plan_Admitted" sourceRef="Plan" targetRef="Admitted"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PatientAdmission">
+    <bpmndi:BPMNPlane id="BPMNPlane_PatientAdmission" bpmnElement="PatientAdmission">
+      <bpmndi:BPMNShape id="Referred_di" bpmnElement="Referred">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Triage_di" bpmnElement="Triage">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Emergency_di" bpmnElement="Emergency" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bed_di" bpmnElement="Bed">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Arrive_di" bpmnElement="Arrive">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Consent_di" bpmnElement="Consent" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Assess_di" bpmnElement="Assess">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Plan_di" bpmnElement="Plan">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Admitted_di" bpmnElement="Admitted">
+        <dc:Bounds x="1407" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_di" bpmnElement="Wait">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Long_di" bpmnElement="Long">
+        <dc:Bounds x="507" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoConsent_di" bpmnElement="NoConsent">
+        <dc:Bounds x="1107" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalate_di" bpmnElement="Escalate">
+        <dc:Bounds x="625" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalated_di" bpmnElement="Escalated">
+        <dc:Bounds x="807" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Referred_Triage_di" bpmnElement="Flow_Referred_Triage">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Triage_Emergency_di" bpmnElement="Flow_Triage_Emergency">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Emergency_Bed_di" bpmnElement="Flow_Emergency_Bed">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Emergency_Wait_di" bpmnElement="Flow_Emergency_Wait">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Bed_Merge_di" bpmnElement="Flow_Bed_Merge">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Arrive_di" bpmnElement="Flow_Merge_Arrive">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Arrive_Consent_di" bpmnElement="Flow_Arrive_Consent">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Consent_Assess_di" bpmnElement="Flow_Consent_Assess">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Consent_NoConsent_di" bpmnElement="Flow_Consent_NoConsent">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="1107" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Assess_Plan_di" bpmnElement="Flow_Assess_Plan">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Plan_Admitted_di" bpmnElement="Flow_Plan_Admitted">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1407" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Wait_Merge_di" bpmnElement="Flow_Wait_Merge">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="675" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Long_Escalate_di" bpmnElement="Flow_Long_Escalate">
+        <di:waypoint x="525" y="268" />
+        <di:waypoint x="525" y="350" />
+        <di:waypoint x="625" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_Escalated_di" bpmnElement="Flow_Escalate_Escalated">
+        <di:waypoint x="725" y="350" />
+        <di:waypoint x="807" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

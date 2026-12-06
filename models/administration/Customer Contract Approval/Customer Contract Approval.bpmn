@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="CustomerContractApproval_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="CustomerContractApproval" name="Customer Contract Approval" owf:category="Administration" owf:keywords="contract, deal desk, legal review, approval, sales, e-signature" isExecutable="true">
+    <bpmn:documentation>A customer contract on standard terms under 250,000 is approved by the deal desk alone; non-standard terms go to legal and a large value to the sales director as well; the approved contract is sent for signature.</bpmn:documentation>
+    <bpmn:startEvent id="Drafted" name="Contract drafted"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="value" label="Value" type="long" /><camunda:formField id="standardTerms" label="Standard terms" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="Desk" name="Deal desk checks" camunda:candidateGroups="DealDesk"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="DeskOk" name="Fine?" default="Flow_DeskOk_Rework" />
+    <bpmn:exclusiveGateway id="Terms" name="Standard terms?" default="Flow_Terms_Legal" />
+    <bpmn:userTask id="Legal" name="Legal approves the terms" camunda:candidateGroups="Legal"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="LegalOk" name="Approved?" default="Flow_LegalOk_Rework" />
+    <bpmn:exclusiveGateway id="Value" name="Over 250,000?" default="Flow_Value_Sign" />
+    <bpmn:userTask id="Director" name="Sales director approves" camunda:candidateGroups="SalesDirector"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="DirectorOk" name="Approved?" default="Flow_DirectorOk_Rework" />
+    <bpmn:userTask id="Rework" name="Account executive reworks it" camunda:candidateGroups="AccountExecutive"><bpmn:extensionElements><camunda:formData><camunda:formField id="standardTerms" label="Standard terms" type="boolean" /><camunda:formField id="value" label="Value" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Sign" name="Send for signature" camunda:delegateExpression="esign.send"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:outputParameter name="envelopeId">${output.envelopeId}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Out" name="Out for signature" />
+    <bpmn:sequenceFlow id="Flow_Drafted_Desk" sourceRef="Drafted" targetRef="Desk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Desk_DeskOk" sourceRef="Desk" targetRef="DeskOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DeskOk_Terms" sourceRef="DeskOk" targetRef="Terms"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DeskOk_Rework" sourceRef="DeskOk" targetRef="Rework"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Terms_Value" sourceRef="Terms" targetRef="Value"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.standardTerms == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Terms_Legal" sourceRef="Terms" targetRef="Legal"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Legal_LegalOk" sourceRef="Legal" targetRef="LegalOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_LegalOk_Value" sourceRef="LegalOk" targetRef="Value"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_LegalOk_Rework" sourceRef="LegalOk" targetRef="Rework"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Value_Director" sourceRef="Value" targetRef="Director"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.value &gt; 250000</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Value_Sign" sourceRef="Value" targetRef="Sign"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Director_DirectorOk" sourceRef="Director" targetRef="DirectorOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DirectorOk_Sign" sourceRef="DirectorOk" targetRef="Sign"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DirectorOk_Rework" sourceRef="DirectorOk" targetRef="Rework"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rework_Desk" sourceRef="Rework" targetRef="Desk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sign_Out" sourceRef="Sign" targetRef="Out"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_CustomerContractApproval">
+    <bpmndi:BPMNPlane id="BPMNPlane_CustomerContractApproval" bpmnElement="CustomerContractApproval">
+      <bpmndi:BPMNShape id="Drafted_di" bpmnElement="Drafted">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Desk_di" bpmnElement="Desk">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DeskOk_di" bpmnElement="DeskOk" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Terms_di" bpmnElement="Terms" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Value_di" bpmnElement="Value" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Director_di" bpmnElement="Director">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DirectorOk_di" bpmnElement="DirectorOk" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sign_di" bpmnElement="Sign">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Out_di" bpmnElement="Out">
+        <dc:Bounds x="1557" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rework_di" bpmnElement="Rework">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Legal_di" bpmnElement="Legal">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LegalOk_di" bpmnElement="LegalOk" isMarkerVisible="true">
+        <dc:Bounds x="800" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Drafted_Desk_di" bpmnElement="Flow_Drafted_Desk">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Desk_DeskOk_di" bpmnElement="Flow_Desk_DeskOk">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DeskOk_Terms_di" bpmnElement="Flow_DeskOk_Terms">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DeskOk_Rework_di" bpmnElement="Flow_DeskOk_Rework">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Terms_Value_di" bpmnElement="Flow_Terms_Value">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Terms_Legal_di" bpmnElement="Flow_Terms_Legal">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="600" y="70" />
+        <di:waypoint x="600" y="140" />
+        <di:waypoint x="600" y="140" />
+        <di:waypoint x="600" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Value_Director_di" bpmnElement="Flow_Value_Director">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Value_Sign_di" bpmnElement="Flow_Value_Sign">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="1425" y="140" />
+        <di:waypoint x="1425" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Director_DirectorOk_di" bpmnElement="Flow_Director_DirectorOk">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DirectorOk_Sign_di" bpmnElement="Flow_DirectorOk_Sign">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DirectorOk_Rework_di" bpmnElement="Flow_DirectorOk_Rework">
+        <di:waypoint x="1275" y="45" />
+        <di:waypoint x="1275" y="0" />
+        <di:waypoint x="525" y="0" />
+        <di:waypoint x="525" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sign_Out_di" bpmnElement="Flow_Sign_Out">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1557" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rework_Desk_di" bpmnElement="Flow_Rework_Desk">
+        <di:waypoint x="525" y="250" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="225" y="280" />
+        <di:waypoint x="225" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Legal_LegalOk_di" bpmnElement="Flow_Legal_LegalOk">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LegalOk_Value_di" bpmnElement="Flow_LegalOk_Value">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LegalOk_Rework_di" bpmnElement="Flow_LegalOk_Rework">
+        <di:waypoint x="825" y="235" />
+        <di:waypoint x="825" y="280" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="525" y="250" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

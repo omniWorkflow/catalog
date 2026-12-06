@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="GoodsReceipt_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="GoodsReceipt" name="Goods Receipt" owf:category="Operations" owf:keywords="goods receipt, warehouse, inspection, purchase order, inventory, receiving" isExecutable="true">
+    <bpmn:documentation>A delivery is matched to its purchase order; quantities within 2% are accepted, larger differences go to the buyer; items needing inspection are sampled by quality before they are put away; a rejected lot is returned to the supplier.</bpmn:documentation>
+    <bpmn:startEvent id="Arrived" name="Delivery arrived"><bpmn:extensionElements><camunda:formData><camunda:formField id="poNumber" label="PO" type="string" /><camunda:formField id="received" label="Quantity received" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Match" name="Match to the order" camunda:delegateExpression="erp.poLine"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter><camunda:outputParameter name="ordered">${output.ordered}</camunda:outputParameter><camunda:outputParameter name="inspect">${output.inspect}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Diff" name="Difference" scriptFormat="JavaScript"><bpmn:script>data.diffPct = Math.abs(Number(data.received) - Number(data.ordered)) * 100 / Number(data.ordered);</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Within" name="Within 2%?" default="Flow_Within_Buyer" />
+    <bpmn:userTask id="Buyer" name="Buyer accepts the difference" camunda:candidateGroups="Buyer"><bpmn:extensionElements><camunda:formData><camunda:formField id="acceptDiff" label="Accept" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="BuyerOk" name="Accepted?" default="Flow_BuyerOk_ReturnLot" />
+    <bpmn:exclusiveGateway id="Inspect" name="Inspection?" default="Flow_Inspect_PutAway" />
+    <bpmn:userTask id="Sample" name="Sample the lot" camunda:candidateGroups="Quality"><bpmn:extensionElements><camunda:formData><camunda:formField id="lotOk" label="Lot passes" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="LotOk" name="Passes?" default="Flow_LotOk_ReturnLot" />
+    <bpmn:serviceTask id="ReturnLot" name="Return to the supplier" camunda:delegateExpression="erp.returnToVendor"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Returned" name="Returned" />
+    <bpmn:serviceTask id="PutAway" name="Post the receipt and put away" camunda:delegateExpression="wms.putAway"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter><camunda:inputParameter name="quantity">${data.received}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Stocked" name="In stock" />
+    <bpmn:sequenceFlow id="Flow_Arrived_Match" sourceRef="Arrived" targetRef="Match"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Match_Diff" sourceRef="Match" targetRef="Diff"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Diff_Within" sourceRef="Diff" targetRef="Within"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Within_Inspect" sourceRef="Within" targetRef="Inspect"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.diffPct &lt;= 2</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Within_Buyer" sourceRef="Within" targetRef="Buyer"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Buyer_BuyerOk" sourceRef="Buyer" targetRef="BuyerOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BuyerOk_Inspect" sourceRef="BuyerOk" targetRef="Inspect"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.acceptDiff == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BuyerOk_ReturnLot" sourceRef="BuyerOk" targetRef="ReturnLot"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Inspect_Sample" sourceRef="Inspect" targetRef="Sample"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.inspect == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Inspect_PutAway" sourceRef="Inspect" targetRef="PutAway"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sample_LotOk" sourceRef="Sample" targetRef="LotOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_LotOk_PutAway" sourceRef="LotOk" targetRef="PutAway"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.lotOk == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_LotOk_ReturnLot" sourceRef="LotOk" targetRef="ReturnLot"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReturnLot_Returned" sourceRef="ReturnLot" targetRef="Returned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PutAway_Stocked" sourceRef="PutAway" targetRef="Stocked"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_GoodsReceipt">
+    <bpmndi:BPMNPlane id="BPMNPlane_GoodsReceipt" bpmnElement="GoodsReceipt">
+      <bpmndi:BPMNShape id="Arrived_di" bpmnElement="Arrived">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Match_di" bpmnElement="Match">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Diff_di" bpmnElement="Diff">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Within_di" bpmnElement="Within" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inspect_di" bpmnElement="Inspect" isMarkerVisible="true">
+        <dc:Bounds x="950" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sample_di" bpmnElement="Sample">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LotOk_di" bpmnElement="LotOk" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PutAway_di" bpmnElement="PutAway">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stocked_di" bpmnElement="Stocked">
+        <dc:Bounds x="1557" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buyer_di" bpmnElement="Buyer">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BuyerOk_di" bpmnElement="BuyerOk" isMarkerVisible="true">
+        <dc:Bounds x="800" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReturnLot_di" bpmnElement="ReturnLot">
+        <dc:Bounds x="1375" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Returned_di" bpmnElement="Returned">
+        <dc:Bounds x="1557" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Arrived_Match_di" bpmnElement="Flow_Arrived_Match">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Match_Diff_di" bpmnElement="Flow_Match_Diff">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Diff_Within_di" bpmnElement="Flow_Diff_Within">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Within_Inspect_di" bpmnElement="Flow_Within_Inspect">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="950" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Within_Buyer_di" bpmnElement="Flow_Within_Buyer">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Inspect_Sample_di" bpmnElement="Flow_Inspect_Sample">
+        <di:waypoint x="1000" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Inspect_PutAway_di" bpmnElement="Flow_Inspect_PutAway">
+        <di:waypoint x="975" y="95" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="1425" y="140" />
+        <di:waypoint x="1425" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sample_LotOk_di" bpmnElement="Flow_Sample_LotOk">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LotOk_PutAway_di" bpmnElement="Flow_LotOk_PutAway">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LotOk_ReturnLot_di" bpmnElement="Flow_LotOk_ReturnLot">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1375" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PutAway_Stocked_di" bpmnElement="Flow_PutAway_Stocked">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1557" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Buyer_BuyerOk_di" bpmnElement="Flow_Buyer_BuyerOk">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BuyerOk_Inspect_di" bpmnElement="Flow_BuyerOk_Inspect">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="975" y="210" />
+        <di:waypoint x="975" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BuyerOk_ReturnLot_di" bpmnElement="Flow_BuyerOk_ReturnLot">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="1375" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReturnLot_Returned_di" bpmnElement="Flow_ReturnLot_Returned">
+        <di:waypoint x="1475" y="210" />
+        <di:waypoint x="1557" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

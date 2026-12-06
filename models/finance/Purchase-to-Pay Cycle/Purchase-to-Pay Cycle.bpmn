@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PurchasetoPayCycle_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="PurchasetoPayCycle" name="Purchase-to-Pay Cycle" owf:category="Finance" owf:keywords="procure to pay, purchasing, goods receipt, invoice, payment, accounts payable" isExecutable="true">
+    <bpmn:documentation>From a request to buy, through budget, ordering and receipt, to paying the supplier: spend within budget goes straight to an order, the rest needs its budget owner; goods received are matched to what was ordered before anyone is paid.</bpmn:documentation>
+    <bpmn:startEvent id="Requested" name="Purchase requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="item" label="Item" type="string" /><camunda:formField id="quantity" label="Quantity" type="long" /><camunda:formField id="unitPrice" label="Unit price" type="long" /><camunda:formField id="costCentre" label="Cost centre" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:scriptTask id="Total" name="Work out the total" scriptFormat="JavaScript"><bpmn:documentation>Quantity times unit price.</bpmn:documentation><bpmn:script>data.total = Number(data.quantity) * Number(data.unitPrice);</bpmn:script></bpmn:scriptTask>
+    <bpmn:serviceTask id="CheckBudget" name="Check the budget" camunda:delegateExpression="finance.checkBudget"><bpmn:documentation>What the cost centre has left this period.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="costCentre">${data.costCentre}</camunda:inputParameter><camunda:inputParameter name="amount">${data.total}</camunda:inputParameter><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="BudgetOk" name="Within budget?" default="Flow_BudgetOk_ApproveSpend" />
+    <bpmn:userTask id="ApproveSpend" name="Approve the spend" camunda:candidateGroups="BudgetOwner"><bpmn:documentation>Over what the cost centre has left: its owner decides.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_Declined" />
+    <bpmn:endEvent id="Declined" name="Spend declined" />
+    <bpmn:serviceTask id="RaiseOrder" name="Raise the purchase order" camunda:delegateExpression="procurement.raiseOrder"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="item">${data.item}</camunda:inputParameter><camunda:inputParameter name="quantity">${data.quantity}</camunda:inputParameter><camunda:outputParameter name="orderNumber">${output.orderNumber}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="ReceiveGoods" name="Record what arrived" camunda:candidateGroups="Warehouse"><bpmn:extensionElements><camunda:formData><camunda:formField id="receivedQuantity" label="Quantity received" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Chase" name="Two weeks, nothing yet" attachedToRef="ReceiveGoods" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="ChaseSupplier" name="Chase the supplier" camunda:delegateExpression="procurement.chaseSupplier"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Chased" name="Supplier chased" />
+    <bpmn:scriptTask id="Match" name="Match receipt to order" scriptFormat="JavaScript"><bpmn:script>data.matched = Number(data.receivedQuantity) === Number(data.quantity);</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Matched" name="All of it?" default="Flow_Matched_Resolve" />
+    <bpmn:userTask id="Resolve" name="Resolve the difference" camunda:candidateGroups="AccountsPayable"><bpmn:extensionElements><camunda:formData><camunda:formField id="resolution" label="Resolution" type="enum"><camunda:value id="pay-for-received" name="pay-for-received" /><camunda:value id="cancel-order" name="cancel-order" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Resolution" name="How?" default="Flow_Resolution_Cancelled" />
+    <bpmn:scriptTask id="Reprice" name="Pay for what arrived" scriptFormat="JavaScript"><bpmn:script>data.total = Number(data.receivedQuantity) * Number(data.unitPrice);</bpmn:script></bpmn:scriptTask>
+    <bpmn:endEvent id="Cancelled" name="Order cancelled" />
+    <bpmn:serviceTask id="PaySupplier" name="Pay the supplier" camunda:delegateExpression="finance.paySupplier"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter><camunda:inputParameter name="amount">${data.total}</camunda:inputParameter><camunda:outputParameter name="paymentId">${output.paymentId}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Paid" name="Supplier paid" />
+    <bpmn:sequenceFlow id="Flow_Requested_Total" sourceRef="Requested" targetRef="Total"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Total_CheckBudget" sourceRef="Total" targetRef="CheckBudget"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CheckBudget_BudgetOk" sourceRef="CheckBudget" targetRef="BudgetOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BudgetOk_RaiseOrder" sourceRef="BudgetOk" targetRef="RaiseOrder"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.available &gt;= data.total</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BudgetOk_ApproveSpend" sourceRef="BudgetOk" targetRef="ApproveSpend"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ApproveSpend_Approved" sourceRef="ApproveSpend" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_RaiseOrder" sourceRef="Approved" targetRef="RaiseOrder"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Declined" sourceRef="Approved" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RaiseOrder_ReceiveGoods" sourceRef="RaiseOrder" targetRef="ReceiveGoods"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Chase_ChaseSupplier" sourceRef="Chase" targetRef="ChaseSupplier"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ChaseSupplier_Chased" sourceRef="ChaseSupplier" targetRef="Chased"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReceiveGoods_Match" sourceRef="ReceiveGoods" targetRef="Match"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Match_Matched" sourceRef="Match" targetRef="Matched"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Matched_PaySupplier" sourceRef="Matched" targetRef="PaySupplier"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.matched == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Matched_Resolve" sourceRef="Matched" targetRef="Resolve"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolve_Resolution" sourceRef="Resolve" targetRef="Resolution"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolution_Reprice" sourceRef="Resolution" targetRef="Reprice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resolution == 'pay-for-received'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolution_Cancelled" sourceRef="Resolution" targetRef="Cancelled"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reprice_PaySupplier" sourceRef="Reprice" targetRef="PaySupplier"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PaySupplier_Paid" sourceRef="PaySupplier" targetRef="Paid"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PurchasetoPayCycle">
+    <bpmndi:BPMNPlane id="BPMNPlane_PurchasetoPayCycle" bpmnElement="PurchasetoPayCycle">
+      <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Total_di" bpmnElement="Total">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckBudget_di" bpmnElement="CheckBudget">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BudgetOk_di" bpmnElement="BudgetOk" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RaiseOrder_di" bpmnElement="RaiseOrder">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReceiveGoods_di" bpmnElement="ReceiveGoods">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chase_di" bpmnElement="Chase">
+        <dc:Bounds x="807" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Match_di" bpmnElement="Match">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Matched_di" bpmnElement="Matched" isMarkerVisible="true">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolve_di" bpmnElement="Resolve">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolution_di" bpmnElement="Resolution" isMarkerVisible="true">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reprice_di" bpmnElement="Reprice">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PaySupplier_di" bpmnElement="PaySupplier">
+        <dc:Bounds x="1675" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Paid_di" bpmnElement="Paid">
+        <dc:Bounds x="1857" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ApproveSpend_di" bpmnElement="ApproveSpend">
+        <dc:Bounds x="625" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
+        <dc:Bounds x="800" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="957" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChaseSupplier_di" bpmnElement="ChaseSupplier">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Chased_di" bpmnElement="Chased">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled">
+        <dc:Bounds x="1857" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Requested_Total_di" bpmnElement="Flow_Requested_Total">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Total_CheckBudget_di" bpmnElement="Flow_Total_CheckBudget">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckBudget_BudgetOk_di" bpmnElement="Flow_CheckBudget_BudgetOk">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BudgetOk_RaiseOrder_di" bpmnElement="Flow_BudgetOk_RaiseOrder">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BudgetOk_ApproveSpend_di" bpmnElement="Flow_BudgetOk_ApproveSpend">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="625" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RaiseOrder_ReceiveGoods_di" bpmnElement="Flow_RaiseOrder_ReceiveGoods">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReceiveGoods_Match_di" bpmnElement="Flow_ReceiveGoods_Match">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Chase_ChaseSupplier_di" bpmnElement="Flow_Chase_ChaseSupplier">
+        <di:waypoint x="825" y="128" />
+        <di:waypoint x="825" y="140" />
+        <di:waypoint x="900" y="140" />
+        <di:waypoint x="900" y="110" />
+        <di:waypoint x="900" y="140" />
+        <di:waypoint x="1200" y="140" />
+        <di:waypoint x="1200" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Match_Matched_di" bpmnElement="Flow_Match_Matched">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Matched_PaySupplier_di" bpmnElement="Flow_Matched_PaySupplier">
+        <di:waypoint x="1125" y="95" />
+        <di:waypoint x="1125" y="140" />
+        <di:waypoint x="1725" y="140" />
+        <di:waypoint x="1725" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Matched_Resolve_di" bpmnElement="Flow_Matched_Resolve">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolve_Resolution_di" bpmnElement="Flow_Resolve_Resolution">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolution_Reprice_di" bpmnElement="Flow_Resolution_Reprice">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolution_Cancelled_di" bpmnElement="Flow_Resolution_Cancelled">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1500" y="70" />
+        <di:waypoint x="1500" y="140" />
+        <di:waypoint x="1800" y="140" />
+        <di:waypoint x="1800" y="210" />
+        <di:waypoint x="1857" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reprice_PaySupplier_di" bpmnElement="Flow_Reprice_PaySupplier">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1675" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PaySupplier_Paid_di" bpmnElement="Flow_PaySupplier_Paid">
+        <di:waypoint x="1775" y="70" />
+        <di:waypoint x="1857" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ApproveSpend_Approved_di" bpmnElement="Flow_ApproveSpend_Approved">
+        <di:waypoint x="725" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_RaiseOrder_di" bpmnElement="Flow_Approved_RaiseOrder">
+        <di:waypoint x="825" y="235" />
+        <di:waypoint x="825" y="280" />
+        <di:waypoint x="675" y="280" />
+        <di:waypoint x="675" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Declined_di" bpmnElement="Flow_Approved_Declined">
+        <di:waypoint x="850" y="210" />
+        <di:waypoint x="957" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ChaseSupplier_Chased_di" bpmnElement="Flow_ChaseSupplier_Chased">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

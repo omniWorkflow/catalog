@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ProposalResponse_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="ProposalResponse" name="Proposal Response" owf:category="Sales" owf:keywords="RFP, proposal, bid, sales, go no-go, sign-off" isExecutable="true">
+    <bpmn:documentation>A request for proposal is assessed for go or no-go; on go, the solution, the pricing and the legal review are written in parallel, the bid manager assembles them, an executive signs off before the deadline, and the outcome is recorded when the buyer decides.</bpmn:documentation>
+    <bpmn:startEvent id="RfpIn" name="RFP received"><bpmn:extensionElements><camunda:formData><camunda:formField id="buyer" label="Buyer" type="string" /><camunda:formField id="value" label="Value" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="GoNoGo" name="Go or no-go" camunda:candidateGroups="BidManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="go" label="Go" type="boolean" /><camunda:formField id="winChance" label="Win chance %" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Go" name="Go?" default="Flow_Go_Decline" />
+    <bpmn:serviceTask id="Decline" name="Decline politely" camunda:delegateExpression="crm.declineRfp"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="buyer">${data.buyer}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Declined" name="Declined" />
+    <bpmn:parallelGateway id="Split" />
+    <bpmn:userTask id="Solution" name="Write the solution" camunda:candidateGroups="SolutionsEngineer"></bpmn:userTask>
+    <bpmn:userTask id="Pricing" name="Price it" camunda:candidateGroups="Finance"><bpmn:extensionElements><camunda:formData><camunda:formField id="price" label="Price" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Terms" name="Review the terms" camunda:candidateGroups="Legal"><bpmn:extensionElements><camunda:formData><camunda:formField id="exceptions" label="Exceptions" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:parallelGateway id="Join" />
+    <bpmn:userTask id="Assemble" name="Assemble the proposal" camunda:candidateGroups="BidManager"></bpmn:userTask>
+    <bpmn:userTask id="SignOff" name="Executive signs off" camunda:candidateGroups="Executive"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Deadline" name="Deadline" attachedToRef="SignOff"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:endEvent id="Missed" name="Deadline missed" />
+    <bpmn:exclusiveGateway id="Signed" name="Signed off?" default="Flow_Signed_Assemble" />
+    <bpmn:serviceTask id="Submit" name="Submit" camunda:delegateExpression="crm.submitProposal"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="buyer">${data.buyer}</camunda:inputParameter><camunda:inputParameter name="price">${data.price}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Outcome" name="Record the buyer's decision" camunda:candidateGroups="BidManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="won" label="Won" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Won" name="Won?" default="Flow_Won_LostEnd" />
+    <bpmn:serviceTask id="Contract" name="Start the contract" camunda:delegateExpression="contracts.start"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="buyer">${data.buyer}</camunda:inputParameter><camunda:inputParameter name="price">${data.price}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="WonEnd" name="Won" />
+    <bpmn:endEvent id="LostEnd" name="Lost" />
+    <bpmn:sequenceFlow id="Flow_RfpIn_GoNoGo" sourceRef="RfpIn" targetRef="GoNoGo"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GoNoGo_Go" sourceRef="GoNoGo" targetRef="Go"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Go_Split" sourceRef="Go" targetRef="Split"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.go == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Go_Decline" sourceRef="Go" targetRef="Decline"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decline_Declined" sourceRef="Decline" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Split_Solution" sourceRef="Split" targetRef="Solution"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Split_Pricing" sourceRef="Split" targetRef="Pricing"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Split_Terms" sourceRef="Split" targetRef="Terms"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Solution_Join" sourceRef="Solution" targetRef="Join"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Pricing_Join" sourceRef="Pricing" targetRef="Join"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Terms_Join" sourceRef="Terms" targetRef="Join"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Join_Assemble" sourceRef="Join" targetRef="Assemble"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Assemble_SignOff" sourceRef="Assemble" targetRef="SignOff"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Deadline_Missed" sourceRef="Deadline" targetRef="Missed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SignOff_Signed" sourceRef="SignOff" targetRef="Signed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Signed_Submit" sourceRef="Signed" targetRef="Submit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Signed_Assemble" sourceRef="Signed" targetRef="Assemble"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Submit_Outcome" sourceRef="Submit" targetRef="Outcome"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Outcome_Won" sourceRef="Outcome" targetRef="Won"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Won_Contract" sourceRef="Won" targetRef="Contract"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.won == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Won_LostEnd" sourceRef="Won" targetRef="LostEnd"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Contract_WonEnd" sourceRef="Contract" targetRef="WonEnd"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ProposalResponse">
+    <bpmndi:BPMNPlane id="BPMNPlane_ProposalResponse" bpmnElement="ProposalResponse">
+      <bpmndi:BPMNShape id="RfpIn_di" bpmnElement="RfpIn">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GoNoGo_di" bpmnElement="GoNoGo">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Go_di" bpmnElement="Go" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Solution_di" bpmnElement="Solution">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Assemble_di" bpmnElement="Assemble">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SignOff_di" bpmnElement="SignOff">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deadline_di" bpmnElement="Deadline">
+        <dc:Bounds x="1107" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Signed_di" bpmnElement="Signed" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won" isMarkerVisible="true">
+        <dc:Bounds x="1700" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contract_di" bpmnElement="Contract">
+        <dc:Bounds x="1825" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WonEnd_di" bpmnElement="WonEnd">
+        <dc:Bounds x="2007" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decline_di" bpmnElement="Decline">
+        <dc:Bounds x="475" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="657" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pricing_di" bpmnElement="Pricing">
+        <dc:Bounds x="775" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Missed_di" bpmnElement="Missed">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LostEnd_di" bpmnElement="LostEnd">
+        <dc:Bounds x="2007" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Terms_di" bpmnElement="Terms">
+        <dc:Bounds x="625" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_RfpIn_GoNoGo_di" bpmnElement="Flow_RfpIn_GoNoGo">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GoNoGo_Go_di" bpmnElement="Flow_GoNoGo_Go">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Go_Split_di" bpmnElement="Flow_Go_Split">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Go_Decline_di" bpmnElement="Flow_Go_Decline">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="475" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Solution_di" bpmnElement="Flow_Split_Solution">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Pricing_di" bpmnElement="Flow_Split_Pricing">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="600" y="70" />
+        <di:waypoint x="600" y="140" />
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="750" y="210" />
+        <di:waypoint x="775" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Terms_di" bpmnElement="Flow_Split_Terms">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="600" y="70" />
+        <di:waypoint x="600" y="280" />
+        <di:waypoint x="600" y="280" />
+        <di:waypoint x="600" y="350" />
+        <di:waypoint x="625" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Solution_Join_di" bpmnElement="Flow_Solution_Join">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Assemble_di" bpmnElement="Flow_Join_Assemble">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Assemble_SignOff_di" bpmnElement="Flow_Assemble_SignOff">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SignOff_Signed_di" bpmnElement="Flow_SignOff_Signed">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deadline_Missed_di" bpmnElement="Flow_Deadline_Missed">
+        <di:waypoint x="1125" y="128" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Submit_di" bpmnElement="Flow_Signed_Submit">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Assemble_di" bpmnElement="Flow_Signed_Assemble">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="140" />
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="975" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Submit_Outcome_di" bpmnElement="Flow_Submit_Outcome">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_Won_di" bpmnElement="Flow_Outcome_Won">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1700" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Won_Contract_di" bpmnElement="Flow_Won_Contract">
+        <di:waypoint x="1750" y="70" />
+        <di:waypoint x="1825" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Won_LostEnd_di" bpmnElement="Flow_Won_LostEnd">
+        <di:waypoint x="1725" y="95" />
+        <di:waypoint x="1725" y="210" />
+        <di:waypoint x="2007" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contract_WonEnd_di" bpmnElement="Flow_Contract_WonEnd">
+        <di:waypoint x="1925" y="70" />
+        <di:waypoint x="2007" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decline_Declined_di" bpmnElement="Flow_Decline_Declined">
+        <di:waypoint x="575" y="210" />
+        <di:waypoint x="657" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pricing_Join_di" bpmnElement="Flow_Pricing_Join">
+        <di:waypoint x="825" y="170" />
+        <di:waypoint x="825" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Terms_Join_di" bpmnElement="Flow_Terms_Join">
+        <di:waypoint x="725" y="350" />
+        <di:waypoint x="750" y="350" />
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="750" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

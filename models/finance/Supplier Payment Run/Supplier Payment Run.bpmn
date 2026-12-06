@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="SupplierPaymentRun_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="SupplierPaymentRun" name="Supplier Payment Run" owf:category="Finance" owf:keywords="payment run, suppliers, bank file, treasury, accounts payable, approval" isExecutable="true">
+    <bpmn:documentation>The weekly run that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again.</bpmn:documentation>
+    <bpmn:startEvent id="RunDue" name="Payment run due"><bpmn:extensionElements><camunda:formData><camunda:formField id="runDate" label="Run date" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="SelectDue" name="Select invoices due" camunda:delegateExpression="ap.selectDue"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="runDate">${data.runDate}</camunda:inputParameter><camunda:outputParameter name="count">${output.count}</camunda:outputParameter><camunda:outputParameter name="total">${output.total}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="AnyDue" name="Anything due?" default="Flow_AnyDue_NothingDue" />
+    <bpmn:endEvent id="NothingDue" name="Nothing to pay" />
+    <bpmn:serviceTask id="CashPosition" name="Read the cash position" camunda:delegateExpression="treasury.cashPosition"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="cash">${output.cash}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:scriptTask id="Cover" name="Is it covered?" scriptFormat="JavaScript"><bpmn:documentation>The run plus a 10% buffer.</bpmn:documentation><bpmn:script>data.covered = Number(data.cash) &gt;= Number(data.total) * 1.1;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="Covered" name="Covered?" default="Flow_Covered_Prioritise" />
+    <bpmn:userTask id="Prioritise" name="Choose what to pay now" camunda:candidateGroups="Treasury"><bpmn:extensionElements><camunda:formData><camunda:formField id="total" label="Amount to pay now" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Release" name="Release the run" camunda:candidateGroups="Treasury"><bpmn:extensionElements><camunda:formData><camunda:formField id="released" label="Release" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Released" name="Released?" default="Flow_Released_Held" />
+    <bpmn:endEvent id="Held" name="Run held" />
+    <bpmn:serviceTask id="SendFile" name="Send the bank file" camunda:delegateExpression="bank.sendPaymentFile"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="total">${data.total}</camunda:inputParameter><camunda:outputParameter name="accepted">${output.accepted}</camunda:outputParameter><camunda:outputParameter name="reference">${output.reference}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Accepted" name="Bank accepted it?" default="Flow_Accepted_FixFile" />
+    <bpmn:userTask id="FixFile" name="Correct the rejected payments" camunda:candidateGroups="AccountsPayable"><bpmn:extensionElements><camunda:formData><camunda:formField id="corrected" label="Corrected" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Remit" name="Send remittance advice" camunda:delegateExpression="ap.sendRemittances"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="reference">${data.reference}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="PaidOut" name="Suppliers paid" />
+    <bpmn:sequenceFlow id="Flow_RunDue_SelectDue" sourceRef="RunDue" targetRef="SelectDue"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SelectDue_AnyDue" sourceRef="SelectDue" targetRef="AnyDue"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AnyDue_CashPosition" sourceRef="AnyDue" targetRef="CashPosition"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.count &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AnyDue_NothingDue" sourceRef="AnyDue" targetRef="NothingDue"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CashPosition_Cover" sourceRef="CashPosition" targetRef="Cover"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cover_Covered" sourceRef="Cover" targetRef="Covered"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Covered_Release" sourceRef="Covered" targetRef="Release"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.covered == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Covered_Prioritise" sourceRef="Covered" targetRef="Prioritise"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Prioritise_Release" sourceRef="Prioritise" targetRef="Release"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Release_Released" sourceRef="Release" targetRef="Released"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Released_SendFile" sourceRef="Released" targetRef="SendFile"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.released == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Released_Held" sourceRef="Released" targetRef="Held"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SendFile_Accepted" sourceRef="SendFile" targetRef="Accepted"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Accepted_Remit" sourceRef="Accepted" targetRef="Remit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.accepted == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Accepted_FixFile" sourceRef="Accepted" targetRef="FixFile"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FixFile_SendFile" sourceRef="FixFile" targetRef="SendFile"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Remit_PaidOut" sourceRef="Remit" targetRef="PaidOut"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SupplierPaymentRun">
+    <bpmndi:BPMNPlane id="BPMNPlane_SupplierPaymentRun" bpmnElement="SupplierPaymentRun">
+      <bpmndi:BPMNShape id="RunDue_di" bpmnElement="RunDue">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SelectDue_di" bpmnElement="SelectDue">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AnyDue_di" bpmnElement="AnyDue" isMarkerVisible="true">
+        <dc:Bounds x="350" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CashPosition_di" bpmnElement="CashPosition">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cover_di" bpmnElement="Cover">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Covered_di" bpmnElement="Covered" isMarkerVisible="true">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prioritise_di" bpmnElement="Prioritise">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Release_di" bpmnElement="Release">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Released_di" bpmnElement="Released" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendFile_di" bpmnElement="SendFile">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Remit_di" bpmnElement="Remit">
+        <dc:Bounds x="1675" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PaidOut_di" bpmnElement="PaidOut">
+        <dc:Bounds x="1857" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NothingDue_di" bpmnElement="NothingDue">
+        <dc:Bounds x="507" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Held_di" bpmnElement="Held">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FixFile_di" bpmnElement="FixFile">
+        <dc:Bounds x="1675" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_RunDue_SelectDue_di" bpmnElement="Flow_RunDue_SelectDue">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SelectDue_AnyDue_di" bpmnElement="Flow_SelectDue_AnyDue">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="350" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AnyDue_CashPosition_di" bpmnElement="Flow_AnyDue_CashPosition">
+        <di:waypoint x="400" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AnyDue_NothingDue_di" bpmnElement="Flow_AnyDue_NothingDue">
+        <di:waypoint x="375" y="95" />
+        <di:waypoint x="375" y="210" />
+        <di:waypoint x="507" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CashPosition_Cover_di" bpmnElement="Flow_CashPosition_Cover">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cover_Covered_di" bpmnElement="Flow_Cover_Covered">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Covered_Release_di" bpmnElement="Flow_Covered_Release">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="140" />
+        <di:waypoint x="1125" y="140" />
+        <di:waypoint x="1125" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Covered_Prioritise_di" bpmnElement="Flow_Covered_Prioritise">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prioritise_Release_di" bpmnElement="Flow_Prioritise_Release">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Release_Released_di" bpmnElement="Flow_Release_Released">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Released_SendFile_di" bpmnElement="Flow_Released_SendFile">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Released_Held_di" bpmnElement="Flow_Released_Held">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SendFile_Accepted_di" bpmnElement="Flow_SendFile_Accepted">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accepted_Remit_di" bpmnElement="Flow_Accepted_Remit">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1675" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accepted_FixFile_di" bpmnElement="Flow_Accepted_FixFile">
+        <di:waypoint x="1575" y="95" />
+        <di:waypoint x="1575" y="210" />
+        <di:waypoint x="1675" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Remit_PaidOut_di" bpmnElement="Flow_Remit_PaidOut">
+        <di:waypoint x="1775" y="70" />
+        <di:waypoint x="1857" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FixFile_SendFile_di" bpmnElement="Flow_FixFile_SendFile">
+        <di:waypoint x="1725" y="250" />
+        <di:waypoint x="1725" y="280" />
+        <di:waypoint x="1425" y="280" />
+        <di:waypoint x="1425" y="110" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

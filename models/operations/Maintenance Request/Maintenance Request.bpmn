@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="MaintenanceRequest_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="MaintenanceRequest" name="Maintenance Request" owf:category="Operations" owf:keywords="maintenance, repair, equipment, work order, safety, facilities" isExecutable="true">
+    <bpmn:documentation>A fault on equipment is reported and prioritised: a safety fault takes the machine out of service at once; a technician is assigned, orders parts when needed, repairs it, and the requester confirms; an urgent one not started in four hours is escalated.</bpmn:documentation>
+    <bpmn:startEvent id="Fault" name="Fault reported"><bpmn:extensionElements><camunda:formData><camunda:formField id="asset" label="Equipment" type="string" /><camunda:formField id="priority" label="Priority" type="enum"><camunda:value id="safety" name="safety" /><camunda:value id="urgent" name="urgent" /><camunda:value id="routine" name="routine" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Safety" name="Safety?" default="Flow_Safety_Merge" />
+    <bpmn:serviceTask id="Lockout" name="Take out of service" camunda:delegateExpression="eam.lockout"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="asset">${data.asset}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Merge" />
+    <bpmn:serviceTask id="Assign" name="Assign a technician" camunda:delegateExpression="eam.assign"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="asset">${data.asset}</camunda:inputParameter><camunda:inputParameter name="priority">${data.priority}</camunda:inputParameter><camunda:outputParameter name="technician">${output.technician}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Diagnose" name="Diagnose" camunda:candidateGroups="Technician"><bpmn:extensionElements><camunda:formData><camunda:formField id="needsParts" label="Needs parts" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Slow" name="Four hours" attachedToRef="Diagnose" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT4H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Urgent" name="Not routine?" default="Flow_Urgent_Routine" />
+    <bpmn:serviceTask id="Escalate" name="Escalate to the supervisor" camunda:delegateExpression="notify.maintenanceSupervisor"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="asset">${data.asset}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Escalated" name="Escalated" />
+    <bpmn:endEvent id="Routine" name="Routine, no escalation" />
+    <bpmn:exclusiveGateway id="Parts" name="Parts?" default="Flow_Parts_Repair" />
+    <bpmn:serviceTask id="OrderParts" name="Order parts" camunda:delegateExpression="erp.orderParts"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="asset">${data.asset}</camunda:inputParameter><camunda:outputParameter name="partsOrder">${output.partsOrder}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="PartsIn" name="Parts arrive" camunda:candidateGroups="Stores"></bpmn:userTask>
+    <bpmn:userTask id="Repair" name="Repair" camunda:candidateGroups="Technician"></bpmn:userTask>
+    <bpmn:userTask id="Confirm" name="Requester confirms" camunda:candidateGroups="Requester"><bpmn:extensionElements><camunda:formData><camunda:formField id="working" label="Working" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Working" name="Working?" default="Flow_Working_Repair" />
+    <bpmn:serviceTask id="BackIn" name="Return to service" camunda:delegateExpression="eam.release"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="asset">${data.asset}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Fixed" name="Fixed" />
+    <bpmn:sequenceFlow id="Flow_Fault_Safety" sourceRef="Fault" targetRef="Safety"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Safety_Lockout" sourceRef="Safety" targetRef="Lockout"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.priority == 'safety'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Safety_Merge" sourceRef="Safety" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Lockout_Merge" sourceRef="Lockout" targetRef="Merge"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Assign" sourceRef="Merge" targetRef="Assign"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Assign_Diagnose" sourceRef="Assign" targetRef="Diagnose"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Slow_Urgent" sourceRef="Slow" targetRef="Urgent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Urgent_Escalate" sourceRef="Urgent" targetRef="Escalate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.priority != 'routine'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Urgent_Routine" sourceRef="Urgent" targetRef="Routine"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Escalate_Escalated" sourceRef="Escalate" targetRef="Escalated"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Diagnose_Parts" sourceRef="Diagnose" targetRef="Parts"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Parts_OrderParts" sourceRef="Parts" targetRef="OrderParts"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.needsParts == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Parts_Repair" sourceRef="Parts" targetRef="Repair"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OrderParts_PartsIn" sourceRef="OrderParts" targetRef="PartsIn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PartsIn_Repair" sourceRef="PartsIn" targetRef="Repair"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Repair_Confirm" sourceRef="Repair" targetRef="Confirm"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirm_Working" sourceRef="Confirm" targetRef="Working"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Working_BackIn" sourceRef="Working" targetRef="BackIn"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.working == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Working_Repair" sourceRef="Working" targetRef="Repair"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BackIn_Fixed" sourceRef="BackIn" targetRef="Fixed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_MaintenanceRequest">
+    <bpmndi:BPMNPlane id="BPMNPlane_MaintenanceRequest" bpmnElement="MaintenanceRequest">
+      <bpmndi:BPMNShape id="Fault_di" bpmnElement="Fault">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Safety_di" bpmnElement="Safety" isMarkerVisible="true">
+        <dc:Bounds x="200" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lockout_di" bpmnElement="Lockout">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Assign_di" bpmnElement="Assign">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Diagnose_di" bpmnElement="Diagnose">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Slow_di" bpmnElement="Slow">
+        <dc:Bounds x="807" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Parts_di" bpmnElement="Parts" isMarkerVisible="true">
+        <dc:Bounds x="1400" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OrderParts_di" bpmnElement="OrderParts">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PartsIn_di" bpmnElement="PartsIn">
+        <dc:Bounds x="1675" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Repair_di" bpmnElement="Repair">
+        <dc:Bounds x="1825" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
+        <dc:Bounds x="1975" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Working_di" bpmnElement="Working" isMarkerVisible="true">
+        <dc:Bounds x="2150" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BackIn_di" bpmnElement="BackIn">
+        <dc:Bounds x="2275" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fixed_di" bpmnElement="Fixed">
+        <dc:Bounds x="2457" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Urgent_di" bpmnElement="Urgent" isMarkerVisible="true">
+        <dc:Bounds x="950" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalate_di" bpmnElement="Escalate">
+        <dc:Bounds x="1075" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalated_di" bpmnElement="Escalated">
+        <dc:Bounds x="1257" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Routine_di" bpmnElement="Routine">
+        <dc:Bounds x="1107" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Fault_Safety_di" bpmnElement="Flow_Fault_Safety">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="200" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Safety_Lockout_di" bpmnElement="Flow_Safety_Lockout">
+        <di:waypoint x="250" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Safety_Merge_di" bpmnElement="Flow_Safety_Merge">
+        <di:waypoint x="225" y="95" />
+        <di:waypoint x="225" y="140" />
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="525" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Lockout_Merge_di" bpmnElement="Flow_Lockout_Merge">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Assign_di" bpmnElement="Flow_Merge_Assign">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Assign_Diagnose_di" bpmnElement="Flow_Assign_Diagnose">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Diagnose_Parts_di" bpmnElement="Flow_Diagnose_Parts">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="1400" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Slow_Urgent_di" bpmnElement="Flow_Slow_Urgent">
+        <di:waypoint x="825" y="128" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="950" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parts_OrderParts_di" bpmnElement="Flow_Parts_OrderParts">
+        <di:waypoint x="1450" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Parts_Repair_di" bpmnElement="Flow_Parts_Repair">
+        <di:waypoint x="1425" y="95" />
+        <di:waypoint x="1425" y="140" />
+        <di:waypoint x="1875" y="140" />
+        <di:waypoint x="1875" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OrderParts_PartsIn_di" bpmnElement="Flow_OrderParts_PartsIn">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1675" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PartsIn_Repair_di" bpmnElement="Flow_PartsIn_Repair">
+        <di:waypoint x="1775" y="70" />
+        <di:waypoint x="1825" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Repair_Confirm_di" bpmnElement="Flow_Repair_Confirm">
+        <di:waypoint x="1925" y="70" />
+        <di:waypoint x="1975" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Working_di" bpmnElement="Flow_Confirm_Working">
+        <di:waypoint x="2075" y="70" />
+        <di:waypoint x="2150" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Working_BackIn_di" bpmnElement="Flow_Working_BackIn">
+        <di:waypoint x="2200" y="70" />
+        <di:waypoint x="2275" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Working_Repair_di" bpmnElement="Flow_Working_Repair">
+        <di:waypoint x="2175" y="95" />
+        <di:waypoint x="2175" y="140" />
+        <di:waypoint x="1875" y="140" />
+        <di:waypoint x="1875" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BackIn_Fixed_di" bpmnElement="Flow_BackIn_Fixed">
+        <di:waypoint x="2375" y="70" />
+        <di:waypoint x="2457" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Escalate_di" bpmnElement="Flow_Urgent_Escalate">
+        <di:waypoint x="1000" y="210" />
+        <di:waypoint x="1075" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Routine_di" bpmnElement="Flow_Urgent_Routine">
+        <di:waypoint x="975" y="235" />
+        <di:waypoint x="975" y="350" />
+        <di:waypoint x="1107" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_Escalated_di" bpmnElement="Flow_Escalate_Escalated">
+        <di:waypoint x="1175" y="210" />
+        <di:waypoint x="1257" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

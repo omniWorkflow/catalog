@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="TrainingCourseRequest_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="TrainingCourseRequest" name="Training Course Request" owf:category="HR" owf:keywords="training, learning, course, approval, development, HR" isExecutable="true">
+    <bpmn:documentation>Someone asks to attend a course: mandatory training is booked directly, other courses need the manager and, over 2,000, HR as well; after the course attendance is confirmed and the completion recorded, or a no-show noted.</bpmn:documentation>
+    <bpmn:startEvent id="Requested" name="Course requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="course" label="Course" type="string" /><camunda:formField id="cost" label="Cost" type="long" /><camunda:formField id="mandatory" label="Mandatory" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:exclusiveGateway id="IsMandatory" name="Mandatory?" default="Flow_IsMandatory_ManagerApproves" />
+    <bpmn:userTask id="ManagerApproves" name="Manager approves" camunda:candidateGroups="Manager"><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="ManagerSaid" name="Approved?" default="Flow_ManagerSaid_Declined" />
+    <bpmn:exclusiveGateway id="Costly" name="Over 2,000?" default="Flow_Costly_Book" />
+    <bpmn:userTask id="HRApproves" name="HR approves" camunda:candidateGroups="HR"><bpmn:extensionElements><camunda:formData><camunda:formField id="hrDecision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="HRSaid" name="Approved?" default="Flow_HRSaid_Declined" />
+    <bpmn:endEvent id="Declined" name="Request declined" />
+    <bpmn:serviceTask id="Book" name="Book the course" camunda:delegateExpression="learning.book"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="course">${data.course}</camunda:inputParameter><camunda:outputParameter name="bookingRef">${output.bookingRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Attend" name="Confirm attendance" camunda:candidateGroups="Employee"><bpmn:extensionElements><camunda:formData><camunda:formField id="attended" label="Attended" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Attended" name="Attended?" default="Flow_Attended_NoShow" />
+    <bpmn:serviceTask id="RecordCompletion" name="Record the completion" camunda:delegateExpression="learning.recordCompletion"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="bookingRef">${data.bookingRef}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Completed" name="Course completed" />
+    <bpmn:endEvent id="NoShow" name="No-show noted" />
+    <bpmn:sequenceFlow id="Flow_Requested_IsMandatory" sourceRef="Requested" targetRef="IsMandatory"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IsMandatory_Book" sourceRef="IsMandatory" targetRef="Book"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.mandatory == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_IsMandatory_ManagerApproves" sourceRef="IsMandatory" targetRef="ManagerApproves"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerApproves_ManagerSaid" sourceRef="ManagerApproves" targetRef="ManagerSaid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerSaid_Costly" sourceRef="ManagerSaid" targetRef="Costly"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerSaid_Declined" sourceRef="ManagerSaid" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Costly_HRApproves" sourceRef="Costly" targetRef="HRApproves"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.cost &gt; 2000</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Costly_Book" sourceRef="Costly" targetRef="Book"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HRApproves_HRSaid" sourceRef="HRApproves" targetRef="HRSaid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HRSaid_Book" sourceRef="HRSaid" targetRef="Book"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.hrDecision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HRSaid_Declined" sourceRef="HRSaid" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Book_Attend" sourceRef="Book" targetRef="Attend"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Attend_Attended" sourceRef="Attend" targetRef="Attended"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Attended_RecordCompletion" sourceRef="Attended" targetRef="RecordCompletion"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.attended == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Attended_NoShow" sourceRef="Attended" targetRef="NoShow"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RecordCompletion_Completed" sourceRef="RecordCompletion" targetRef="Completed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TrainingCourseRequest">
+    <bpmndi:BPMNPlane id="BPMNPlane_TrainingCourseRequest" bpmnElement="TrainingCourseRequest">
+      <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IsMandatory_di" bpmnElement="IsMandatory" isMarkerVisible="true">
+        <dc:Bounds x="200" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Book_di" bpmnElement="Book">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Attend_di" bpmnElement="Attend">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Attended_di" bpmnElement="Attended" isMarkerVisible="true">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordCompletion_di" bpmnElement="RecordCompletion">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Completed_di" bpmnElement="Completed">
+        <dc:Bounds x="957" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerApproves_di" bpmnElement="ManagerApproves">
+        <dc:Bounds x="325" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerSaid_di" bpmnElement="ManagerSaid" isMarkerVisible="true">
+        <dc:Bounds x="500" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoShow_di" bpmnElement="NoShow">
+        <dc:Bounds x="1107" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Costly_di" bpmnElement="Costly" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HRApproves_di" bpmnElement="HRApproves">
+        <dc:Bounds x="1375" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HRSaid_di" bpmnElement="HRSaid" isMarkerVisible="true">
+        <dc:Bounds x="1550" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
+        <dc:Bounds x="1707" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Requested_IsMandatory_di" bpmnElement="Flow_Requested_IsMandatory">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="200" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsMandatory_Book_di" bpmnElement="Flow_IsMandatory_Book">
+        <di:waypoint x="250" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsMandatory_ManagerApproves_di" bpmnElement="Flow_IsMandatory_ManagerApproves">
+        <di:waypoint x="225" y="95" />
+        <di:waypoint x="225" y="210" />
+        <di:waypoint x="325" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Book_Attend_di" bpmnElement="Flow_Book_Attend">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Attend_Attended_di" bpmnElement="Flow_Attend_Attended">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Attended_RecordCompletion_di" bpmnElement="Flow_Attended_RecordCompletion">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Attended_NoShow_di" bpmnElement="Flow_Attended_NoShow">
+        <di:waypoint x="675" y="95" />
+        <di:waypoint x="675" y="210" />
+        <di:waypoint x="1107" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RecordCompletion_Completed_di" bpmnElement="Flow_RecordCompletion_Completed">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="957" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerApproves_ManagerSaid_di" bpmnElement="Flow_ManagerApproves_ManagerSaid">
+        <di:waypoint x="425" y="210" />
+        <di:waypoint x="500" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerSaid_Costly_di" bpmnElement="Flow_ManagerSaid_Costly">
+        <di:waypoint x="525" y="235" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="1275" y="280" />
+        <di:waypoint x="1275" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerSaid_Declined_di" bpmnElement="Flow_ManagerSaid_Declined">
+        <di:waypoint x="525" y="235" />
+        <di:waypoint x="525" y="280" />
+        <di:waypoint x="1725" y="280" />
+        <di:waypoint x="1725" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Costly_HRApproves_di" bpmnElement="Flow_Costly_HRApproves">
+        <di:waypoint x="1300" y="210" />
+        <di:waypoint x="1375" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Costly_Book_di" bpmnElement="Flow_Costly_Book">
+        <di:waypoint x="1275" y="235" />
+        <di:waypoint x="1275" y="280" />
+        <di:waypoint x="375" y="280" />
+        <di:waypoint x="375" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HRApproves_HRSaid_di" bpmnElement="Flow_HRApproves_HRSaid">
+        <di:waypoint x="1475" y="210" />
+        <di:waypoint x="1550" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HRSaid_Book_di" bpmnElement="Flow_HRSaid_Book">
+        <di:waypoint x="1575" y="235" />
+        <di:waypoint x="1575" y="280" />
+        <di:waypoint x="375" y="280" />
+        <di:waypoint x="375" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HRSaid_Declined_di" bpmnElement="Flow_HRSaid_Declined">
+        <di:waypoint x="1600" y="210" />
+        <di:waypoint x="1707" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

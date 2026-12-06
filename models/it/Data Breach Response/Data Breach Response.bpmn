@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="DataBreachResponse_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  
+  <bpmn:process id="DataBreachResponse" name="Data Breach Response" owf:category="IT" owf:keywords="data breach, incident response, GDPR, 72 hours, security, regulator" isExecutable="true">
+    <bpmn:documentation>A suspected breach is contained at once while it is assessed; one involving personal data must be reported to the regulator within 72 hours (the data protection officer is warned at 48), and the people affected are told when the risk to them is high; a review follows every confirmed breach.</bpmn:documentation>
+    <bpmn:startEvent id="Suspected" name="Breach suspected"><bpmn:extensionElements><camunda:formData><camunda:formField id="summary" label="What happened" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:userTask id="Contain" name="Contain it" camunda:candidateGroups="SecurityTeam"></bpmn:userTask>
+    <bpmn:userTask id="Assess" name="Assess it" camunda:candidateGroups="SecurityTeam"><bpmn:extensionElements><camunda:formData><camunda:formField id="confirmed" label="Confirmed" type="boolean" /><camunda:formField id="personalData" label="Personal data" type="boolean" /><camunda:formField id="highRisk" label="High risk to people" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Confirmed" name="Confirmed?" default="Flow_Confirmed_FalseAlarm" />
+    <bpmn:endEvent id="FalseAlarm" name="False alarm" />
+    <bpmn:exclusiveGateway id="Personal" name="Personal data?" default="Flow_Personal_Review" />
+    <bpmn:userTask id="Notify" name="Report to the regulator" camunda:candidateGroups="DPO"><bpmn:extensionElements><camunda:formData><camunda:formField id="reference" label="Regulator reference" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:boundaryEvent id="Warn" name="48 hours" attachedToRef="Notify" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT48H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="WarnDpo" name="Warn the DPO" camunda:delegateExpression="notify.dpo"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="summary">${data.summary}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:endEvent id="Warned" name="DPO warned" />
+    <bpmn:exclusiveGateway id="HighRisk" name="High risk?" default="Flow_HighRisk_Review" />
+    <bpmn:serviceTask id="TellPeople" name="Tell those affected" camunda:delegateExpression="notify.affected"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="summary">${data.summary}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Review" name="Review what happened" camunda:candidateGroups="SecurityTeam"><bpmn:extensionElements><camunda:formData><camunda:formField id="lessons" label="Lessons" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:endEvent id="Closed" name="Breach closed" />
+    <bpmn:sequenceFlow id="Flow_Suspected_Contain" sourceRef="Suspected" targetRef="Contain"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Contain_Assess" sourceRef="Contain" targetRef="Assess"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Assess_Confirmed" sourceRef="Assess" targetRef="Confirmed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirmed_Personal" sourceRef="Confirmed" targetRef="Personal"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.confirmed == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirmed_FalseAlarm" sourceRef="Confirmed" targetRef="FalseAlarm"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Personal_Notify" sourceRef="Personal" targetRef="Notify"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.personalData == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Personal_Review" sourceRef="Personal" targetRef="Review"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Warn_WarnDpo" sourceRef="Warn" targetRef="WarnDpo"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_WarnDpo_Warned" sourceRef="WarnDpo" targetRef="Warned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Notify_HighRisk" sourceRef="Notify" targetRef="HighRisk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HighRisk_TellPeople" sourceRef="HighRisk" targetRef="TellPeople"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.highRisk == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HighRisk_Review" sourceRef="HighRisk" targetRef="Review"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellPeople_Review" sourceRef="TellPeople" targetRef="Review"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Review_Closed" sourceRef="Review" targetRef="Closed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DataBreachResponse">
+    <bpmndi:BPMNPlane id="BPMNPlane_DataBreachResponse" bpmnElement="DataBreachResponse">
+      <bpmndi:BPMNShape id="Suspected_di" bpmnElement="Suspected">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contain_di" bpmnElement="Contain">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Assess_di" bpmnElement="Assess">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed" isMarkerVisible="true">
+        <dc:Bounds x="500" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Personal_di" bpmnElement="Personal" isMarkerVisible="true">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notify_di" bpmnElement="Notify">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Warn_di" bpmnElement="Warn">
+        <dc:Bounds x="807" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HighRisk_di" bpmnElement="HighRisk" isMarkerVisible="true">
+        <dc:Bounds x="1250" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellPeople_di" bpmnElement="TellPeople">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
+        <dc:Bounds x="1525" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed">
+        <dc:Bounds x="1707" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FalseAlarm_di" bpmnElement="FalseAlarm">
+        <dc:Bounds x="657" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WarnDpo_di" bpmnElement="WarnDpo">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Warned_di" bpmnElement="Warned">
+        <dc:Bounds x="1107" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Suspected_Contain_di" bpmnElement="Flow_Suspected_Contain">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contain_Assess_di" bpmnElement="Flow_Contain_Assess">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Assess_Confirmed_di" bpmnElement="Flow_Assess_Confirmed">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="500" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_Personal_di" bpmnElement="Flow_Confirmed_Personal">
+        <di:waypoint x="550" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_FalseAlarm_di" bpmnElement="Flow_Confirmed_FalseAlarm">
+        <di:waypoint x="525" y="95" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="657" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Personal_Notify_di" bpmnElement="Flow_Personal_Notify">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Personal_Review_di" bpmnElement="Flow_Personal_Review">
+        <di:waypoint x="675" y="95" />
+        <di:waypoint x="675" y="140" />
+        <di:waypoint x="1575" y="140" />
+        <di:waypoint x="1575" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Notify_HighRisk_di" bpmnElement="Flow_Notify_HighRisk">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="1250" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Warn_WarnDpo_di" bpmnElement="Flow_Warn_WarnDpo">
+        <di:waypoint x="825" y="128" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HighRisk_TellPeople_di" bpmnElement="Flow_HighRisk_TellPeople">
+        <di:waypoint x="1300" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HighRisk_Review_di" bpmnElement="Flow_HighRisk_Review">
+        <di:waypoint x="1275" y="95" />
+        <di:waypoint x="1275" y="140" />
+        <di:waypoint x="1575" y="140" />
+        <di:waypoint x="1575" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellPeople_Review_di" bpmnElement="Flow_TellPeople_Review">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1525" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Closed_di" bpmnElement="Flow_Review_Closed">
+        <di:waypoint x="1625" y="70" />
+        <di:waypoint x="1707" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WarnDpo_Warned_di" bpmnElement="Flow_WarnDpo_Warned">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1107" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
