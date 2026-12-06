@@ -333,7 +333,7 @@ The goal is to reuse the knowledge needed to generate and verify implementations
 
 OWF should be positioned as an embeddable, domain-independent foundation for AI-generated business environments, not merely a standalone workflow application. OWM and MDE provide complementary semantic and model-driven foundations.
 
-## 8. Adoption modes and shared integration foundation
+## 9. Adoption modes and shared integration foundation
 
 The framework is composable, not an all-or-nothing platform. Organizations may adopt individual capabilities independently, embed them in existing applications, or compose a larger business environment.
 
@@ -365,7 +365,7 @@ The integrator should establish these selections at composition time, and genera
 
 **Use what you need. Integrate what you already have. Generate what is missing.**
 
-## 9. Market positioning
+## 10. Market positioning
 
 **From AI-generated applications to AI-extensible business environments.**
 
@@ -373,7 +373,7 @@ The proposed Business Operating System is an integrated environment in which hor
 
 This is a strategic hypothesis, not a claim that the market has already abandoned applications or that all these capabilities are implemented today. It builds on established ideas in composable architecture, model-driven engineering and AI-assisted development while emphasizing entity-centric workspaces and verifiable capability patterns.
 
-## 10. Proposed validation
+## 11. Proposed validation
 
 Build a small capability catalog with workflow, work management, project management, resource management and scheduling. Use it to compose two different domain environments, reusing the horizontal foundation and specializing vertical behavior. Evaluate semantic consistency, integration effort, correctness, security and the ability to replace or extend individual capabilities.
 
