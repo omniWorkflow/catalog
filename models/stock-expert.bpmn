@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn2:definitions xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+<bpmn2:definitions xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
   <bpmn2:collaboration id="Collaboration_1i8l7ut">
     <bpmn2:participant id="Participant_0ha5aib" processRef="Process_1" />
   </bpmn2:collaboration>
-  <bpmn2:process id="Process_1" isExecutable="false" owf:category="Examples" owf:keywords="investing, recommendation, clients, multi-instance, advice">
-    <bpmn2:userTask id="UserTask_0939hwm" name="Make Recommendation">
+  <bpmn2:process id="Process_1" isExecutable="true" owf:category="Examples" owf:keywords="investing, recommendation, clients, multi-instance, advice"><bpmn2:documentation>An analyst makes a recommendation; the clients it concerns are found, and it is sent to each of them (a multi-instance send task: one send per client).</bpmn2:documentation>
+    <bpmn2:userTask id="UserTask_0939hwm" name="Make Recommendation"><bpmn2:documentation>The analyst makes the recommendation.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1ewqdci</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0djrlc3</bpmn2:outgoing>
     </bpmn2:userTask>
     <bpmn2:startEvent id="StartEvent_1" name="Start Recommendation">
       <bpmn2:outgoing>SequenceFlow_1ewqdci</bpmn2:outgoing>
     </bpmn2:startEvent>
-    <bpmn2:serviceTask id="Task_1r34cck" name="Get Clients">
+    <bpmn2:serviceTask id="Task_1r34cck" name="Get Clients"><bpmn2:documentation>Finds the clients the recommendation concerns.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_0djrlc3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0enuoq5</bpmn2:outgoing>
     </bpmn2:serviceTask>
-    <bpmn2:sendTask id="Task_15yv3hk" name="Send  Recommendation">
+    <bpmn2:sendTask id="Task_15yv3hk" name="Send  Recommendation"><bpmn2:documentation>Sends the recommendation to one client; it runs once per client.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_0enuoq5</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1y0kza9</bpmn2:outgoing>
-      <bpmn2:multiInstanceLoopCharacteristics />
+      <bpmn2:multiInstanceLoopCharacteristics camunda:collection="$(this.data.clients)" />
     </bpmn2:sendTask>
     <bpmn2:endEvent id="EndEvent_1ndf9b6">
       <bpmn2:incoming>SequenceFlow_1y0kza9</bpmn2:incoming>

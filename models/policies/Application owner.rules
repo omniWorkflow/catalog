@@ -1,0 +1,25 @@
+# Who approves access to an application: its owner (the directory's @areas names the applications each one owns), else
+# the AppOwner role. Admin access is urgent and Security is told. The person the access is for never approves it.
+# Attached to Access Request's owner approval.
+Policy: Application owner
+
+Definitions:
+  - 'owner' : a resource whose @areas includes ${data.application}
+  - 'admin access' : when ${data.level} is "admin"
+
+Rule: The application's owner approves
+  on <task created>
+  then <assign> to a 'owner'
+    or to role "AppOwner" if there is none
+  and <set due date> to 2 working days
+
+Rule: Admin access
+  on <task created>
+    if 'admin access'
+      then <set priority> to "high"
+      and <notify> role "Security" with "Admin access to ${data.application} requested"
+
+Rule: Not for yourself
+  on <completion requested>
+    if ${user} is ${data.user}
+      then <deny>

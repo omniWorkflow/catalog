@@ -3,7 +3,7 @@
   <bpmn2:collaboration id="Collaboration_09675ov">
     <bpmn2:participant id="Participant_1dc03mw" processRef="Process_1" />
   </bpmn2:collaboration>
-  <bpmn2:process id="Process_1" isExecutable="false" owf:category="Examples" owf:keywords="inspection, repair, decision, tutorial, cars">
+  <bpmn2:process id="Process_1" isExecutable="true" owf:category="Examples" owf:keywords="inspection, repair, decision, tutorial, cars"><bpmn2:documentation>A used car is bought; then it is repaired, cleaned, both at once, or neither, as it needs (an inclusive gateway: every branch whose condition holds), and when that is done it is driven.</bpmn2:documentation>
     <bpmn2:startEvent id="StartEvent_1">
       <bpmn2:outgoing>SequenceFlow_0448t87</bpmn2:outgoing>
     </bpmn2:startEvent>
@@ -19,18 +19,18 @@
       <bpmn2:outgoing>SequenceFlow_08tcypg</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_00twroj</bpmn2:outgoing>
     </bpmn2:inclusiveGateway>
-    <bpmn2:userTask id="UserTask_1o1bvub" name="Buy Car">
+    <bpmn2:userTask id="UserTask_1o1bvub" name="Buy Car"><bpmn2:documentation>The car is bought, and its buyer says whether it needs repairs, cleaning, or both.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_0448t87</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1p45sn6</bpmn2:outgoing>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1e3pqng" name="Drive Car">
+    <bpmn2:userTask id="UserTask_1e3pqng" name="Drive Car"><bpmn2:documentation>The car is driven, once whatever it needed is done.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1tmamt5</bpmn2:incoming>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1t1hj1l" name="Clean Car">
+    <bpmn2:userTask id="UserTask_1t1hj1l" name="Clean Car"><bpmn2:documentation>The car is cleaned.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_08tcypg</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1678etw</bpmn2:outgoing>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1pik6jk" name="Repair Car">
+    <bpmn2:userTask id="UserTask_1pik6jk" name="Repair Car"><bpmn2:documentation>The car is repaired.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1chgj8k</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0h6wlk0</bpmn2:outgoing>
     </bpmn2:userTask>
@@ -40,8 +40,8 @@
     <bpmn2:sequenceFlow id="SequenceFlow_00twroj" name="Nothing Needed" sourceRef="InclusiveGateway_0g61pla" targetRef="InclusiveGateway_0grkw5g" />
     <bpmn2:sequenceFlow id="SequenceFlow_1tmamt5" sourceRef="InclusiveGateway_0grkw5g" targetRef="UserTask_1e3pqng" />
     <bpmn2:sequenceFlow id="SequenceFlow_1p45sn6" sourceRef="UserTask_1o1bvub" targetRef="InclusiveGateway_0g61pla" />
-    <bpmn2:sequenceFlow id="SequenceFlow_1chgj8k" name="Needs Repairs" sourceRef="InclusiveGateway_0g61pla" targetRef="UserTask_1pik6jk" />
-    <bpmn2:sequenceFlow id="SequenceFlow_08tcypg" name="Needs Cleaning" sourceRef="InclusiveGateway_0g61pla" targetRef="UserTask_1t1hj1l" />
+    <bpmn2:sequenceFlow id="SequenceFlow_1chgj8k" name="Needs Repairs" sourceRef="InclusiveGateway_0g61pla" targetRef="UserTask_1pik6jk"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.needsRepairs == true</bpmn2:conditionExpression></bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="SequenceFlow_08tcypg" name="Needs Cleaning" sourceRef="InclusiveGateway_0g61pla" targetRef="UserTask_1t1hj1l"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.needsCleaning == true</bpmn2:conditionExpression></bpmn2:sequenceFlow>
   </bpmn2:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_09675ov">

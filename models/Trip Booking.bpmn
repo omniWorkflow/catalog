@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="TripBooking_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="TripBooking" name="Trip Booking" owf:category="Administration" owf:keywords="travel booking, transaction, cancellation, compensation, flight, hotel" isExecutable="true"><bpmn:documentation>A trip is booked as one transaction: the flight and the hotel together. Cancelled while booking, the transaction is cancelled and each booking already made undone (compensation); confirmed, the itinerary is sent. Called off later, before departure, the completed booking is undone by a compensation event.</bpmn:documentation>
+    <bpmn:startEvent id="Requested" name="Trip requested"><bpmn:documentation>A traveller asks for a trip: where, when, how many nights.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="traveller" label="Traveller" type="string" /><camunda:formField id="destination" label="Destination" type="string" /><camunda:formField id="nights" label="Nights" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Requested_Book</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:transaction id="Book" name="Book the trip"><bpmn:documentation>A transaction: the flight and the hotel are booked together. Cancelled, what was booked is undone (compensation) and the transaction is cancelled.</bpmn:documentation><bpmn:incoming>Flow_Requested_Book</bpmn:incoming><bpmn:outgoing>Flow_Book_Itinerary</bpmn:outgoing>
+      <bpmn:startEvent id="TStart"><bpmn:documentation>The booking starts as one unit: both reservations are made, or neither stays.</bpmn:documentation><bpmn:outgoing>Flow_TStart_Flight</bpmn:outgoing></bpmn:startEvent>
+      <bpmn:serviceTask id="Flight" name="Book the flight" camunda:delegateExpression="travel.bookFlight"><bpmn:documentation>Reserves the seat with the airline and keeps its booking reference.</bpmn:documentation><bpmn:incoming>Flow_TStart_Flight</bpmn:incoming><bpmn:outgoing>Flow_Flight_Hotel</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:boundaryEvent id="UndoFlight" name="Undo the flight" attachedToRef="Flight"><bpmn:documentation>If the trip is cancelled after the seat was booked, its booking is undone.</bpmn:documentation><bpmn:compensateEventDefinition /></bpmn:boundaryEvent>
+      <bpmn:scriptTask id="CancelFlight" name="Cancel the flight" isForCompensation="true" scriptFormat="JavaScript"><bpmn:documentation>Compensation: the seat is released and the booking marked cancelled.</bpmn:documentation><bpmn:script>data.flightCancelled = true;</bpmn:script></bpmn:scriptTask>
+      <bpmn:serviceTask id="Hotel" name="Reserve the hotel" camunda:delegateExpression="travel.reserveHotel"><bpmn:documentation>Reserves the room for the nights of the trip.</bpmn:documentation><bpmn:incoming>Flow_Flight_Hotel</bpmn:incoming><bpmn:outgoing>Flow_Hotel_Confirm</bpmn:outgoing></bpmn:serviceTask>
+      <bpmn:boundaryEvent id="UndoHotel" name="Undo the hotel" attachedToRef="Hotel"><bpmn:documentation>If the trip is cancelled after the room was reserved, its reservation is undone.</bpmn:documentation><bpmn:compensateEventDefinition /></bpmn:boundaryEvent>
+      <bpmn:scriptTask id="ReleaseHotel" name="Release the hotel" isForCompensation="true" scriptFormat="JavaScript"><bpmn:documentation>Compensation: the room is released.</bpmn:documentation><bpmn:script>data.hotelReleased = true;</bpmn:script></bpmn:scriptTask>
+      <bpmn:userTask id="Confirm" name="Traveller confirms" camunda:candidateGroups="Traveller"><bpmn:documentation>The traveller sees the flight and the hotel together and confirms the trip, or cancels it.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="confirm" name="Confirm the trip" /><camunda:value id="cancel" name="Cancel it" /></camunda:formField></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_Hotel_Confirm</bpmn:incoming><bpmn:outgoing>Flow_Confirm_Confirmed</bpmn:outgoing></bpmn:userTask>
+      <bpmn:exclusiveGateway id="Confirmed" name="Confirmed?" default="Flow_Confirmed_TBooked"><bpmn:documentation>A cancelled trip cancels the transaction; a confirmed one completes the booking.</bpmn:documentation><bpmn:incoming>Flow_Confirm_Confirmed</bpmn:incoming><bpmn:outgoing>Flow_Confirmed_TCancelled</bpmn:outgoing><bpmn:outgoing>Flow_Confirmed_TBooked</bpmn:outgoing></bpmn:exclusiveGateway>
+      <bpmn:endEvent id="TCancelled" name="Trip cancelled"><bpmn:documentation>Cancels the transaction: each booking already made is undone (its compensation), and the trip is not booked.</bpmn:documentation><bpmn:incoming>Flow_Confirmed_TCancelled</bpmn:incoming><bpmn:cancelEventDefinition /></bpmn:endEvent>
+      <bpmn:endEvent id="TBooked" name="Both booked"><bpmn:documentation>The flight and the hotel are both booked.</bpmn:documentation><bpmn:incoming>Flow_Confirmed_TBooked</bpmn:incoming></bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_TStart_Flight" sourceRef="TStart" targetRef="Flight"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Flight_Hotel" sourceRef="Flight" targetRef="Hotel"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Hotel_Confirm" sourceRef="Hotel" targetRef="Confirm"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Confirm_Confirmed" sourceRef="Confirm" targetRef="Confirmed"></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Confirmed_TCancelled" name="Cancelled" sourceRef="Confirmed" targetRef="TCancelled"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == &#x27;cancel&#x27;</bpmn:conditionExpression></bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Confirmed_TBooked" name="Confirmed" sourceRef="Confirmed" targetRef="TBooked"></bpmn:sequenceFlow>
+      <bpmn:association id="Assoc_UndoFlight_CancelFlight" associationDirection="One" sourceRef="UndoFlight" targetRef="CancelFlight" />
+      <bpmn:association id="Assoc_UndoHotel_ReleaseHotel" associationDirection="One" sourceRef="UndoHotel" targetRef="ReleaseHotel" />
+    </bpmn:transaction>
+    <bpmn:boundaryEvent id="WasCancelled" name="Trip cancelled" attachedToRef="Book"><bpmn:documentation>The transaction was cancelled: the traveller is told; nothing stays booked.</bpmn:documentation><bpmn:outgoing>Flow_WasCancelled_Tell</bpmn:outgoing><bpmn:cancelEventDefinition /></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Itinerary" name="Send the itinerary" camunda:delegateExpression="travel.sendItinerary"><bpmn:documentation>Sends the traveller the flight, the hotel and their references.</bpmn:documentation><bpmn:incoming>Flow_Book_Itinerary</bpmn:incoming><bpmn:outgoing>Flow_Itinerary_Departure</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Tell" name="Tell the traveller" camunda:delegateExpression="travel.tellCancelled"><bpmn:documentation>Tells the traveller the trip was cancelled and nothing is charged.</bpmn:documentation><bpmn:incoming>Flow_WasCancelled_Tell</bpmn:incoming><bpmn:outgoing>Flow_Tell_Cancelled</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="Departure" name="Before departure" camunda:candidateGroups="Traveller"><bpmn:documentation>Until the trip starts the traveller may still call it off.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="travel" name="Travel" /><camunda:value id="callOff" name="Call it off" /></camunda:formField></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_Itinerary_Departure</bpmn:incoming><bpmn:outgoing>Flow_Departure_Travels</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Travels" name="Travelling?" default="Flow_Travels_Booked"><bpmn:documentation>Called off after booking: the completed booking is undone by compensation.</bpmn:documentation><bpmn:incoming>Flow_Departure_Travels</bpmn:incoming><bpmn:outgoing>Flow_Travels_Booked</bpmn:outgoing><bpmn:outgoing>Flow_Travels_UndoTrip</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="UndoTrip" name="Undo the booking"><bpmn:documentation>Compensation of the completed transaction: the hotel released and the flight cancelled, the latest first.</bpmn:documentation><bpmn:incoming>Flow_Travels_UndoTrip</bpmn:incoming><bpmn:outgoing>Flow_UndoTrip_TellOff</bpmn:outgoing><bpmn:compensateEventDefinition activityRef="Book" /></bpmn:intermediateThrowEvent>
+    <bpmn:serviceTask id="TellOff" name="Confirm the refund" camunda:delegateExpression="travel.tellCancelled"><bpmn:documentation>Tells the traveller the trip was called off and refunded.</bpmn:documentation><bpmn:incoming>Flow_UndoTrip_TellOff</bpmn:incoming><bpmn:outgoing>Flow_TellOff_CalledOff</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="CalledOff" name="Trip called off"><bpmn:documentation>The trip was called off after booking; nothing stays booked.</bpmn:documentation><bpmn:incoming>Flow_TellOff_CalledOff</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Booked" name="Trip taken"><bpmn:documentation>The traveller travels on the trip booked.</bpmn:documentation><bpmn:incoming>Flow_Travels_Booked</bpmn:incoming></bpmn:endEvent>
+    <bpmn:endEvent id="Cancelled" name="Nothing booked"><bpmn:documentation>The trip was cancelled; its bookings were undone.</bpmn:documentation><bpmn:incoming>Flow_Tell_Cancelled</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Requested_Book" sourceRef="Requested" targetRef="Book"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Book_Itinerary" sourceRef="Book" targetRef="Itinerary"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Itinerary_Departure" sourceRef="Itinerary" targetRef="Departure"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Departure_Travels" sourceRef="Departure" targetRef="Travels"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Travels_Booked" name="Travels" sourceRef="Travels" targetRef="Booked"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Travels_UndoTrip" name="Called off" sourceRef="Travels" targetRef="UndoTrip"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == &#x27;callOff&#x27;</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_UndoTrip_TellOff" sourceRef="UndoTrip" targetRef="TellOff"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellOff_CalledOff" sourceRef="TellOff" targetRef="CalledOff"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_WasCancelled_Tell" sourceRef="WasCancelled" targetRef="Tell"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Tell_Cancelled" sourceRef="Tell" targetRef="Cancelled"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TripBooking">
+    <bpmndi:BPMNPlane id="BPMNPlane_TripBooking" bpmnElement="TripBooking">
+      <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Book_di" bpmnElement="Book" isExpanded="true">
+        <dc:Bounds x="175" y="30" width="1000" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WasCancelled_di" bpmnElement="WasCancelled">
+        <dc:Bounds x="657" y="512" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Itinerary_di" bpmnElement="Itinerary">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Departure_di" bpmnElement="Departure">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Travels_di" bpmnElement="Travels" isMarkerVisible="true">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Booked_di" bpmnElement="Booked">
+        <dc:Bounds x="1707" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tell_di" bpmnElement="Tell">
+        <dc:Bounds x="1225" y="590" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled">
+        <dc:Bounds x="1407" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UndoTrip_di" bpmnElement="UndoTrip">
+        <dc:Bounds x="1707" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellOff_di" bpmnElement="TellOff">
+        <dc:Bounds x="1825" y="590" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CalledOff_di" bpmnElement="CalledOff">
+        <dc:Bounds x="2007" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Requested_Book_di" bpmnElement="Flow_Requested_Book">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Book_Itinerary_di" bpmnElement="Flow_Book_Itinerary">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WasCancelled_Tell_di" bpmnElement="Flow_WasCancelled_Tell">
+        <di:waypoint x="675" y="548" />
+        <di:waypoint x="675" y="630" />
+        <di:waypoint x="1225" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Itinerary_Departure_di" bpmnElement="Flow_Itinerary_Departure">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Departure_Travels_di" bpmnElement="Flow_Departure_Travels">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Travels_Booked_di" bpmnElement="Flow_Travels_Booked">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1707" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Travels_UndoTrip_di" bpmnElement="Flow_Travels_UndoTrip">
+        <di:waypoint x="1575" y="95" />
+        <di:waypoint x="1575" y="630" />
+        <di:waypoint x="1707" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tell_Cancelled_di" bpmnElement="Flow_Tell_Cancelled">
+        <di:waypoint x="1325" y="630" />
+        <di:waypoint x="1407" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UndoTrip_TellOff_di" bpmnElement="Flow_UndoTrip_TellOff">
+        <di:waypoint x="1743" y="630" />
+        <di:waypoint x="1825" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellOff_CalledOff_di" bpmnElement="Flow_TellOff_CalledOff">
+        <di:waypoint x="1925" y="630" />
+        <di:waypoint x="2007" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TStart_di" bpmnElement="TStart">
+        <dc:Bounds x="282" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Flight_di" bpmnElement="Flight">
+        <dc:Bounds x="400" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UndoFlight_di" bpmnElement="UndoFlight">
+        <dc:Bounds x="432" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hotel_di" bpmnElement="Hotel">
+        <dc:Bounds x="550" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UndoHotel_di" bpmnElement="UndoHotel">
+        <dc:Bounds x="582" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
+        <dc:Bounds x="700" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed" isMarkerVisible="true">
+        <dc:Bounds x="875" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TCancelled_di" bpmnElement="TCancelled">
+        <dc:Bounds x="1032" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelFlight_di" bpmnElement="CancelFlight">
+        <dc:Bounds x="400" y="248" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TBooked_di" bpmnElement="TBooked">
+        <dc:Bounds x="1032" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReleaseHotel_di" bpmnElement="ReleaseHotel">
+        <dc:Bounds x="550" y="248" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_TStart_Flight_di" bpmnElement="Flow_TStart_Flight">
+        <di:waypoint x="318" y="140" />
+        <di:waypoint x="400" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Flight_Hotel_di" bpmnElement="Flow_Flight_Hotel">
+        <di:waypoint x="500" y="140" />
+        <di:waypoint x="550" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hotel_Confirm_di" bpmnElement="Flow_Hotel_Confirm">
+        <di:waypoint x="650" y="140" />
+        <di:waypoint x="700" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Confirmed_di" bpmnElement="Flow_Confirm_Confirmed">
+        <di:waypoint x="800" y="140" />
+        <di:waypoint x="875" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_TCancelled_di" bpmnElement="Flow_Confirmed_TCancelled">
+        <di:waypoint x="925" y="140" />
+        <di:waypoint x="1032" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_TBooked_di" bpmnElement="Flow_Confirmed_TBooked">
+        <di:waypoint x="900" y="165" />
+        <di:waypoint x="900" y="280" />
+        <di:waypoint x="1032" y="280" />
+      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_UndoFlight_CancelFlight_di" bpmnElement="Assoc_UndoFlight_CancelFlight"><di:waypoint x="450" y="198" /><di:waypoint x="450" y="248" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Assoc_UndoHotel_ReleaseHotel_di" bpmnElement="Assoc_UndoHotel_ReleaseHotel"><di:waypoint x="600" y="198" /><di:waypoint x="600" y="248" /></bpmndi:BPMNEdge></bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

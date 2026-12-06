@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="Dispatch_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="Dispatch" name="Dispatch" owf:category="Field Services" owf:keywords="technician dispatch, field service, assignment, scheduling, customer" isExecutable="true">
+    <bpmn:documentation>A field service request is matched to a technician, confirmed, and sent to the customer, or queued when no technician is available.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Service request received"></bpmn:startEvent>
+    <bpmn:serviceTask id="Find" name="Find technician" camunda:delegateExpression="field.findTechnician"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Available" name="Technician available?" default="Flow_Available_Queue" />
+    <bpmn:userTask id="Confirm" name="Confirm assignment" camunda:candidateGroups="Dispatcher"></bpmn:userTask>
+    <bpmn:serviceTask id="Notify" name="Notify customer" camunda:delegateExpression="field.notifyCustomer"></bpmn:serviceTask>
+    <bpmn:endEvent id="Dispatched" name="Technician dispatched" />
+    <bpmn:serviceTask id="Queue" name="Queue service request" camunda:delegateExpression="field.queueRequest"></bpmn:serviceTask>
+    <bpmn:endEvent id="Queued" name="Request queued" />
+    <bpmn:sequenceFlow id="Flow_Start_Find" sourceRef="Start" targetRef="Find"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Find_Available" sourceRef="Find" targetRef="Available"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Available_Confirm" sourceRef="Available" targetRef="Confirm"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.available == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Available_Queue" sourceRef="Available" targetRef="Queue"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Confirm_Notify" sourceRef="Confirm" targetRef="Notify"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Notify_Dispatched" sourceRef="Notify" targetRef="Dispatched"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Queue_Queued" sourceRef="Queue" targetRef="Queued"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Dispatch"><bpmndi:BPMNPlane id="BPMNPlane_Dispatch" bpmnElement="Dispatch">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Find_di" bpmnElement="Find"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Available_di" bpmnElement="Available" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Notify_di" bpmnElement="Notify"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispatched_di" bpmnElement="Dispatched"><dc:Bounds x="930" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Queue_di" bpmnElement="Queue"><dc:Bounds x="1100" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Queued_di" bpmnElement="Queued"><dc:Bounds x="1270" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Find_di" bpmnElement="Flow_Start_Find"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Find_Available_di" bpmnElement="Flow_Find_Available"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Available_Confirm_di" bpmnElement="Flow_Available_Confirm"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Available_Queue_di" bpmnElement="Flow_Available_Queue"><di:waypoint x="470" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Notify_di" bpmnElement="Flow_Confirm_Notify"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Notify_Dispatched_di" bpmnElement="Flow_Notify_Dispatched"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Queue_Queued_di" bpmnElement="Flow_Queue_Queued"><di:waypoint x="1210" y="85" /><di:waypoint x="1270" y="255" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

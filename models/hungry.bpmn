@@ -3,7 +3,7 @@
   <collaboration id="Collaboration_09pzcc5">
     <participant id="Participant_0yxylks" name="Hungry" processRef="sid-c8371393-9f09-410b-bd7f-b4838b26f391" />
   </collaboration>
-  <process id="sid-c8371393-9f09-410b-bd7f-b4838b26f391" processType="None" isClosed="false" isExecutable="false" owf:category="Examples" owf:keywords="tutorial, decision, gateway, cooking, BPMN basics">
+  <process id="sid-c8371393-9f09-410b-bd7f-b4838b26f391" processType="None" isClosed="false" isExecutable="true" owf:category="Examples" owf:keywords="tutorial, decision, gateway, cooking, BPMN basics"><documentation>Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten.</documentation>
     <extensionElements>
       <signavio:signavioDiagramMetaData metaKey="revisionid" metaValue="6250b0fbb02945d8afc0fe13362c6896" />
     </extensionElements>
@@ -42,12 +42,12 @@
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <sequenceFlow id="sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128" name="pasta" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_07iqy0c">
+    <sequenceFlow id="sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128" name="pasta" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_07iqy0c"><conditionExpression xsi:type="tFormalExpression" language="JavaScript">data.meal == 'pasta'</conditionExpression>
       <extensionElements>
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <sequenceFlow id="sid-4C1A6A53-32E3-46D3-BECE-5B3555133586" name="steak" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_1i66bqg">
+    <sequenceFlow id="sid-4C1A6A53-32E3-46D3-BECE-5B3555133586" name="steak" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_1i66bqg"><conditionExpression xsi:type="tFormalExpression" language="JavaScript">data.meal == 'steak'</conditionExpression>
       <extensionElements>
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
         <signavio:signavioLabel align="left" distance="8.5" from="0" orientation="ul" ref="text_name" to="1" valign="top" x="415.5" y="113.0" />
@@ -73,19 +73,19 @@
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <userTask id="UserTask_1a8i191" name="choose recipe">
+    <userTask id="UserTask_1a8i191" name="choose recipe"><documentation>A recipe is chosen: pasta or steak.</documentation>
       <incoming>sid-FFF01EF7-1FEC-4B83-986C-018858D97835</incoming>
       <outgoing>sid-5244058D-4A1C-49C7-A975-3D2AF4BFAFE0</outgoing>
     </userTask>
-    <userTask id="UserTask_1llznb6" name="prepare salad">
+    <userTask id="UserTask_1llznb6" name="prepare salad"><documentation>A salad is prepared first.</documentation>
       <incoming>sid-5244058D-4A1C-49C7-A975-3D2AF4BFAFE0</incoming>
       <outgoing>sid-1CA5065E-3A33-4024-93CF-B7148AD79095</outgoing>
     </userTask>
-    <userTask id="UserTask_1i66bqg" name="cook steak">
+    <userTask id="UserTask_1i66bqg" name="cook steak"><documentation>The steak is cooked.</documentation>
       <incoming>sid-4C1A6A53-32E3-46D3-BECE-5B3555133586</incoming>
       <outgoing>sid-F031AA0F-ABDF-4866-A905-7EF8FF7A899B</outgoing>
     </userTask>
-    <userTask id="UserTask_07iqy0c" name="cook pasta">
+    <userTask id="UserTask_07iqy0c" name="cook pasta"><documentation>The pasta is cooked.</documentation>
       <incoming>sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128</incoming>
       <outgoing>sid-E02C3FCE-3C11-4C6B-AFC0-674C5A8B69AF</outgoing>
     </userTask>
@@ -101,7 +101,7 @@
       <incoming>sid-F031AA0F-ABDF-4866-A905-7EF8FF7A899B</incoming>
       <outgoing>sid-1BF06A5D-6B3D-4808-B358-69C1E08B1C42</outgoing>
     </exclusiveGateway>
-    <userTask id="UserTask_0imlyu7" name="eat meal">
+    <userTask id="UserTask_0imlyu7" name="eat meal"><documentation>The meal is eaten.</documentation>
       <incoming>sid-1BF06A5D-6B3D-4808-B358-69C1E08B1C42</incoming>
       <outgoing>sid-A183C0F7-53E8-4A53-B0C1-C626A5459AB5</outgoing>
     </userTask>

@@ -1,0 +1,28 @@
+# Who approves a request: the requestor's own line manager, by when, and what happens when it is late. A policy never
+# names a task: any approval task of any process can attach it (owf:policy="Line manager approval"). The requestor is
+# the actor of the process's start event (owf:actor="requestor"). Used by Expense Claim and Access Request.
+Policy: Line manager approval
+
+Definitions:
+  - 'line manager' : the @manager-of ${actors.requestor}
+  - 'next manager up' : the @manager-of the 'line manager'
+
+Rule: Who approves
+  on <task created>
+  then <assign> to the 'line manager'
+    or to role "Manager" if there is none
+  and <set due date> to 2 working days
+
+Rule: Remind before it is due
+  on 1 day before <due date>
+  then <remind> ${actors.assignee}
+
+Rule: Late approval goes up
+  on 3 working days after <task created>
+  then <escalate> to the 'next manager up'
+  and <notify> the 'line manager' with "Your approval for ${actors.requestor} was passed to ${actors.assignee}"
+
+Rule: No one approves their own request
+  on <completion requested>
+    if ${user} is ${actors.requestor}
+      then <deny>
