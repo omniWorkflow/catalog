@@ -71,6 +71,8 @@ This does not require a single database, monolith or unrestricted access. Capabi
 
 The architect composes an application by dragging and dropping subject matters and workspace templates. The [architect-led composition model](docs/architect-composition.md) defines two logical structures: a subject-based knowledge catalog (Subject → Capability → Concept, with industries as collections of subjects) and a workspace template/composition tree. Subject workspaces are useful defaults, not mandatory one-to-one mappings. AI resolves dependencies, selects OWF when required, and integrates or generates the missing functionality.
 
+The architect can also start from a unified Capability Explorer: declare existing systems and select new business or common capabilities in one tree. The horizontal/vertical distinction remains internal. The [connector capability catalog](connectors/README.md) provides the semantic bridge from selected capabilities to existing providers. Workspace construction follows the selection.
+
 ## 4. Illustrative composition: the HR demo
 
 The existing [OmniWorkflow HR demo](https://demo.omniworkflow.com/) is a useful reference for the intended experience: a running business environment in which people interact with HR business objects, perform work and initiate processes.

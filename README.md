@@ -106,6 +106,10 @@ Conceptual workflows remain subject-owned requirements; BPMN packages realize th
 
 Missing concepts or requirements discovered during process design are feedback into the model. Only reusable business knowledge belongs in the canonical model; application-specific detail remains with the application.
 
+## Connector knowledge
+
+The [connector capability catalog](connectors/README.md) classifies the existing OWF connector profiles by business purpose and links candidate operations to canonical subjects, capabilities and concepts. The technical connector inventory stays in OWF; semantic mappings support both standalone workflow and integrated environment composition. Imported definitions are not proof of a tested integration.
+
 ## Repository areas
 
 ```text

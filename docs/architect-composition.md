@@ -55,6 +55,10 @@ Application composition (architect's working model)
 
 The second structure organizes the reusable workspace templates and, in the architect's consuming environment, the composed workspace definitions. The catalog retains templates; concrete compositions belong to the application. A workspace may span multiple subjects, and a subject may support multiple workspaces. The Engineering / HR composition in the [vision](../VISION.md#4-illustrative-composition-the-hr-demo) is the first illustrative template, not four separate published templates.
 
+## Unified Capability Explorer (revised interaction)
+
+Expose one selection tree to the architect rather than requiring separate horizontal and vertical selections. The tree includes existing systems the organization can integrate, new subject/business capabilities, and common reusable capabilities. The existing logical subject and workspace structures remain useful internally; a template can seed the resulting workspace. After selection, the integrator resolves dependencies and constructs the workspace on demand. See the [connector capability catalog](../connectors/README.md) for how existing providers map to subjects and contracts.
+
 ## Architect workbench
 
 ```mermaid
