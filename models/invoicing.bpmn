@@ -6,17 +6,17 @@
     <bpmn:messageFlow id="MessageFlow_0oh09ty" name="Invoice" sourceRef="ServiceTask_0hxiufq" targetRef="StartEvent_1me5inp" />
     <bpmn:messageFlow id="MessageFlow_0sogxjq" name="Check" sourceRef="UserTask_18i4l0w" targetRef="ReceiveTask_16xzizy" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_1" isExecutable="false" owf:category="Examples" owf:keywords="invoicing, billable hours, accounting, payment, monthly, collaboration">
-    <bpmn:parallelGateway id="ParallelGateway_0ybg30o">
+  <bpmn:process id="Process_1" isExecutable="true" owf:category="Examples" owf:keywords="invoicing, billable hours, accounting, payment, monthly, collaboration"><bpmn:documentation>On the first of the month the billable hours are found; with none, no invoice. Otherwise the invoice is created and sent, then whichever comes first (an event-based gateway): the payment, which settles it, or 14 days, which sends a reminder and waits again. The customer, in their own pool, approves and pays the invoice.</bpmn:documentation>
+    <bpmn:eventBasedGateway id="ParallelGateway_0ybg30o">
       <bpmn:incoming>SequenceFlow_0tnwran</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1o4f339</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_04bkwzh</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_16pjcf7</bpmn:outgoing>
-    </bpmn:parallelGateway>
+    </bpmn:eventBasedGateway>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_0i2rmds" name="14 days">
       <bpmn:incoming>SequenceFlow_16pjcf7</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ikhmoc</bpmn:outgoing>
-      <bpmn:timerEventDefinition />
+      <bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration></bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
     <bpmn:serviceTask id="ServiceTask_01jk7ub" name="Send Reminder">
       <bpmn:incoming>SequenceFlow_1ikhmoc</bpmn:incoming>
@@ -25,7 +25,7 @@
     <bpmn:endEvent id="EndEvent_1b1au5y" name="Invoice Settled">
       <bpmn:incoming>SequenceFlow_1o5881a</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="ExclusiveGateway_1q3w14n">
+    <bpmn:exclusiveGateway id="ExclusiveGateway_1q3w14n" default="SequenceFlow_10fz90w">
       <bpmn:incoming>SequenceFlow_1um4jm2</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1y539rf</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_10fz90w</bpmn:outgoing>
@@ -56,7 +56,7 @@
     <bpmn:sequenceFlow id="SequenceFlow_1ikhmoc" sourceRef="IntermediateCatchEvent_0i2rmds" targetRef="ServiceTask_01jk7ub" />
     <bpmn:sequenceFlow id="SequenceFlow_1o5881a" sourceRef="ReceiveTask_16xzizy" targetRef="EndEvent_1b1au5y" />
     <bpmn:sequenceFlow id="SequenceFlow_1um4jm2" sourceRef="ServiceTask_1bzs8gr" targetRef="ExclusiveGateway_1q3w14n" />
-    <bpmn:sequenceFlow id="SequenceFlow_1y539rf" name="Yes" sourceRef="ExclusiveGateway_1q3w14n" targetRef="ServiceTask_0hxiufq" />
+    <bpmn:sequenceFlow id="SequenceFlow_1y539rf" name="Yes" sourceRef="ExclusiveGateway_1q3w14n" targetRef="ServiceTask_0hxiufq"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.billableHours &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_10fz90w" name="Not Billable" sourceRef="ExclusiveGateway_1q3w14n" targetRef="EndEvent_0oi03p6" />
     <bpmn:sequenceFlow id="SequenceFlow_1o73p79" sourceRef="StartEvent_1ywnyyl" targetRef="ServiceTask_1bzs8gr" />
   </bpmn:process>

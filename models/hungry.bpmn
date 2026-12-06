@@ -3,7 +3,7 @@
   <collaboration id="Collaboration_09pzcc5">
     <participant id="Participant_0yxylks" name="Hungry" processRef="sid-c8371393-9f09-410b-bd7f-b4838b26f391" />
   </collaboration>
-  <process id="sid-c8371393-9f09-410b-bd7f-b4838b26f391" processType="None" isClosed="false" isExecutable="false" owf:category="Examples" owf:keywords="tutorial, decision, gateway, cooking, BPMN basics">
+  <process id="sid-c8371393-9f09-410b-bd7f-b4838b26f391" processType="None" isClosed="false" isExecutable="true" owf:category="Examples" owf:keywords="tutorial, decision, gateway, cooking, BPMN basics"><documentation>Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten.</documentation>
     <extensionElements>
       <signavio:signavioDiagramMetaData metaKey="revisionid" metaValue="6250b0fbb02945d8afc0fe13362c6896" />
     </extensionElements>
@@ -42,12 +42,12 @@
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <sequenceFlow id="sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128" name="pasta" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_07iqy0c">
+    <sequenceFlow id="sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128" name="pasta" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_07iqy0c"><conditionExpression xsi:type="tFormalExpression" language="JavaScript">data.meal == 'pasta'</conditionExpression>
       <extensionElements>
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <sequenceFlow id="sid-4C1A6A53-32E3-46D3-BECE-5B3555133586" name="steak" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_1i66bqg">
+    <sequenceFlow id="sid-4C1A6A53-32E3-46D3-BECE-5B3555133586" name="steak" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="UserTask_1i66bqg"><conditionExpression xsi:type="tFormalExpression" language="JavaScript">data.meal == 'steak'</conditionExpression>
       <extensionElements>
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
         <signavio:signavioLabel align="left" distance="8.5" from="0" orientation="ul" ref="text_name" to="1" valign="top" x="415.5" y="113.0" />

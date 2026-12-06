@@ -4,13 +4,15 @@
     <bpmn2:participant id="Participant_1luvu9w" processRef="Process_1g3n2qn" />
     <bpmn2:participant id="Participant_1uytd34" processRef="Process_1y8bh24" />
   </bpmn2:collaboration>
-  <bpmn2:process id="Process_1g3n2qn" owf:category="Examples" owf:keywords="invoicing, timesheets, monthly, scheduled, billing">
+  <bpmn2:process id="Process_1g3n2qn" isExecutable="true" owf:category="Examples" owf:keywords="invoicing, timesheets, monthly, scheduled, billing">
+    <bpmn2:documentation>On the first of the month an invoice is started and the month's timesheets are received, one after another, until the last is in (a loop through a receive task). The timesheets team, in its own pool, processes each one sent to it.</bpmn2:documentation>
     <bpmn2:startEvent id="StartEvent_0lbml6p" name="1st of the Month">
       <bpmn2:outgoing>SequenceFlow_1u1ef1e</bpmn2:outgoing>
       <bpmn2:messageEventDefinition />
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1i10mr2" sourceRef="ScriptTask_01yhe42" targetRef="ReceiveTask_0ulkg7f" />
-    <bpmn2:sequenceFlow id="SequenceFlow_1vsppzk" sourceRef="ExclusiveGateway_0647ykk" targetRef="ReceiveTask_0ulkg7f" />
+    <bpmn2:sequenceFlow id="SequenceFlow_1vsppzk" name="More" sourceRef="ExclusiveGateway_0647ykk" targetRef="ReceiveTask_0ulkg7f"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.moreTimesheets == true</bpmn2:conditionExpression></bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="SequenceFlow_allIn" name="All in" sourceRef="ExclusiveGateway_0647ykk" targetRef="EndEvent_allIn" />
     <bpmn2:sequenceFlow id="SequenceFlow_1pqeizx" sourceRef="ReceiveTask_0ulkg7f" targetRef="ExclusiveGateway_0647ykk" />
     <bpmn2:sequenceFlow id="SequenceFlow_1u1ef1e" sourceRef="StartEvent_0lbml6p" targetRef="ScriptTask_01yhe42" />
     <bpmn2:scriptTask id="ScriptTask_01yhe42" name="Create Invoice">
@@ -22,10 +24,14 @@
       <bpmn2:incoming>SequenceFlow_1vsppzk</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pqeizx</bpmn2:outgoing>
     </bpmn2:receiveTask>
-    <bpmn2:exclusiveGateway id="ExclusiveGateway_0647ykk">
+    <bpmn2:exclusiveGateway id="ExclusiveGateway_0647ykk" name="More timesheets?" default="SequenceFlow_allIn">
       <bpmn2:incoming>SequenceFlow_1pqeizx</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1vsppzk</bpmn2:outgoing>
+      <bpmn2:outgoing>SequenceFlow_allIn</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
+    <bpmn2:endEvent id="EndEvent_allIn" name="Timesheets in">
+      <bpmn2:incoming>SequenceFlow_allIn</bpmn2:incoming>
+    </bpmn2:endEvent>
   </bpmn2:process>
   <bpmn2:process id="Process_1y8bh24">
     <bpmn2:sequenceFlow id="SequenceFlow_17nyh21" sourceRef="IntermediateCatchEvent_0zartcp" targetRef="ServiceTask_0z24tjo" />
@@ -70,6 +76,14 @@
           <dc:Bounds x="403" y="274" width="90" height="20" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_allIn_di" bpmnElement="EndEvent_allIn">
+        <dc:Bounds x="540" y="231" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="524" y="270" width="68" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_allIn_di" bpmnElement="SequenceFlow_allIn">
+        <di:waypoint x="473" y="249" />
+        <di:waypoint x="540" y="249" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="SequenceFlow_1pqeizx_di" bpmnElement="SequenceFlow_1pqeizx">
         <di:waypoint xsi:type="dc:Point" x="387" y="249" />
         <di:waypoint xsi:type="dc:Point" x="423" y="249" />
