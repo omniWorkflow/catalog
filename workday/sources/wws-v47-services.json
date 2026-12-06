@@ -1,0 +1,288 @@
+{
+  "source": {
+    "system": "Workday",
+    "release": "2026R2",
+    "apiVersion": "47.0",
+    "verifiedAt": "2026-10-14",
+    "url": "https://community.workday.com/sites/default/files/file-hosting/productionapi/index.html",
+    "kind": "public-soap-service-directory",
+    "coverage": "Directory inventory only; no inferred schemas or tenant process rules"
+  },
+  "services": [
+    {
+      "id": "ACA_Partner_Integrations",
+      "name": "ACA_Partner_Integrations",
+      "status": "listed"
+    },
+    {
+      "id": "Absence_Management",
+      "name": "Absence_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Academic_Advising",
+      "name": "Academic_Advising",
+      "status": "listed"
+    },
+    {
+      "id": "Academic_Foundation",
+      "name": "Academic_Foundation",
+      "status": "listed"
+    },
+    {
+      "id": "Admissions",
+      "name": "Admissions",
+      "status": "listed"
+    },
+    {
+      "id": "Adoption",
+      "name": "Adoption",
+      "status": "listed"
+    },
+    {
+      "id": "Benefits_Administration",
+      "name": "Benefits_Administration",
+      "status": "listed"
+    },
+    {
+      "id": "Benefits_Partner_Program_Integrations",
+      "name": "Benefits_Partner_Program_Integrations",
+      "status": "listed"
+    },
+    {
+      "id": "Campus_Engagement",
+      "name": "Campus_Engagement",
+      "status": "listed"
+    },
+    {
+      "id": "Cash_Management",
+      "name": "Cash_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Compensation",
+      "name": "Compensation",
+      "status": "listed"
+    },
+    {
+      "id": "Compensation_Review",
+      "name": "Compensation_Review",
+      "status": "listed"
+    },
+    {
+      "id": "Drive",
+      "name": "Drive",
+      "status": "listed"
+    },
+    {
+      "id": "Dynamic_Document_Generation",
+      "name": "Dynamic_Document_Generation",
+      "status": "listed"
+    },
+    {
+      "id": "External_Integrations",
+      "name": "External_Integrations",
+      "status": "listed"
+    },
+    {
+      "id": "Financial_Aid",
+      "name": "Financial_Aid",
+      "status": "listed"
+    },
+    {
+      "id": "Financial_Management",
+      "name": "Financial_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Flex_Team",
+      "name": "Flex_Team",
+      "status": "listed"
+    },
+    {
+      "id": "Human_Resources",
+      "name": "Human_Resources",
+      "status": "listed"
+    },
+    {
+      "id": "Identity_Management",
+      "name": "Identity_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Integrations",
+      "name": "Integrations",
+      "status": "listed"
+    },
+    {
+      "id": "Interview_Feedback__Do_Not_Use_",
+      "name": "Interview_Feedback__Do_Not_Use_",
+      "status": "listed"
+    },
+    {
+      "id": "Inventory",
+      "name": "Inventory",
+      "status": "listed"
+    },
+    {
+      "id": "Learning",
+      "name": "Learning",
+      "status": "listed"
+    },
+    {
+      "id": "Metadata_Translations",
+      "name": "Metadata_Translations",
+      "status": "listed"
+    },
+    {
+      "id": "Moments",
+      "name": "Moments",
+      "status": "listed"
+    },
+    {
+      "id": "Notification",
+      "name": "Notification",
+      "status": "listed"
+    },
+    {
+      "id": "Org_Studio",
+      "name": "Org_Studio",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll",
+      "name": "Payroll",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll_AUS",
+      "name": "Payroll_AUS",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll_CAN",
+      "name": "Payroll_CAN",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll_FRA",
+      "name": "Payroll_FRA",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll_GBR",
+      "name": "Payroll_GBR",
+      "status": "listed"
+    },
+    {
+      "id": "Payroll_Interface",
+      "name": "Payroll_Interface",
+      "status": "listed"
+    },
+    {
+      "id": "Performance_Management",
+      "name": "Performance_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Prism_Analytics",
+      "name": "Prism_Analytics",
+      "status": "listed"
+    },
+    {
+      "id": "Professional_Services_Automation",
+      "name": "Professional_Services_Automation",
+      "status": "listed"
+    },
+    {
+      "id": "Recruiting",
+      "name": "Recruiting",
+      "status": "listed"
+    },
+    {
+      "id": "Requests",
+      "name": "Requests",
+      "status": "listed"
+    },
+    {
+      "id": "Resource_Management",
+      "name": "Resource_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Revenue_Management",
+      "name": "Revenue_Management",
+      "status": "listed"
+    },
+    {
+      "id": "Scheduling",
+      "name": "Scheduling",
+      "status": "listed"
+    },
+    {
+      "id": "Settlement_Services",
+      "name": "Settlement_Services",
+      "status": "listed"
+    },
+    {
+      "id": "Staffing",
+      "name": "Staffing",
+      "status": "listed"
+    },
+    {
+      "id": "Student_Core",
+      "name": "Student_Core",
+      "status": "listed"
+    },
+    {
+      "id": "Student_Finance",
+      "name": "Student_Finance",
+      "status": "listed"
+    },
+    {
+      "id": "Student_Records",
+      "name": "Student_Records",
+      "status": "listed"
+    },
+    {
+      "id": "Student_Recruiting",
+      "name": "Student_Recruiting",
+      "status": "listed"
+    },
+    {
+      "id": "Student_Transfer_Credit",
+      "name": "Student_Transfer_Credit",
+      "status": "listed"
+    },
+    {
+      "id": "Talent",
+      "name": "Talent",
+      "status": "listed"
+    },
+    {
+      "id": "Tenant_Data_Translation",
+      "name": "Tenant_Data_Translation",
+      "status": "listed"
+    },
+    {
+      "id": "Time_Tracking",
+      "name": "Time_Tracking",
+      "status": "listed"
+    },
+    {
+      "id": "Workday_Connect",
+      "name": "Workday_Connect",
+      "status": "listed"
+    },
+    {
+      "id": "Workday_Extensibility",
+      "name": "Workday_Extensibility",
+      "status": "listed"
+    },
+    {
+      "id": "Workforce_Planning",
+      "name": "Workforce_Planning",
+      "status": "listed"
+    }
+  ]
+}

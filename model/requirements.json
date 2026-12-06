@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "requirements": [
+    {
+      "type": "capability",
+      "name": "Access And Scheduling",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/access-and-scheduling.md",
+      "relatedAbes": [
+        "model/subjects/care/patient/README.md",
+        "model/subjects/care/health-care-organization/README.md",
+        "model/subjects/scheduling/appointment/README.md",
+        "model/subjects/request/request/README.md"
+      ]
+    },
+    {
+      "type": "capability",
+      "name": "Care Coordination",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/care-coordination.md",
+      "relatedAbes": [
+        "model/subjects/care/encounter/README.md",
+        "model/subjects/request/request/README.md",
+        "model/subjects/care/health-care-service/README.md"
+      ]
+    },
+    {
+      "type": "capability",
+      "name": "Care Delivery",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/care-delivery.md",
+      "relatedAbes": [
+        "model/subjects/care/encounter/README.md",
+        "model/subjects/document/evidence/README.md",
+        "model/subjects/request/request/README.md",
+        "model/subjects/care/health-care-service/README.md"
+      ]
+    },
+    {
+      "type": "capability",
+      "name": "Patient Administration",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/patient-administration.md",
+      "relatedAbes": [
+        "model/subjects/care/patient/README.md",
+        "model/subjects/information/consent/README.md",
+        "model/subjects/coverage/coverage/README.md"
+      ]
+    },
+    {
+      "type": "capability",
+      "name": "Privacy Consent And Audit",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/privacy-consent-and-audit.md",
+      "relatedAbes": [
+        "model/subjects/care/patient/README.md",
+        "model/subjects/information/consent/README.md"
+      ]
+    },
+    {
+      "type": "capability",
+      "name": "Revenue Cycle",
+      "subject": "Health Care",
+      "path": "model/subjects/care/capabilities/revenue-cycle.md",
+      "relatedAbes": [
+        "model/subjects/care/health-care-service/README.md",
+        "model/subjects/coverage/coverage/README.md"
+      ]
+    },
+    {
+      "type": "role",
+      "name": "Billing Specialist",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/billing-specialist.md"
+    },
+    {
+      "type": "role",
+      "name": "Care Coordinator",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/care-coordinator.md"
+    },
+    {
+      "type": "role",
+      "name": "Patient",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/patient.md"
+    },
+    {
+      "type": "role",
+      "name": "Payer Reviewer",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/payer-reviewer.md"
+    },
+    {
+      "type": "role",
+      "name": "Privacy Officer",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/privacy-officer.md"
+    },
+    {
+      "type": "role",
+      "name": "Provider",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/provider.md"
+    },
+    {
+      "type": "role",
+      "name": "Related Person",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/related-person.md"
+    },
+    {
+      "type": "role",
+      "name": "Scheduler",
+      "subject": "Health Care",
+      "path": "model/subjects/care/roles/scheduler.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Appointment Must Respect Availability",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/appointment-must-respect-availability.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Audit Events Are Immutable",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/audit-events-are-immutable.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Authorization Does Not Replace Consent",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/authorization-does-not-replace-consent.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Authorized Service Must Match Conditions",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/authorized-service-must-match-conditions.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Care Plan Must Identify Accountable Provider",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/care-plan-must-identify-accountable-provider.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Case Resolution Requires Evidence",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/case-resolution-requires-evidence.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Claim Line Must Trace To Delivered Service",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/claim-line-must-trace-to-delivered-service.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Claim Totals Must Reconcile",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/claim-totals-must-reconcile.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Clinical Assertion Requires Provenance",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/clinical-assertion-requires-provenance.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Consent Evaluated By Purpose Scope And Time",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/consent-evaluated-by-purpose-scope-and-time.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Coverage Must Be Effective On Service Date",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/coverage-must-be-effective-on-service-date.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Encounter End Cannot Precede Start",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/encounter-end-cannot-precede-start.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Episode Must Concern One Patient",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/episode-must-concern-one-patient.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Finalized Records Preserve History",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/finalized-records-preserve-history.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Minimum Necessary Access",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/minimum-necessary-access.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Observation Requires Subject Time Source",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/observation-requires-subject-time-source.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Patient Identity Must Be Traceable",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/patient-identity-must-be-traceable.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Protected Access Must Be Audited",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/protected-access-must-be-audited.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Provider Must Act Within Active Scope",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/provider-must-act-within-active-scope.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Service Delivery Must Trace To Request Or Plan",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/service-delivery-must-trace-to-request-or-plan.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Service Delivery Requires Traceability",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/service-delivery-requires-traceability.md"
+    },
+    {
+      "type": "business-rule",
+      "name": "Service Location Must Be Operational",
+      "subject": "Health Care",
+      "path": "model/subjects/care/rules/service-location-must-be-operational.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Capture Consent",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/capture-consent.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Check In Patient",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/check-in-patient.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Complete Service Delivery",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/complete-service-delivery.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Conduct Encounter",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/conduct-encounter.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Coordinate Medical Case",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/coordinate-medical-case.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Create Care Plan",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/create-care-plan.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Order Service",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/order-service.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Record Claim Adjudication",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/record-claim-adjudication.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Record Observation",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/record-observation.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Register Patient",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/register-patient.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Request Service Authorization",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/request-service-authorization.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Review Access Audit",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/review-access-audit.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Schedule Appointment",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/schedule-appointment.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Submit Claim",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/submit-claim.md"
+    },
+    {
+      "type": "use-case",
+      "name": "Verify Coverage",
+      "subject": "Health Care",
+      "path": "model/subjects/care/use-cases/verify-coverage.md"
+    },
+    {
+      "type": "workflow",
+      "name": "Claim To Payment",
+      "subject": "Health Care",
+      "path": "model/subjects/care/workflows/claim-to-payment.md"
+    },
+    {
+      "type": "workflow",
+      "name": "Longitudinal Care Coordination",
+      "subject": "Health Care",
+      "path": "model/subjects/care/workflows/longitudinal-care-coordination.md"
+    },
+    {
+      "type": "workflow",
+      "name": "Ordered Service Delivery",
+      "subject": "Health Care",
+      "path": "model/subjects/care/workflows/ordered-service-delivery.md"
+    },
+    {
+      "type": "workflow",
+      "name": "Patient Access To Care",
+      "subject": "Health Care",
+      "path": "model/subjects/care/workflows/patient-access-to-care.md"
+    }
+  ]
+}
