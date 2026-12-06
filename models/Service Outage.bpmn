@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ServiceOutage_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Service Outage" processRef="ServiceOutage" /></bpmn:collaboration>
   <bpmn:process id="ServiceOutage" name="Service Outage" owf:category="IT" owf:keywords="incident management, outage, escalation, on-call, ITIL, post-incident review" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Logged</bpmn:flowNodeRef><bpmn:flowNodeRef>Major</bpmn:flowNodeRef><bpmn:flowNodeRef>Page</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>AlertManager</bpmn:flowNodeRef><bpmn:flowNodeRef>Alerted</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ServiceDesk" name="Service Desk"><bpmn:flowNodeRef>FirstLine</bpmn:flowNodeRef><bpmn:flowNodeRef>ThirtyMin</bpmn:flowNodeRef><bpmn:flowNodeRef>FirstOk</bpmn:flowNodeRef><bpmn:flowNodeRef>Confirm</bpmn:flowNodeRef><bpmn:flowNodeRef>Confirmed</bpmn:flowNodeRef><bpmn:flowNodeRef>NeedsReview</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Engineering" name="Engineering"><bpmn:flowNodeRef>SecondLine</bpmn:flowNodeRef><bpmn:flowNodeRef>TwoHours</bpmn:flowNodeRef><bpmn:flowNodeRef>Review</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>An outage is logged with a priority; a P1 pages the on-call engineer and opens a status page at once; first-line support has 30 minutes before it moves to second line; second line taking over two hours alerts the service manager; once restored the users confirm, and every P1 gets a post-incident review.</bpmn:documentation>
     <bpmn:startEvent id="Logged" name="Outage logged"><bpmn:extensionElements><camunda:formData><camunda:formField id="service" label="Service" type="string" /><camunda:formField id="priority" label="Priority" type="enum"><camunda:value id="P1" name="P1" /><camunda:value id="P2" name="P2" /><camunda:value id="P3" name="P3" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:exclusiveGateway id="Major" name="P1?" default="Flow_Major_Merge" />
@@ -39,143 +41,45 @@
     <bpmn:sequenceFlow id="Flow_Review_Closed" sourceRef="Review" targetRef="Closed"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ServiceOutage">
-    <bpmndi:BPMNPlane id="BPMNPlane_ServiceOutage" bpmnElement="ServiceOutage">
-      <bpmndi:BPMNShape id="Logged_di" bpmnElement="Logged">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Major_di" bpmnElement="Major" isMarkerVisible="true">
-        <dc:Bounds x="200" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Page_di" bpmnElement="Page">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="FirstLine_di" bpmnElement="FirstLine">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ThirtyMin_di" bpmnElement="ThirtyMin">
-        <dc:Bounds x="657" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SecondLine_di" bpmnElement="SecondLine">
-        <dc:Bounds x="925" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TwoHours_di" bpmnElement="TwoHours">
-        <dc:Bounds x="957" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NeedsReview_di" bpmnElement="NeedsReview" isMarkerVisible="true">
-        <dc:Bounds x="1400" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed">
-        <dc:Bounds x="1707" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="FirstOk_di" bpmnElement="FirstOk" isMarkerVisible="true">
-        <dc:Bounds x="1850" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="AlertManager_di" bpmnElement="AlertManager">
-        <dc:Bounds x="1075" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Alerted_di" bpmnElement="Alerted">
-        <dc:Bounds x="1257" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Logged_Major_di" bpmnElement="Flow_Logged_Major">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="200" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Major_Page_di" bpmnElement="Flow_Major_Page">
-        <di:waypoint x="250" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Major_Merge_di" bpmnElement="Flow_Major_Merge">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="140" />
-        <di:waypoint x="525" y="140" />
-        <di:waypoint x="525" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Page_Merge_di" bpmnElement="Flow_Page_Merge">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Merge_FirstLine_di" bpmnElement="Flow_Merge_FirstLine">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FirstLine_FirstOk_di" bpmnElement="Flow_FirstLine_FirstOk">
-        <di:waypoint x="675" y="110" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="1875" y="140" />
-        <di:waypoint x="1875" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ThirtyMin_SecondLine_di" bpmnElement="Flow_ThirtyMin_SecondLine">
-        <di:waypoint x="675" y="128" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="750" y="140" />
-        <di:waypoint x="750" y="70" />
-        <di:waypoint x="925" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SecondLine_Confirm_di" bpmnElement="Flow_SecondLine_Confirm">
-        <di:waypoint x="1025" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_TwoHours_AlertManager_di" bpmnElement="Flow_TwoHours_AlertManager">
-        <di:waypoint x="975" y="128" />
-        <di:waypoint x="975" y="210" />
-        <di:waypoint x="1075" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Confirm_Confirmed_di" bpmnElement="Flow_Confirm_Confirmed">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1250" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Confirmed_NeedsReview_di" bpmnElement="Flow_Confirmed_NeedsReview">
-        <di:waypoint x="1300" y="70" />
-        <di:waypoint x="1400" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Confirmed_SecondLine_di" bpmnElement="Flow_Confirmed_SecondLine">
-        <di:waypoint x="1275" y="95" />
-        <di:waypoint x="1275" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NeedsReview_Review_di" bpmnElement="Flow_NeedsReview_Review">
-        <di:waypoint x="1450" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NeedsReview_Closed_di" bpmnElement="Flow_NeedsReview_Closed">
-        <di:waypoint x="1425" y="95" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1725" y="140" />
-        <di:waypoint x="1725" y="88" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Review_Closed_di" bpmnElement="Flow_Review_Closed">
-        <di:waypoint x="1625" y="70" />
-        <di:waypoint x="1707" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FirstOk_Confirm_di" bpmnElement="Flow_FirstOk_Confirm">
-        <di:waypoint x="1875" y="95" />
-        <di:waypoint x="1875" y="140" />
-        <di:waypoint x="1125" y="140" />
-        <di:waypoint x="1125" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FirstOk_SecondLine_di" bpmnElement="Flow_FirstOk_SecondLine">
-        <di:waypoint x="1875" y="95" />
-        <di:waypoint x="1875" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_AlertManager_Alerted_di" bpmnElement="Flow_AlertManager_Alerted">
-        <di:waypoint x="1175" y="210" />
-        <di:waypoint x="1257" y="210" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_ServiceOutage" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2003" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1973" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ServiceDesk_di" bpmnElement="Lane_ServiceDesk" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1973" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Engineering_di" bpmnElement="Lane_Engineering" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1973" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Logged_di" bpmnElement="Logged"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Major_di" bpmnElement="Major" isMarkerVisible="true"><dc:Bounds x="200" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Page_di" bpmnElement="Page"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FirstLine_di" bpmnElement="FirstLine"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FirstOk_di" bpmnElement="FirstOk" isMarkerVisible="true"><dc:Bounds x="1850" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SecondLine_di" bpmnElement="SecondLine"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AlertManager_di" bpmnElement="AlertManager"><dc:Bounds x="1075" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Alerted_di" bpmnElement="Alerted"><dc:Bounds x="1257" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm"><dc:Bounds x="1075" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed" isMarkerVisible="true"><dc:Bounds x="1250" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NeedsReview_di" bpmnElement="NeedsReview" isMarkerVisible="true"><dc:Bounds x="1400" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="1525" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="1707" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThirtyMin_di" bpmnElement="ThirtyMin"><dc:Bounds x="679" y="337" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TwoHours_di" bpmnElement="TwoHours"><dc:Bounds x="979" y="447" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Logged_Major_di" bpmnElement="Flow_Logged_Major"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Major_Page_di" bpmnElement="Flow_Major_Page"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Major_Merge_di" bpmnElement="Flow_Major_Merge"><di:waypoint x="250" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Page_Merge_di" bpmnElement="Flow_Page_Merge"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_FirstLine_di" bpmnElement="Flow_Merge_FirstLine"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FirstLine_FirstOk_di" bpmnElement="Flow_FirstLine_FirstOk"><di:waypoint x="725" y="315" /><di:waypoint x="1850" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FirstOk_Confirm_di" bpmnElement="Flow_FirstOk_Confirm"><di:waypoint x="1875" y="340" /><di:waypoint x="1875" y="377" /><di:waypoint x="1125" y="377" /><di:waypoint x="1125" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FirstOk_SecondLine_di" bpmnElement="Flow_FirstOk_SecondLine"><di:waypoint x="1875" y="340" /><di:waypoint x="1875" y="487" /><di:waypoint x="975" y="487" /><di:waypoint x="975" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ThirtyMin_SecondLine_di" bpmnElement="Flow_ThirtyMin_SecondLine"><di:waypoint x="697" y="373" /><di:waypoint x="697" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TwoHours_AlertManager_di" bpmnElement="Flow_TwoHours_AlertManager"><di:waypoint x="997" y="483" /><di:waypoint x="997" y="205" /><di:waypoint x="1075" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AlertManager_Alerted_di" bpmnElement="Flow_AlertManager_Alerted"><di:waypoint x="1175" y="205" /><di:waypoint x="1257" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SecondLine_Confirm_di" bpmnElement="Flow_SecondLine_Confirm"><di:waypoint x="1025" y="425" /><di:waypoint x="1050" y="425" /><di:waypoint x="1050" y="315" /><di:waypoint x="1075" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirm_Confirmed_di" bpmnElement="Flow_Confirm_Confirmed"><di:waypoint x="1175" y="315" /><di:waypoint x="1250" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_NeedsReview_di" bpmnElement="Flow_Confirmed_NeedsReview"><di:waypoint x="1300" y="315" /><di:waypoint x="1400" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Confirmed_SecondLine_di" bpmnElement="Flow_Confirmed_SecondLine"><di:waypoint x="1275" y="340" /><di:waypoint x="1275" y="487" /><di:waypoint x="975" y="487" /><di:waypoint x="975" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NeedsReview_Review_di" bpmnElement="Flow_NeedsReview_Review"><di:waypoint x="1450" y="315" /><di:waypoint x="1488" y="315" /><di:waypoint x="1488" y="425" /><di:waypoint x="1525" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NeedsReview_Closed_di" bpmnElement="Flow_NeedsReview_Closed"><di:waypoint x="1450" y="315" /><di:waypoint x="1707" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Closed_di" bpmnElement="Flow_Review_Closed"><di:waypoint x="1625" y="425" /><di:waypoint x="1666" y="425" /><di:waypoint x="1666" y="315" /><di:waypoint x="1707" y="315" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="EquipmentRequest_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Equipment Request" processRef="EquipmentRequest" /></bpmn:collaboration>
   <bpmn:process id="EquipmentRequest" name="Equipment Request" owf:category="IT" owf:keywords="IT equipment, laptop, asset management, procurement, approval, provisioning" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Requested</bpmn:flowNodeRef><bpmn:flowNodeRef>Stock</bpmn:flowNodeRef><bpmn:flowNodeRef>InStock</bpmn:flowNodeRef><bpmn:flowNodeRef>Costly</bpmn:flowNodeRef><bpmn:flowNodeRef>Buy</bpmn:flowNodeRef><bpmn:flowNodeRef>Record</bpmn:flowNodeRef><bpmn:flowNodeRef>Delivered</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>Declined</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ITSupport" name="ITSupport"><bpmn:flowNodeRef>Arrive</bpmn:flowNodeRef><bpmn:flowNodeRef>Setup</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>An employee asks for a laptop, monitor or phone: one in stock is issued from stock, otherwise bought (a manager approves anything over 1,500); it is set up, delivered, and recorded against the employee.</bpmn:documentation>
     <bpmn:startEvent id="Requested" name="Equipment requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="item" label="Item" type="enum"><camunda:value id="laptop" name="laptop" /><camunda:value id="monitor" name="monitor" /><camunda:value id="phone" name="phone" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Stock" name="Check stock" camunda:delegateExpression="assets.checkStock"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="item">${data.item}</camunda:inputParameter><camunda:outputParameter name="inStock">${output.inStock}</camunda:outputParameter><camunda:outputParameter name="price">${output.price}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -30,102 +32,36 @@
     <bpmn:sequenceFlow id="Flow_Record_Delivered" sourceRef="Record" targetRef="Delivered"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_EquipmentRequest">
-    <bpmndi:BPMNPlane id="BPMNPlane_EquipmentRequest" bpmnElement="EquipmentRequest">
-      <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Stock_di" bpmnElement="Stock">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="InStock_di" bpmnElement="InStock" isMarkerVisible="true">
-        <dc:Bounds x="350" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Setup_di" bpmnElement="Setup">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Delivered_di" bpmnElement="Delivered">
-        <dc:Bounds x="807" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Costly_di" bpmnElement="Costly" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Buy_di" bpmnElement="Buy">
-        <dc:Bounds x="1375" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Arrive_di" bpmnElement="Arrive">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
-        <dc:Bounds x="1407" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Requested_Stock_di" bpmnElement="Flow_Requested_Stock">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Stock_InStock_di" bpmnElement="Flow_Stock_InStock">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="350" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_InStock_Setup_di" bpmnElement="Flow_InStock_Setup">
-        <di:waypoint x="400" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_InStock_Costly_di" bpmnElement="Flow_InStock_Costly">
-        <di:waypoint x="375" y="95" />
-        <di:waypoint x="375" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Setup_Record_di" bpmnElement="Flow_Setup_Record">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Record_Delivered_di" bpmnElement="Flow_Record_Delivered">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="807" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Costly_Manager_di" bpmnElement="Flow_Costly_Manager">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Costly_Buy_di" bpmnElement="Flow_Costly_Buy">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1425" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Manager_Approved_di" bpmnElement="Flow_Manager_Approved">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1250" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approved_Buy_di" bpmnElement="Flow_Approved_Buy">
-        <di:waypoint x="1300" y="70" />
-        <di:waypoint x="1375" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approved_Declined_di" bpmnElement="Flow_Approved_Declined">
-        <di:waypoint x="1275" y="95" />
-        <di:waypoint x="1275" y="210" />
-        <di:waypoint x="1407" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Buy_Arrive_di" bpmnElement="Flow_Buy_Arrive">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Arrive_Setup_di" bpmnElement="Flow_Arrive_Setup">
-        <di:waypoint x="1575" y="110" />
-        <di:waypoint x="1575" y="140" />
-        <di:waypoint x="525" y="140" />
-        <di:waypoint x="525" y="110" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_EquipmentRequest" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1728" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1698" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1698" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ITSupport_di" bpmnElement="Lane_ITSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1698" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stock_di" bpmnElement="Stock"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InStock_di" bpmnElement="InStock" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Costly_di" bpmnElement="Costly" isMarkerVisible="true"><dc:Bounds x="950" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager"><dc:Bounds x="1075" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="1250" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined"><dc:Bounds x="1407" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buy_di" bpmnElement="Buy"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Arrive_di" bpmnElement="Arrive"><dc:Bounds x="1525" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Setup_di" bpmnElement="Setup"><dc:Bounds x="475" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record"><dc:Bounds x="625" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Delivered_di" bpmnElement="Delivered"><dc:Bounds x="807" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Requested_Stock_di" bpmnElement="Flow_Requested_Stock"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stock_InStock_di" bpmnElement="Flow_Stock_InStock"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InStock_Setup_di" bpmnElement="Flow_InStock_Setup"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="425" /><di:waypoint x="475" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_InStock_Costly_di" bpmnElement="Flow_InStock_Costly"><di:waypoint x="400" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Costly_Manager_di" bpmnElement="Flow_Costly_Manager"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="205" /><di:waypoint x="1075" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Costly_Buy_di" bpmnElement="Flow_Costly_Buy"><di:waypoint x="1000" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Manager_Approved_di" bpmnElement="Flow_Manager_Approved"><di:waypoint x="1175" y="205" /><di:waypoint x="1250" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Buy_di" bpmnElement="Flow_Approved_Buy"><di:waypoint x="1300" y="205" /><di:waypoint x="1338" y="205" /><di:waypoint x="1338" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Declined_di" bpmnElement="Flow_Approved_Declined"><di:waypoint x="1300" y="205" /><di:waypoint x="1354" y="205" /><di:waypoint x="1354" y="315" /><di:waypoint x="1407" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Buy_Arrive_di" bpmnElement="Flow_Buy_Arrive"><di:waypoint x="1475" y="95" /><di:waypoint x="1500" y="95" /><di:waypoint x="1500" y="425" /><di:waypoint x="1525" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Arrive_Setup_di" bpmnElement="Flow_Arrive_Setup"><di:waypoint x="1575" y="465" /><di:waypoint x="1575" y="487" /><di:waypoint x="525" y="487" /><di:waypoint x="525" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Setup_Record_di" bpmnElement="Flow_Setup_Record"><di:waypoint x="575" y="425" /><di:waypoint x="600" y="425" /><di:waypoint x="600" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Record_Delivered_di" bpmnElement="Flow_Record_Delivered"><di:waypoint x="725" y="95" /><di:waypoint x="807" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

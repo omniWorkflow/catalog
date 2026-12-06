@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="CustomerMessageRouting_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Customer Message Routing" processRef="CustomerMessageRouting" /></bpmn:collaboration>
   <bpmn:process id="CustomerMessageRouting" name="Customer Message Routing" owf:category="AI" owf:keywords="AI, classification, routing, triage, customer service, email" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>MessageIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Classify</bpmn:flowNodeRef><bpmn:flowNodeRef>Sure</bpmn:flowNodeRef><bpmn:flowNodeRef>Urgent</bpmn:flowNodeRef><bpmn:flowNodeRef>Flag</bpmn:flowNodeRef><bpmn:flowNodeRef>Topic</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Dispatcher" name="Dispatcher"><bpmn:flowNodeRef>Triage</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Billing" name="Billing"><bpmn:flowNodeRef>Billing</bpmn:flowNodeRef><bpmn:flowNodeRef>Answered</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_TechSupport" name="Tech Support"><bpmn:flowNodeRef>Technical</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Sales" name="Sales"><bpmn:flowNodeRef>Sales</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue; an unsure one is routed by a person first; an urgent one is also flagged to the duty manager.</bpmn:documentation>
     <bpmn:startEvent id="MessageIn" name="Message received"><bpmn:extensionElements><camunda:formData><camunda:formField id="from" label="From" type="string" /><camunda:formField id="text" label="Text" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Classify" name="Name the topic" camunda:delegateExpression="ai.classifyMessage"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="text">${data.text}</camunda:inputParameter><camunda:outputParameter name="topic">${output.topic}</camunda:outputParameter><camunda:outputParameter name="confidence">${output.confidence}</camunda:outputParameter><camunda:outputParameter name="urgent">${output.urgent}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -30,104 +32,38 @@
     <bpmn:sequenceFlow id="Flow_Sales_Answered" sourceRef="Sales" targetRef="Answered"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_CustomerMessageRouting">
-    <bpmndi:BPMNPlane id="BPMNPlane_CustomerMessageRouting" bpmnElement="CustomerMessageRouting">
-      <bpmndi:BPMNShape id="MessageIn_di" bpmnElement="MessageIn">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Classify_di" bpmnElement="Classify">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Sure_di" bpmnElement="Sure" isMarkerVisible="true">
-        <dc:Bounds x="350" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Urgent_di" bpmnElement="Urgent" isMarkerVisible="true">
-        <dc:Bounds x="650" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Flag_di" bpmnElement="Flag">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Topic_di" bpmnElement="Topic" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Billing_di" bpmnElement="Billing">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered">
-        <dc:Bounds x="1257" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Triage_di" bpmnElement="Triage">
-        <dc:Bounds x="475" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Technical_di" bpmnElement="Technical">
-        <dc:Bounds x="1075" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Sales_di" bpmnElement="Sales">
-        <dc:Bounds x="1075" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_MessageIn_Classify_di" bpmnElement="Flow_MessageIn_Classify">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Classify_Sure_di" bpmnElement="Flow_Classify_Sure">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="350" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Sure_Urgent_di" bpmnElement="Flow_Sure_Urgent">
-        <di:waypoint x="400" y="70" />
-        <di:waypoint x="650" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Sure_Triage_di" bpmnElement="Flow_Sure_Triage">
-        <di:waypoint x="375" y="95" />
-        <di:waypoint x="375" y="210" />
-        <di:waypoint x="475" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Urgent_Flag_di" bpmnElement="Flow_Urgent_Flag">
-        <di:waypoint x="700" y="70" />
-        <di:waypoint x="775" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Urgent_Topic_di" bpmnElement="Flow_Urgent_Topic">
-        <di:waypoint x="675" y="95" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Flag_Topic_di" bpmnElement="Flow_Flag_Topic">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="950" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Topic_Billing_di" bpmnElement="Flow_Topic_Billing">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Topic_Technical_di" bpmnElement="Flow_Topic_Technical">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="210" />
-        <di:waypoint x="1075" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Topic_Sales_di" bpmnElement="Flow_Topic_Sales">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="350" />
-        <di:waypoint x="1075" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Billing_Answered_di" bpmnElement="Flow_Billing_Answered">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1257" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Triage_Urgent_di" bpmnElement="Flow_Triage_Urgent">
-        <di:waypoint x="575" y="210" />
-        <di:waypoint x="675" y="210" />
-        <di:waypoint x="675" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Technical_Answered_di" bpmnElement="Flow_Technical_Answered">
-        <di:waypoint x="1175" y="210" />
-        <di:waypoint x="1275" y="210" />
-        <di:waypoint x="1275" y="88" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Sales_Answered_di" bpmnElement="Flow_Sales_Answered">
-        <di:waypoint x="1175" y="350" />
-        <di:waypoint x="1275" y="350" />
-        <di:waypoint x="1275" y="88" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_CustomerMessageRouting" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1396" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Dispatcher_di" bpmnElement="Lane_Dispatcher" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Billing_di" bpmnElement="Lane_Billing" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TechSupport_di" bpmnElement="Lane_TechSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sales_di" bpmnElement="Lane_Sales" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MessageIn_di" bpmnElement="MessageIn"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Classify_di" bpmnElement="Classify"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sure_di" bpmnElement="Sure" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Triage_di" bpmnElement="Triage"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Urgent_di" bpmnElement="Urgent" isMarkerVisible="true"><dc:Bounds x="650" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Flag_di" bpmnElement="Flag"><dc:Bounds x="775" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Topic_di" bpmnElement="Topic" isMarkerVisible="true"><dc:Bounds x="950" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Billing_di" bpmnElement="Billing"><dc:Bounds x="1075" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Technical_di" bpmnElement="Technical"><dc:Bounds x="1075" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sales_di" bpmnElement="Sales"><dc:Bounds x="1075" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered"><dc:Bounds x="1257" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_MessageIn_Classify_di" bpmnElement="Flow_MessageIn_Classify"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Classify_Sure_di" bpmnElement="Flow_Classify_Sure"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sure_Urgent_di" bpmnElement="Flow_Sure_Urgent"><di:waypoint x="400" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sure_Triage_di" bpmnElement="Flow_Sure_Triage"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="205" /><di:waypoint x="475" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Triage_Urgent_di" bpmnElement="Flow_Triage_Urgent"><di:waypoint x="575" y="205" /><di:waypoint x="613" y="205" /><di:waypoint x="613" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Flag_di" bpmnElement="Flow_Urgent_Flag"><di:waypoint x="700" y="95" /><di:waypoint x="775" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Topic_di" bpmnElement="Flow_Urgent_Topic"><di:waypoint x="700" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Flag_Topic_di" bpmnElement="Flow_Flag_Topic"><di:waypoint x="875" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Topic_Billing_di" bpmnElement="Flow_Topic_Billing"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="315" /><di:waypoint x="1075" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Topic_Technical_di" bpmnElement="Flow_Topic_Technical"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="425" /><di:waypoint x="1075" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Topic_Sales_di" bpmnElement="Flow_Topic_Sales"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="535" /><di:waypoint x="1075" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Billing_Answered_di" bpmnElement="Flow_Billing_Answered"><di:waypoint x="1175" y="315" /><di:waypoint x="1257" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Technical_Answered_di" bpmnElement="Flow_Technical_Answered"><di:waypoint x="1175" y="425" /><di:waypoint x="1216" y="425" /><di:waypoint x="1216" y="315" /><di:waypoint x="1257" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sales_Answered_di" bpmnElement="Flow_Sales_Answered"><di:waypoint x="1175" y="535" /><di:waypoint x="1216" y="535" /><di:waypoint x="1216" y="315" /><di:waypoint x="1257" y="315" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="QuoteApproval_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Quote Approval" processRef="QuoteApproval" /></bpmn:collaboration>
   <bpmn:process id="QuoteApproval" name="Quote Approval" owf:category="Sales" owf:keywords="quotes, pricing, discount approval, sales, CPQ, deal desk" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>QuoteAsked</bpmn:flowNodeRef><bpmn:flowNodeRef>Price</bpmn:flowNodeRef><bpmn:flowNodeRef>Total</bpmn:flowNodeRef><bpmn:flowNodeRef>Band</bpmn:flowNodeRef><bpmn:flowNodeRef>Send</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SalesManager" name="Sales Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>ManagerOk</bpmn:flowNodeRef><bpmn:flowNodeRef>Deep</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Finance" name="Finance"><bpmn:flowNodeRef>Finance</bpmn:flowNodeRef><bpmn:flowNodeRef>FinanceOk</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SalesRep" name="Sales Rep"><bpmn:flowNodeRef>Rework</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>Customer</bpmn:flowNodeRef><bpmn:flowNodeRef>Lapse</bpmn:flowNodeRef><bpmn:flowNodeRef>Lapsed</bpmn:flowNodeRef><bpmn:flowNodeRef>Response</bpmn:flowNodeRef><bpmn:flowNodeRef>Won</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A quote is priced from the price list; a discount up to 10% is the rep's own, up to 25% needs the sales manager, more needs finance as well; a quote is valid for 30 days and the customer accepts, asks for a revision, or lets it lapse.</bpmn:documentation>
     <bpmn:startEvent id="QuoteAsked" name="Quote requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="sku" label="Product" type="string" /><camunda:formField id="quantity" label="Quantity" type="long" /><camunda:formField id="discount" label="Discount %" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Price" name="Price it" camunda:delegateExpression="pricing.listPrice"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="sku">${data.sku}</camunda:inputParameter><camunda:outputParameter name="unitPrice">${output.unitPrice}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -40,143 +42,48 @@
     <bpmn:sequenceFlow id="Flow_Response_Rework" sourceRef="Response" targetRef="Rework"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_QuoteApproval">
-    <bpmndi:BPMNPlane id="BPMNPlane_QuoteApproval" bpmnElement="QuoteApproval">
-      <bpmndi:BPMNShape id="QuoteAsked_di" bpmnElement="QuoteAsked">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Price_di" bpmnElement="Price">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Total_di" bpmnElement="Total">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Band_di" bpmnElement="Band" isMarkerVisible="true">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ManagerOk_di" bpmnElement="ManagerOk" isMarkerVisible="true">
-        <dc:Bounds x="800" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Deep_di" bpmnElement="Deep" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Finance_di" bpmnElement="Finance">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="FinanceOk_di" bpmnElement="FinanceOk" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send">
-        <dc:Bounds x="1375" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Customer_di" bpmnElement="Customer">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lapse_di" bpmnElement="Lapse">
-        <dc:Bounds x="1557" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Response_di" bpmnElement="Response" isMarkerVisible="true">
-        <dc:Bounds x="1700" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won">
-        <dc:Bounds x="1857" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rework_di" bpmnElement="Rework">
-        <dc:Bounds x="925" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lapsed_di" bpmnElement="Lapsed">
-        <dc:Bounds x="1707" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_QuoteAsked_Price_di" bpmnElement="Flow_QuoteAsked_Price">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Price_Total_di" bpmnElement="Flow_Price_Total">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Total_Band_di" bpmnElement="Flow_Total_Band">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Band_Manager_di" bpmnElement="Flow_Band_Manager">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Band_Send_di" bpmnElement="Flow_Band_Send">
-        <di:waypoint x="525" y="95" />
-        <di:waypoint x="525" y="140" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1425" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Manager_ManagerOk_di" bpmnElement="Flow_Manager_ManagerOk">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="800" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ManagerOk_Deep_di" bpmnElement="Flow_ManagerOk_Deep">
-        <di:waypoint x="850" y="70" />
-        <di:waypoint x="950" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ManagerOk_Rework_di" bpmnElement="Flow_ManagerOk_Rework">
-        <di:waypoint x="825" y="95" />
-        <di:waypoint x="825" y="210" />
-        <di:waypoint x="925" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Deep_Finance_di" bpmnElement="Flow_Deep_Finance">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Deep_Send_di" bpmnElement="Flow_Deep_Send">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1425" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Finance_FinanceOk_di" bpmnElement="Flow_Finance_FinanceOk">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1250" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FinanceOk_Send_di" bpmnElement="Flow_FinanceOk_Send">
-        <di:waypoint x="1300" y="70" />
-        <di:waypoint x="1375" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FinanceOk_Rework_di" bpmnElement="Flow_FinanceOk_Rework">
-        <di:waypoint x="1275" y="45" />
-        <di:waypoint x="1275" y="0" />
-        <di:waypoint x="975" y="0" />
-        <di:waypoint x="975" y="170" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Send_Customer_di" bpmnElement="Flow_Send_Customer">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Customer_Response_di" bpmnElement="Flow_Customer_Response">
-        <di:waypoint x="1625" y="70" />
-        <di:waypoint x="1700" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Lapse_Lapsed_di" bpmnElement="Flow_Lapse_Lapsed">
-        <di:waypoint x="1575" y="128" />
-        <di:waypoint x="1575" y="210" />
-        <di:waypoint x="1707" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Response_Won_di" bpmnElement="Flow_Response_Won">
-        <di:waypoint x="1750" y="70" />
-        <di:waypoint x="1857" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Response_Rework_di" bpmnElement="Flow_Response_Rework">
-        <di:waypoint x="1725" y="45" />
-        <di:waypoint x="1725" y="0" />
-        <di:waypoint x="975" y="0" />
-        <di:waypoint x="975" y="170" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Rework_Total_di" bpmnElement="Flow_Rework_Total">
-        <di:waypoint x="975" y="250" />
-        <di:waypoint x="975" y="280" />
-        <di:waypoint x="375" y="280" />
-        <di:waypoint x="375" y="110" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_QuoteApproval" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1996" height="660" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SalesManager_di" bpmnElement="Lane_SalesManager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SalesRep_di" bpmnElement="Lane_SalesRep" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1966" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1966" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="QuoteAsked_di" bpmnElement="QuoteAsked"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Price_di" bpmnElement="Price"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Total_di" bpmnElement="Total"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Band_di" bpmnElement="Band" isMarkerVisible="true"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager"><dc:Bounds x="625" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerOk_di" bpmnElement="ManagerOk" isMarkerVisible="true"><dc:Bounds x="800" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deep_di" bpmnElement="Deep" isMarkerVisible="true"><dc:Bounds x="950" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Finance_di" bpmnElement="Finance"><dc:Bounds x="1075" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FinanceOk_di" bpmnElement="FinanceOk" isMarkerVisible="true"><dc:Bounds x="1250" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rework_di" bpmnElement="Rework"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Customer_di" bpmnElement="Customer"><dc:Bounds x="1525" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lapsed_di" bpmnElement="Lapsed"><dc:Bounds x="1707" y="627" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Response_di" bpmnElement="Response" isMarkerVisible="true"><dc:Bounds x="1700" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won"><dc:Bounds x="1857" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lapse_di" bpmnElement="Lapse"><dc:Bounds x="1579" y="557" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_QuoteAsked_Price_di" bpmnElement="Flow_QuoteAsked_Price"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Price_Total_di" bpmnElement="Flow_Price_Total"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Total_Band_di" bpmnElement="Flow_Total_Band"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Band_Manager_di" bpmnElement="Flow_Band_Manager"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="205" /><di:waypoint x="625" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Band_Send_di" bpmnElement="Flow_Band_Send"><di:waypoint x="550" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Manager_ManagerOk_di" bpmnElement="Flow_Manager_ManagerOk"><di:waypoint x="725" y="205" /><di:waypoint x="800" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerOk_Deep_di" bpmnElement="Flow_ManagerOk_Deep"><di:waypoint x="850" y="205" /><di:waypoint x="950" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerOk_Rework_di" bpmnElement="Flow_ManagerOk_Rework"><di:waypoint x="850" y="205" /><di:waypoint x="888" y="205" /><di:waypoint x="888" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deep_Finance_di" bpmnElement="Flow_Deep_Finance"><di:waypoint x="1000" y="205" /><di:waypoint x="1038" y="205" /><di:waypoint x="1038" y="315" /><di:waypoint x="1075" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deep_Send_di" bpmnElement="Flow_Deep_Send"><di:waypoint x="1000" y="205" /><di:waypoint x="1188" y="205" /><di:waypoint x="1188" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Finance_FinanceOk_di" bpmnElement="Flow_Finance_FinanceOk"><di:waypoint x="1175" y="315" /><di:waypoint x="1250" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FinanceOk_Send_di" bpmnElement="Flow_FinanceOk_Send"><di:waypoint x="1300" y="315" /><di:waypoint x="1338" y="315" /><di:waypoint x="1338" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FinanceOk_Rework_di" bpmnElement="Flow_FinanceOk_Rework"><di:waypoint x="1275" y="340" /><di:waypoint x="1275" y="487" /><di:waypoint x="975" y="487" /><di:waypoint x="975" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rework_Total_di" bpmnElement="Flow_Rework_Total"><di:waypoint x="975" y="465" /><di:waypoint x="975" y="487" /><di:waypoint x="375" y="487" /><di:waypoint x="375" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Send_Customer_di" bpmnElement="Flow_Send_Customer"><di:waypoint x="1475" y="95" /><di:waypoint x="1500" y="95" /><di:waypoint x="1500" y="535" /><di:waypoint x="1525" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Lapse_Lapsed_di" bpmnElement="Flow_Lapse_Lapsed"><di:waypoint x="1597" y="593" /><di:waypoint x="1597" y="645" /><di:waypoint x="1707" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Customer_Response_di" bpmnElement="Flow_Customer_Response"><di:waypoint x="1625" y="535" /><di:waypoint x="1700" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Response_Won_di" bpmnElement="Flow_Response_Won"><di:waypoint x="1750" y="535" /><di:waypoint x="1857" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Response_Rework_di" bpmnElement="Flow_Response_Rework"><di:waypoint x="1725" y="560" /><di:waypoint x="1725" y="582" /><di:waypoint x="975" y="582" /><di:waypoint x="975" y="465" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

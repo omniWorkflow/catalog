@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="MonthEndClose_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Month-End Close" processRef="MonthEndClose" /></bpmn:collaboration>
   <bpmn:process id="MonthEndClose" name="Month-End Close" owf:category="Finance" owf:keywords="month end, close, reconciliation, accounting, journals, reporting" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_AccountsPayable" name="Accounts Payable"><bpmn:flowNodeRef>PeriodEnd</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>CloseAP</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AccountsReceivable" name="Accounts Receivable"><bpmn:flowNodeRef>CloseAR</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Accruals</bpmn:flowNodeRef><bpmn:flowNodeRef>TrialBalance</bpmn:flowNodeRef><bpmn:flowNodeRef>Variance</bpmn:flowNodeRef><bpmn:flowNodeRef>Material</bpmn:flowNodeRef><bpmn:flowNodeRef>PostAdjustment</bpmn:flowNodeRef><bpmn:flowNodeRef>TellCFO</bpmn:flowNodeRef><bpmn:flowNodeRef>LateNoticed</bpmn:flowNodeRef><bpmn:flowNodeRef>LockPeriod</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Accountant" name="Accountant"><bpmn:flowNodeRef>Investigate</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Controller" name="Controller"><bpmn:flowNodeRef>Review</bpmn:flowNodeRef><bpmn:flowNodeRef>Late</bpmn:flowNodeRef><bpmn:flowNodeRef>SignedOff</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted, the controller signs off or reopens, and the period is locked.</bpmn:documentation>
     <bpmn:startEvent id="PeriodEnd" name="Period ended"><bpmn:extensionElements><camunda:formData><camunda:formField id="period" label="Period" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:parallelGateway id="Split" />
@@ -43,150 +45,51 @@
     <bpmn:sequenceFlow id="Flow_LockPeriod_Closed" sourceRef="LockPeriod" targetRef="Closed"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_MonthEndClose">
-    <bpmndi:BPMNPlane id="BPMNPlane_MonthEndClose" bpmnElement="MonthEndClose">
-      <bpmndi:BPMNShape id="PeriodEnd_di" bpmnElement="PeriodEnd">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
-        <dc:Bounds x="200" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CloseAP_di" bpmnElement="CloseAP">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TrialBalance_di" bpmnElement="TrialBalance">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Variance_di" bpmnElement="Variance">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Material_di" bpmnElement="Material" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="PostAdjustment_di" bpmnElement="PostAdjustment">
-        <dc:Bounds x="1225" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
-        <dc:Bounds x="1375" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Late_di" bpmnElement="Late">
-        <dc:Bounds x="1407" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SignedOff_di" bpmnElement="SignedOff" isMarkerVisible="true">
-        <dc:Bounds x="1850" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="LockPeriod_di" bpmnElement="LockPeriod">
-        <dc:Bounds x="1975" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed">
-        <dc:Bounds x="2157" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CloseAR_di" bpmnElement="CloseAR">
-        <dc:Bounds x="325" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TellCFO_di" bpmnElement="TellCFO">
-        <dc:Bounds x="1525" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="LateNoticed_di" bpmnElement="LateNoticed">
-        <dc:Bounds x="1707" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Accruals_di" bpmnElement="Accruals">
-        <dc:Bounds x="325" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_PeriodEnd_Split_di" bpmnElement="Flow_PeriodEnd_Split">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="200" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_CloseAP_di" bpmnElement="Flow_Split_CloseAP">
-        <di:waypoint x="250" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_CloseAR_di" bpmnElement="Flow_Split_CloseAR">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="210" />
-        <di:waypoint x="325" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Accruals_di" bpmnElement="Flow_Split_Accruals">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="350" />
-        <di:waypoint x="325" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CloseAP_Join_di" bpmnElement="Flow_CloseAP_Join">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Join_TrialBalance_di" bpmnElement="Flow_Join_TrialBalance">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_TrialBalance_Variance_di" bpmnElement="Flow_TrialBalance_Variance">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="775" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Variance_Material_di" bpmnElement="Flow_Variance_Material">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="950" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Material_Investigate_di" bpmnElement="Flow_Material_Investigate">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Material_Review_di" bpmnElement="Flow_Material_Review">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1425" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Investigate_PostAdjustment_di" bpmnElement="Flow_Investigate_PostAdjustment">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1225" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_PostAdjustment_Review_di" bpmnElement="Flow_PostAdjustment_Review">
-        <di:waypoint x="1325" y="70" />
-        <di:waypoint x="1375" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Review_SignedOff_di" bpmnElement="Flow_Review_SignedOff">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1850" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Late_TellCFO_di" bpmnElement="Flow_Late_TellCFO">
-        <di:waypoint x="1425" y="128" />
-        <di:waypoint x="1425" y="210" />
-        <di:waypoint x="1525" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SignedOff_LockPeriod_di" bpmnElement="Flow_SignedOff_LockPeriod">
-        <di:waypoint x="1900" y="70" />
-        <di:waypoint x="1975" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SignedOff_Investigate_di" bpmnElement="Flow_SignedOff_Investigate">
-        <di:waypoint x="1875" y="95" />
-        <di:waypoint x="1875" y="140" />
-        <di:waypoint x="1125" y="140" />
-        <di:waypoint x="1125" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_LockPeriod_Closed_di" bpmnElement="Flow_LockPeriod_Closed">
-        <di:waypoint x="2075" y="70" />
-        <di:waypoint x="2157" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CloseAR_Join_di" bpmnElement="Flow_CloseAR_Join">
-        <di:waypoint x="425" y="210" />
-        <di:waypoint x="525" y="210" />
-        <di:waypoint x="525" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_TellCFO_LateNoticed_di" bpmnElement="Flow_TellCFO_LateNoticed">
-        <di:waypoint x="1625" y="210" />
-        <di:waypoint x="1707" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Accruals_Join_di" bpmnElement="Flow_Accruals_Join">
-        <di:waypoint x="425" y="350" />
-        <di:waypoint x="525" y="350" />
-        <di:waypoint x="525" y="95" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_MonthEndClose" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2296" height="770" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AccountsPayable_di" bpmnElement="Lane_AccountsPayable" isHorizontal="true"><dc:Bounds x="-23" y="40" width="2266" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AccountsReceivable_di" bpmnElement="Lane_AccountsReceivable" isHorizontal="true"><dc:Bounds x="-23" y="150" width="2266" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="260" width="2266" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Accountant_di" bpmnElement="Lane_Accountant" isHorizontal="true"><dc:Bounds x="-23" y="590" width="2266" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Controller_di" bpmnElement="Lane_Controller" isHorizontal="true"><dc:Bounds x="-23" y="700" width="2266" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PeriodEnd_di" bpmnElement="PeriodEnd"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="200" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CloseAP_di" bpmnElement="CloseAP"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CloseAR_di" bpmnElement="CloseAR"><dc:Bounds x="325" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Accruals_di" bpmnElement="Accruals"><dc:Bounds x="325" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TrialBalance_di" bpmnElement="TrialBalance"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Variance_di" bpmnElement="Variance"><dc:Bounds x="775" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Material_di" bpmnElement="Material" isMarkerVisible="true"><dc:Bounds x="950" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate"><dc:Bounds x="1075" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PostAdjustment_di" bpmnElement="PostAdjustment"><dc:Bounds x="1225" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="1375" y="715" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellCFO_di" bpmnElement="TellCFO"><dc:Bounds x="1525" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LateNoticed_di" bpmnElement="LateNoticed"><dc:Bounds x="1707" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SignedOff_di" bpmnElement="SignedOff" isMarkerVisible="true"><dc:Bounds x="1850" y="730" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LockPeriod_di" bpmnElement="LockPeriod"><dc:Bounds x="1975" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="2157" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Late_di" bpmnElement="Late"><dc:Bounds x="1429" y="777" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PeriodEnd_Split_di" bpmnElement="Flow_PeriodEnd_Split"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_CloseAP_di" bpmnElement="Flow_Split_CloseAP"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_CloseAR_di" bpmnElement="Flow_Split_CloseAR"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Accruals_di" bpmnElement="Flow_Split_Accruals"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="535" /><di:waypoint x="325" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CloseAP_Join_di" bpmnElement="Flow_CloseAP_Join"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CloseAR_Join_di" bpmnElement="Flow_CloseAR_Join"><di:waypoint x="425" y="205" /><di:waypoint x="463" y="205" /><di:waypoint x="463" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accruals_Join_di" bpmnElement="Flow_Accruals_Join"><di:waypoint x="425" y="535" /><di:waypoint x="463" y="535" /><di:waypoint x="463" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_TrialBalance_di" bpmnElement="Flow_Join_TrialBalance"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TrialBalance_Variance_di" bpmnElement="Flow_TrialBalance_Variance"><di:waypoint x="725" y="315" /><di:waypoint x="775" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Variance_Material_di" bpmnElement="Flow_Variance_Material"><di:waypoint x="875" y="315" /><di:waypoint x="950" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Material_Investigate_di" bpmnElement="Flow_Material_Investigate"><di:waypoint x="1000" y="315" /><di:waypoint x="1038" y="315" /><di:waypoint x="1038" y="645" /><di:waypoint x="1075" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Material_Review_di" bpmnElement="Flow_Material_Review"><di:waypoint x="1000" y="315" /><di:waypoint x="1188" y="315" /><di:waypoint x="1188" y="755" /><di:waypoint x="1375" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Investigate_PostAdjustment_di" bpmnElement="Flow_Investigate_PostAdjustment"><di:waypoint x="1175" y="645" /><di:waypoint x="1200" y="645" /><di:waypoint x="1200" y="315" /><di:waypoint x="1225" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PostAdjustment_Review_di" bpmnElement="Flow_PostAdjustment_Review"><di:waypoint x="1325" y="315" /><di:waypoint x="1350" y="315" /><di:waypoint x="1350" y="755" /><di:waypoint x="1375" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_SignedOff_di" bpmnElement="Flow_Review_SignedOff"><di:waypoint x="1475" y="755" /><di:waypoint x="1850" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Late_TellCFO_di" bpmnElement="Flow_Late_TellCFO"><di:waypoint x="1447" y="813" /><di:waypoint x="1447" y="425" /><di:waypoint x="1525" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellCFO_LateNoticed_di" bpmnElement="Flow_TellCFO_LateNoticed"><di:waypoint x="1625" y="425" /><di:waypoint x="1707" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SignedOff_LockPeriod_di" bpmnElement="Flow_SignedOff_LockPeriod"><di:waypoint x="1900" y="755" /><di:waypoint x="1938" y="755" /><di:waypoint x="1938" y="315" /><di:waypoint x="1975" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SignedOff_Investigate_di" bpmnElement="Flow_SignedOff_Investigate"><di:waypoint x="1875" y="780" /><di:waypoint x="1875" y="802" /><di:waypoint x="1125" y="802" /><di:waypoint x="1125" y="685" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LockPeriod_Closed_di" bpmnElement="Flow_LockPeriod_Closed"><di:waypoint x="2075" y="315" /><di:waypoint x="2157" y="315" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

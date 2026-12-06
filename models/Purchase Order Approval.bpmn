@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PurchaseOrderApproval_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Purchase Order Approval" processRef="PurchaseOrderApproval" /></bpmn:collaboration>
   <bpmn:process id="PurchaseOrderApproval" name="Purchase Order Approval" owf:category="Procurement" owf:keywords="purchase order, procurement, approval, spend control, purchase requisition, CFO" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Drafted</bpmn:flowNodeRef><bpmn:flowNodeRef>Band</bpmn:flowNodeRef><bpmn:flowNodeRef>Route</bpmn:flowNodeRef><bpmn:flowNodeRef>Send</bpmn:flowNodeRef><bpmn:flowNodeRef>Sent</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_BudgetHolder" name="Budget Holder"><bpmn:flowNodeRef>Holder</bpmn:flowNodeRef><bpmn:flowNodeRef>HolderSays</bpmn:flowNodeRef><bpmn:flowNodeRef>NeedsCfo</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_CFO" name="CFO"><bpmn:flowNodeRef>Cfo</bpmn:flowNodeRef><bpmn:flowNodeRef>CfoSays</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Requester" name="Requester"><bpmn:flowNodeRef>Change</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A purchase order is approved by spend band: under 1,000 automatically, up to 25,000 by the budget holder, above that by the budget holder and then the CFO; any approver can send it back for changes; an approved order goes to the supplier.</bpmn:documentation>
     <bpmn:startEvent id="Drafted" name="Order drafted"><bpmn:extensionElements><camunda:formData><camunda:formField id="supplier" label="Supplier" type="string" /><camunda:formField id="amount" label="Amount" type="long" /><camunda:formField id="costCentre" label="Cost centre" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:scriptTask id="Band" name="Spend band" scriptFormat="JavaScript"><bpmn:script>const a = Number(data.amount); data.band = a &lt; 1000 ? 'auto' : a &lt;= 25000 ? 'holder' : 'cfo';</bpmn:script></bpmn:scriptTask>
@@ -33,119 +35,40 @@
     <bpmn:sequenceFlow id="Flow_Send_Sent" sourceRef="Send" targetRef="Sent"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_PurchaseOrderApproval">
-    <bpmndi:BPMNPlane id="BPMNPlane_PurchaseOrderApproval" bpmnElement="PurchaseOrderApproval">
-      <bpmndi:BPMNShape id="Drafted_di" bpmnElement="Drafted">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Band_di" bpmnElement="Band">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route" isMarkerVisible="true">
-        <dc:Bounds x="350" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent">
-        <dc:Bounds x="657" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Holder_di" bpmnElement="Holder">
-        <dc:Bounds x="475" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="HolderSays_di" bpmnElement="HolderSays" isMarkerVisible="true">
-        <dc:Bounds x="650" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NeedsCfo_di" bpmnElement="NeedsCfo" isMarkerVisible="true">
-        <dc:Bounds x="800" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Cfo_di" bpmnElement="Cfo">
-        <dc:Bounds x="925" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CfoSays_di" bpmnElement="CfoSays" isMarkerVisible="true">
-        <dc:Bounds x="1100" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected">
-        <dc:Bounds x="1257" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Change_di" bpmnElement="Change">
-        <dc:Bounds x="775" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Drafted_Band_di" bpmnElement="Flow_Drafted_Band">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Band_Route_di" bpmnElement="Flow_Band_Route">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="350" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Route_Send_di" bpmnElement="Flow_Route_Send">
-        <di:waypoint x="400" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Route_Holder_di" bpmnElement="Flow_Route_Holder">
-        <di:waypoint x="375" y="95" />
-        <di:waypoint x="375" y="210" />
-        <di:waypoint x="475" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Send_Sent_di" bpmnElement="Flow_Send_Sent">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="657" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Holder_HolderSays_di" bpmnElement="Flow_Holder_HolderSays">
-        <di:waypoint x="575" y="210" />
-        <di:waypoint x="650" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderSays_NeedsCfo_di" bpmnElement="Flow_HolderSays_NeedsCfo">
-        <di:waypoint x="700" y="210" />
-        <di:waypoint x="800" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderSays_Change_di" bpmnElement="Flow_HolderSays_Change">
-        <di:waypoint x="675" y="235" />
-        <di:waypoint x="675" y="350" />
-        <di:waypoint x="775" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderSays_Rejected_di" bpmnElement="Flow_HolderSays_Rejected">
-        <di:waypoint x="675" y="235" />
-        <di:waypoint x="675" y="280" />
-        <di:waypoint x="1275" y="280" />
-        <di:waypoint x="1275" y="228" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NeedsCfo_Cfo_di" bpmnElement="Flow_NeedsCfo_Cfo">
-        <di:waypoint x="850" y="210" />
-        <di:waypoint x="925" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NeedsCfo_Send_di" bpmnElement="Flow_NeedsCfo_Send">
-        <di:waypoint x="825" y="235" />
-        <di:waypoint x="825" y="280" />
-        <di:waypoint x="525" y="280" />
-        <di:waypoint x="525" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Cfo_CfoSays_di" bpmnElement="Flow_Cfo_CfoSays">
-        <di:waypoint x="1025" y="210" />
-        <di:waypoint x="1100" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CfoSays_Send_di" bpmnElement="Flow_CfoSays_Send">
-        <di:waypoint x="1125" y="235" />
-        <di:waypoint x="1125" y="280" />
-        <di:waypoint x="525" y="280" />
-        <di:waypoint x="525" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CfoSays_Change_di" bpmnElement="Flow_CfoSays_Change">
-        <di:waypoint x="1125" y="185" />
-        <di:waypoint x="1125" y="140" />
-        <di:waypoint x="825" y="140" />
-        <di:waypoint x="825" y="310" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CfoSays_Rejected_di" bpmnElement="Flow_CfoSays_Rejected">
-        <di:waypoint x="1150" y="210" />
-        <di:waypoint x="1257" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Change_Band_di" bpmnElement="Flow_Change_Band">
-        <di:waypoint x="825" y="390" />
-        <di:waypoint x="825" y="420" />
-        <di:waypoint x="225" y="420" />
-        <di:waypoint x="225" y="110" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_PurchaseOrderApproval" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1396" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_BudgetHolder_di" bpmnElement="Lane_BudgetHolder" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CFO_di" bpmnElement="Lane_CFO" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Requester_di" bpmnElement="Lane_Requester" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1366" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Drafted_di" bpmnElement="Drafted"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Band_di" bpmnElement="Band"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Holder_di" bpmnElement="Holder"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HolderSays_di" bpmnElement="HolderSays" isMarkerVisible="true"><dc:Bounds x="650" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NeedsCfo_di" bpmnElement="NeedsCfo" isMarkerVisible="true"><dc:Bounds x="800" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cfo_di" bpmnElement="Cfo"><dc:Bounds x="925" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CfoSays_di" bpmnElement="CfoSays" isMarkerVisible="true"><dc:Bounds x="1100" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Change_di" bpmnElement="Change"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1257" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Send_di" bpmnElement="Send"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent"><dc:Bounds x="657" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Drafted_Band_di" bpmnElement="Flow_Drafted_Band"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Band_Route_di" bpmnElement="Flow_Band_Route"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_Send_di" bpmnElement="Flow_Route_Send"><di:waypoint x="400" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_Holder_di" bpmnElement="Flow_Route_Holder"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="205" /><di:waypoint x="475" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Holder_HolderSays_di" bpmnElement="Flow_Holder_HolderSays"><di:waypoint x="575" y="205" /><di:waypoint x="650" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderSays_NeedsCfo_di" bpmnElement="Flow_HolderSays_NeedsCfo"><di:waypoint x="700" y="205" /><di:waypoint x="800" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderSays_Change_di" bpmnElement="Flow_HolderSays_Change"><di:waypoint x="700" y="205" /><di:waypoint x="738" y="205" /><di:waypoint x="738" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderSays_Rejected_di" bpmnElement="Flow_HolderSays_Rejected"><di:waypoint x="700" y="205" /><di:waypoint x="1257" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NeedsCfo_Cfo_di" bpmnElement="Flow_NeedsCfo_Cfo"><di:waypoint x="850" y="205" /><di:waypoint x="888" y="205" /><di:waypoint x="888" y="315" /><di:waypoint x="925" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NeedsCfo_Send_di" bpmnElement="Flow_NeedsCfo_Send"><di:waypoint x="825" y="230" /><di:waypoint x="825" y="252" /><di:waypoint x="525" y="252" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cfo_CfoSays_di" bpmnElement="Flow_Cfo_CfoSays"><di:waypoint x="1025" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CfoSays_Send_di" bpmnElement="Flow_CfoSays_Send"><di:waypoint x="1125" y="340" /><di:waypoint x="1125" y="362" /><di:waypoint x="525" y="362" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CfoSays_Change_di" bpmnElement="Flow_CfoSays_Change"><di:waypoint x="1125" y="340" /><di:waypoint x="1125" y="487" /><di:waypoint x="825" y="487" /><di:waypoint x="825" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CfoSays_Rejected_di" bpmnElement="Flow_CfoSays_Rejected"><di:waypoint x="1150" y="315" /><di:waypoint x="1204" y="315" /><di:waypoint x="1204" y="205" /><di:waypoint x="1257" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Change_Band_di" bpmnElement="Flow_Change_Band"><di:waypoint x="825" y="465" /><di:waypoint x="825" y="487" /><di:waypoint x="225" y="487" /><di:waypoint x="225" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Send_Sent_di" bpmnElement="Flow_Send_Sent"><di:waypoint x="575" y="95" /><di:waypoint x="657" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="HiringPipeline_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Hiring Pipeline" processRef="HiringPipeline" /></bpmn:collaboration>
   <bpmn:process id="HiringPipeline" name="Hiring Pipeline" owf:category="HR" owf:keywords="recruitment, hiring, interviews, job offer, candidates, HR" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>VacancyOpened</bpmn:flowNodeRef><bpmn:flowNodeRef>HasHeadcount</bpmn:flowNodeRef><bpmn:flowNodeRef>Advertise</bpmn:flowNodeRef><bpmn:flowNodeRef>MakeOffer</bpmn:flowNodeRef><bpmn:flowNodeRef>CreateEmployee</bpmn:flowNodeRef><bpmn:flowNodeRef>Hired</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Finance" name="Finance"><bpmn:flowNodeRef>GetHeadcount</bpmn:flowNodeRef><bpmn:flowNodeRef>Granted</bpmn:flowNodeRef><bpmn:flowNodeRef>Cancelled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Recruiter" name="Recruiter"><bpmn:flowNodeRef>Screen</bpmn:flowNodeRef><bpmn:flowNodeRef>AnyShortlisted</bpmn:flowNodeRef><bpmn:flowNodeRef>AwaitAnswer</bpmn:flowNodeRef><bpmn:flowNodeRef>Lapsed</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_HiringManager" name="Hiring Manager"><bpmn:flowNodeRef>Interview</bpmn:flowNodeRef><bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef><bpmn:flowNodeRef>NoHire</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created.</bpmn:documentation>
     <bpmn:startEvent id="VacancyOpened" name="Vacancy opened"><bpmn:extensionElements><camunda:formData><camunda:formField id="role" label="Role" type="string" /><camunda:formField id="headcountApproved" label="Headcount approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:exclusiveGateway id="HasHeadcount" name="Headcount approved?" default="Flow_HasHeadcount_GetHeadcount" />
@@ -41,144 +43,48 @@
     <bpmn:sequenceFlow id="Flow_CreateEmployee_Hired" sourceRef="CreateEmployee" targetRef="Hired"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_HiringPipeline">
-    <bpmndi:BPMNPlane id="BPMNPlane_HiringPipeline" bpmnElement="HiringPipeline">
-      <bpmndi:BPMNShape id="VacancyOpened_di" bpmnElement="VacancyOpened">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="HasHeadcount_di" bpmnElement="HasHeadcount" isMarkerVisible="true">
-        <dc:Bounds x="200" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Advertise_di" bpmnElement="Advertise">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Screen_di" bpmnElement="Screen">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="AnyShortlisted_di" bpmnElement="AnyShortlisted" isMarkerVisible="true">
-        <dc:Bounds x="650" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Interview_di" bpmnElement="Interview">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="MakeOffer_di" bpmnElement="MakeOffer">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="AwaitAnswer_di" bpmnElement="AwaitAnswer">
-        <dc:Bounds x="1225" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lapsed_di" bpmnElement="Lapsed">
-        <dc:Bounds x="1257" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true">
-        <dc:Bounds x="1400" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CreateEmployee_di" bpmnElement="CreateEmployee">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Hired_di" bpmnElement="Hired">
-        <dc:Bounds x="1707" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="GetHeadcount_di" bpmnElement="GetHeadcount">
-        <dc:Bounds x="325" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Granted_di" bpmnElement="Granted" isMarkerVisible="true">
-        <dc:Bounds x="500" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled">
-        <dc:Bounds x="657" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NoHire_di" bpmnElement="NoHire">
-        <dc:Bounds x="1107" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_VacancyOpened_HasHeadcount_di" bpmnElement="Flow_VacancyOpened_HasHeadcount">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="200" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HasHeadcount_Advertise_di" bpmnElement="Flow_HasHeadcount_Advertise">
-        <di:waypoint x="250" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HasHeadcount_GetHeadcount_di" bpmnElement="Flow_HasHeadcount_GetHeadcount">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="210" />
-        <di:waypoint x="325" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Advertise_Screen_di" bpmnElement="Flow_Advertise_Screen">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Screen_AnyShortlisted_di" bpmnElement="Flow_Screen_AnyShortlisted">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="650" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_AnyShortlisted_Interview_di" bpmnElement="Flow_AnyShortlisted_Interview">
-        <di:waypoint x="700" y="70" />
-        <di:waypoint x="775" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_AnyShortlisted_Advertise_di" bpmnElement="Flow_AnyShortlisted_Advertise">
-        <di:waypoint x="675" y="95" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="375" y="140" />
-        <di:waypoint x="375" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Interview_Outcome_di" bpmnElement="Flow_Interview_Outcome">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="950" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Outcome_MakeOffer_di" bpmnElement="Flow_Outcome_MakeOffer">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Outcome_NoHire_di" bpmnElement="Flow_Outcome_NoHire">
-        <di:waypoint x="975" y="95" />
-        <di:waypoint x="975" y="210" />
-        <di:waypoint x="1107" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_MakeOffer_AwaitAnswer_di" bpmnElement="Flow_MakeOffer_AwaitAnswer">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1225" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_AwaitAnswer_Accepted_di" bpmnElement="Flow_AwaitAnswer_Accepted">
-        <di:waypoint x="1325" y="70" />
-        <di:waypoint x="1400" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Lapsed_Interview_di" bpmnElement="Flow_Lapsed_Interview">
-        <di:waypoint x="1275" y="128" />
-        <di:waypoint x="1275" y="140" />
-        <di:waypoint x="825" y="140" />
-        <di:waypoint x="825" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Accepted_CreateEmployee_di" bpmnElement="Flow_Accepted_CreateEmployee">
-        <di:waypoint x="1450" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Accepted_Interview_di" bpmnElement="Flow_Accepted_Interview">
-        <di:waypoint x="1425" y="95" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="825" y="140" />
-        <di:waypoint x="825" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CreateEmployee_Hired_di" bpmnElement="Flow_CreateEmployee_Hired">
-        <di:waypoint x="1625" y="70" />
-        <di:waypoint x="1707" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_GetHeadcount_Granted_di" bpmnElement="Flow_GetHeadcount_Granted">
-        <di:waypoint x="425" y="210" />
-        <di:waypoint x="500" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Granted_Advertise_di" bpmnElement="Flow_Granted_Advertise">
-        <di:waypoint x="525" y="235" />
-        <di:waypoint x="525" y="280" />
-        <di:waypoint x="375" y="280" />
-        <di:waypoint x="375" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Granted_Cancelled_di" bpmnElement="Flow_Granted_Cancelled">
-        <di:waypoint x="550" y="210" />
-        <di:waypoint x="657" y="210" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_HiringPipeline" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1846" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1816" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1816" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Recruiter_di" bpmnElement="Lane_Recruiter" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1816" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HiringManager_di" bpmnElement="Lane_HiringManager" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1816" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="VacancyOpened_di" bpmnElement="VacancyOpened"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HasHeadcount_di" bpmnElement="HasHeadcount" isMarkerVisible="true"><dc:Bounds x="200" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GetHeadcount_di" bpmnElement="GetHeadcount"><dc:Bounds x="325" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Granted_di" bpmnElement="Granted" isMarkerVisible="true"><dc:Bounds x="500" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled"><dc:Bounds x="657" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Advertise_di" bpmnElement="Advertise"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Screen_di" bpmnElement="Screen"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AnyShortlisted_di" bpmnElement="AnyShortlisted" isMarkerVisible="true"><dc:Bounds x="650" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Interview_di" bpmnElement="Interview"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome" isMarkerVisible="true"><dc:Bounds x="950" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoHire_di" bpmnElement="NoHire"><dc:Bounds x="1107" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MakeOffer_di" bpmnElement="MakeOffer"><dc:Bounds x="1075" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AwaitAnswer_di" bpmnElement="AwaitAnswer"><dc:Bounds x="1225" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true"><dc:Bounds x="1400" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CreateEmployee_di" bpmnElement="CreateEmployee"><dc:Bounds x="1525" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hired_di" bpmnElement="Hired"><dc:Bounds x="1707" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lapsed_di" bpmnElement="Lapsed"><dc:Bounds x="1279" y="337" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_VacancyOpened_HasHeadcount_di" bpmnElement="Flow_VacancyOpened_HasHeadcount"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HasHeadcount_Advertise_di" bpmnElement="Flow_HasHeadcount_Advertise"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HasHeadcount_GetHeadcount_di" bpmnElement="Flow_HasHeadcount_GetHeadcount"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GetHeadcount_Granted_di" bpmnElement="Flow_GetHeadcount_Granted"><di:waypoint x="425" y="205" /><di:waypoint x="500" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Granted_Advertise_di" bpmnElement="Flow_Granted_Advertise"><di:waypoint x="525" y="230" /><di:waypoint x="525" y="252" /><di:waypoint x="375" y="252" /><di:waypoint x="375" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Granted_Cancelled_di" bpmnElement="Flow_Granted_Cancelled"><di:waypoint x="550" y="205" /><di:waypoint x="657" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Advertise_Screen_di" bpmnElement="Flow_Advertise_Screen"><di:waypoint x="425" y="95" /><di:waypoint x="450" y="95" /><di:waypoint x="450" y="315" /><di:waypoint x="475" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Screen_AnyShortlisted_di" bpmnElement="Flow_Screen_AnyShortlisted"><di:waypoint x="575" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AnyShortlisted_Interview_di" bpmnElement="Flow_AnyShortlisted_Interview"><di:waypoint x="700" y="315" /><di:waypoint x="738" y="315" /><di:waypoint x="738" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AnyShortlisted_Advertise_di" bpmnElement="Flow_AnyShortlisted_Advertise"><di:waypoint x="675" y="340" /><di:waypoint x="675" y="362" /><di:waypoint x="375" y="362" /><di:waypoint x="375" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Interview_Outcome_di" bpmnElement="Flow_Interview_Outcome"><di:waypoint x="875" y="425" /><di:waypoint x="950" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_MakeOffer_di" bpmnElement="Flow_Outcome_MakeOffer"><di:waypoint x="1000" y="425" /><di:waypoint x="1038" y="425" /><di:waypoint x="1038" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_NoHire_di" bpmnElement="Flow_Outcome_NoHire"><di:waypoint x="1000" y="425" /><di:waypoint x="1054" y="425" /><di:waypoint x="1054" y="535" /><di:waypoint x="1107" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MakeOffer_AwaitAnswer_di" bpmnElement="Flow_MakeOffer_AwaitAnswer"><di:waypoint x="1175" y="95" /><di:waypoint x="1200" y="95" /><di:waypoint x="1200" y="315" /><di:waypoint x="1225" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AwaitAnswer_Accepted_di" bpmnElement="Flow_AwaitAnswer_Accepted"><di:waypoint x="1325" y="315" /><di:waypoint x="1400" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Lapsed_Interview_di" bpmnElement="Flow_Lapsed_Interview"><di:waypoint x="1297" y="373" /><di:waypoint x="1297" y="403" /><di:waypoint x="825" y="403" /><di:waypoint x="825" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accepted_CreateEmployee_di" bpmnElement="Flow_Accepted_CreateEmployee"><di:waypoint x="1450" y="315" /><di:waypoint x="1488" y="315" /><di:waypoint x="1488" y="95" /><di:waypoint x="1525" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accepted_Interview_di" bpmnElement="Flow_Accepted_Interview"><di:waypoint x="1425" y="340" /><di:waypoint x="1425" y="487" /><di:waypoint x="825" y="487" /><di:waypoint x="825" y="465" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CreateEmployee_Hired_di" bpmnElement="Flow_CreateEmployee_Hired"><di:waypoint x="1625" y="95" /><di:waypoint x="1707" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

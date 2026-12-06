@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ProposalResponse_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Proposal Response" processRef="ProposalResponse" /></bpmn:collaboration>
   <bpmn:process id="ProposalResponse" name="Proposal Response" owf:category="Sales" owf:keywords="RFP, proposal, bid, sales, go no-go, sign-off" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_BidManager" name="Bid Manager"><bpmn:flowNodeRef>RfpIn</bpmn:flowNodeRef><bpmn:flowNodeRef>GoNoGo</bpmn:flowNodeRef><bpmn:flowNodeRef>Go</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Assemble</bpmn:flowNodeRef><bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef><bpmn:flowNodeRef>Won</bpmn:flowNodeRef><bpmn:flowNodeRef>LostEnd</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Decline</bpmn:flowNodeRef><bpmn:flowNodeRef>Declined</bpmn:flowNodeRef><bpmn:flowNodeRef>Submit</bpmn:flowNodeRef><bpmn:flowNodeRef>Contract</bpmn:flowNodeRef><bpmn:flowNodeRef>WonEnd</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SolutionsEngineer" name="Solutions Engineer"><bpmn:flowNodeRef>Solution</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Finance" name="Finance"><bpmn:flowNodeRef>Pricing</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Legal" name="Legal"><bpmn:flowNodeRef>Terms</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Executive" name="Executive"><bpmn:flowNodeRef>SignOff</bpmn:flowNodeRef><bpmn:flowNodeRef>Deadline</bpmn:flowNodeRef><bpmn:flowNodeRef>Missed</bpmn:flowNodeRef><bpmn:flowNodeRef>Signed</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A request for proposal is assessed for go or no-go; on go, the solution, the pricing and the legal review are written in parallel, the bid manager assembles them, an executive signs off before the deadline, and the outcome is recorded when the buyer decides.</bpmn:documentation>
     <bpmn:startEvent id="RfpIn" name="RFP received"><bpmn:extensionElements><camunda:formData><camunda:formField id="buyer" label="Buyer" type="string" /><camunda:formField id="value" label="Value" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:userTask id="GoNoGo" name="Go or no-go" camunda:candidateGroups="BidManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="go" label="Go" type="boolean" /><camunda:formField id="winChance" label="Win chance %" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
@@ -48,175 +50,57 @@
     <bpmn:sequenceFlow id="Flow_Contract_WonEnd" sourceRef="Contract" targetRef="WonEnd"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ProposalResponse">
-    <bpmndi:BPMNPlane id="BPMNPlane_ProposalResponse" bpmnElement="ProposalResponse">
-      <bpmndi:BPMNShape id="RfpIn_di" bpmnElement="RfpIn">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="GoNoGo_di" bpmnElement="GoNoGo">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Go_di" bpmnElement="Go" isMarkerVisible="true">
-        <dc:Bounds x="350" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Solution_di" bpmnElement="Solution">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
-        <dc:Bounds x="800" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Assemble_di" bpmnElement="Assemble">
-        <dc:Bounds x="925" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SignOff_di" bpmnElement="SignOff">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Deadline_di" bpmnElement="Deadline">
-        <dc:Bounds x="1107" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Signed_di" bpmnElement="Signed" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit">
-        <dc:Bounds x="1375" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won" isMarkerVisible="true">
-        <dc:Bounds x="1700" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Contract_di" bpmnElement="Contract">
-        <dc:Bounds x="1825" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="WonEnd_di" bpmnElement="WonEnd">
-        <dc:Bounds x="2007" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Decline_di" bpmnElement="Decline">
-        <dc:Bounds x="475" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
-        <dc:Bounds x="657" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Pricing_di" bpmnElement="Pricing">
-        <dc:Bounds x="775" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Missed_di" bpmnElement="Missed">
-        <dc:Bounds x="1407" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="LostEnd_di" bpmnElement="LostEnd">
-        <dc:Bounds x="2007" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Terms_di" bpmnElement="Terms">
-        <dc:Bounds x="625" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_RfpIn_GoNoGo_di" bpmnElement="Flow_RfpIn_GoNoGo">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_GoNoGo_Go_di" bpmnElement="Flow_GoNoGo_Go">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="350" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Go_Split_di" bpmnElement="Flow_Go_Split">
-        <di:waypoint x="400" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Go_Decline_di" bpmnElement="Flow_Go_Decline">
-        <di:waypoint x="375" y="95" />
-        <di:waypoint x="375" y="210" />
-        <di:waypoint x="475" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Solution_di" bpmnElement="Flow_Split_Solution">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Pricing_di" bpmnElement="Flow_Split_Pricing">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="600" y="70" />
-        <di:waypoint x="600" y="140" />
-        <di:waypoint x="750" y="140" />
-        <di:waypoint x="750" y="210" />
-        <di:waypoint x="775" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Terms_di" bpmnElement="Flow_Split_Terms">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="600" y="70" />
-        <di:waypoint x="600" y="280" />
-        <di:waypoint x="600" y="280" />
-        <di:waypoint x="600" y="350" />
-        <di:waypoint x="625" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Solution_Join_di" bpmnElement="Flow_Solution_Join">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="800" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Join_Assemble_di" bpmnElement="Flow_Join_Assemble">
-        <di:waypoint x="850" y="70" />
-        <di:waypoint x="925" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Assemble_SignOff_di" bpmnElement="Flow_Assemble_SignOff">
-        <di:waypoint x="1025" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SignOff_Signed_di" bpmnElement="Flow_SignOff_Signed">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1250" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Deadline_Missed_di" bpmnElement="Flow_Deadline_Missed">
-        <di:waypoint x="1125" y="128" />
-        <di:waypoint x="1125" y="210" />
-        <di:waypoint x="1407" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Signed_Submit_di" bpmnElement="Flow_Signed_Submit">
-        <di:waypoint x="1300" y="70" />
-        <di:waypoint x="1375" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Signed_Assemble_di" bpmnElement="Flow_Signed_Assemble">
-        <di:waypoint x="1275" y="95" />
-        <di:waypoint x="1275" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Submit_Outcome_di" bpmnElement="Flow_Submit_Outcome">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Outcome_Won_di" bpmnElement="Flow_Outcome_Won">
-        <di:waypoint x="1625" y="70" />
-        <di:waypoint x="1700" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Won_Contract_di" bpmnElement="Flow_Won_Contract">
-        <di:waypoint x="1750" y="70" />
-        <di:waypoint x="1825" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Won_LostEnd_di" bpmnElement="Flow_Won_LostEnd">
-        <di:waypoint x="1725" y="95" />
-        <di:waypoint x="1725" y="210" />
-        <di:waypoint x="2007" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Contract_WonEnd_di" bpmnElement="Flow_Contract_WonEnd">
-        <di:waypoint x="1925" y="70" />
-        <di:waypoint x="2007" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decline_Declined_di" bpmnElement="Flow_Decline_Declined">
-        <di:waypoint x="575" y="210" />
-        <di:waypoint x="657" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Pricing_Join_di" bpmnElement="Flow_Pricing_Join">
-        <di:waypoint x="825" y="170" />
-        <di:waypoint x="825" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Terms_Join_di" bpmnElement="Flow_Terms_Join">
-        <di:waypoint x="725" y="350" />
-        <di:waypoint x="750" y="350" />
-        <di:waypoint x="750" y="140" />
-        <di:waypoint x="750" y="140" />
-        <di:waypoint x="750" y="70" />
-        <di:waypoint x="800" y="70" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_ProposalResponse" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2146" height="990" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_BidManager_di" bpmnElement="Lane_BidManager" isHorizontal="true"><dc:Bounds x="-23" y="40" width="2116" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="260" width="2116" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SolutionsEngineer_di" bpmnElement="Lane_SolutionsEngineer" isHorizontal="true"><dc:Bounds x="-23" y="480" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true"><dc:Bounds x="-23" y="590" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Legal_di" bpmnElement="Lane_Legal" isHorizontal="true"><dc:Bounds x="-23" y="700" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Executive_di" bpmnElement="Lane_Executive" isHorizontal="true"><dc:Bounds x="-23" y="810" width="2116" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RfpIn_di" bpmnElement="RfpIn"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GoNoGo_di" bpmnElement="GoNoGo"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Go_di" bpmnElement="Go" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decline_di" bpmnElement="Decline"><dc:Bounds x="475" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined"><dc:Bounds x="657" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Solution_di" bpmnElement="Solution"><dc:Bounds x="625" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pricing_di" bpmnElement="Pricing"><dc:Bounds x="775" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Terms_di" bpmnElement="Terms"><dc:Bounds x="625" y="715" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join"><dc:Bounds x="800" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Assemble_di" bpmnElement="Assemble"><dc:Bounds x="925" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SignOff_di" bpmnElement="SignOff"><dc:Bounds x="1075" y="825" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Missed_di" bpmnElement="Missed"><dc:Bounds x="1407" y="957" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Signed_di" bpmnElement="Signed" isMarkerVisible="true"><dc:Bounds x="1250" y="840" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit"><dc:Bounds x="1375" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Outcome_di" bpmnElement="Outcome"><dc:Bounds x="1525" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won" isMarkerVisible="true"><dc:Bounds x="1700" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contract_di" bpmnElement="Contract"><dc:Bounds x="1825" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WonEnd_di" bpmnElement="WonEnd"><dc:Bounds x="2007" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LostEnd_di" bpmnElement="LostEnd"><dc:Bounds x="2007" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deadline_di" bpmnElement="Deadline"><dc:Bounds x="1129" y="887" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_RfpIn_GoNoGo_di" bpmnElement="Flow_RfpIn_GoNoGo"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GoNoGo_Go_di" bpmnElement="Flow_GoNoGo_Go"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Go_Split_di" bpmnElement="Flow_Go_Split"><di:waypoint x="400" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Go_Decline_di" bpmnElement="Flow_Go_Decline"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="425" /><di:waypoint x="475" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decline_Declined_di" bpmnElement="Flow_Decline_Declined"><di:waypoint x="575" y="425" /><di:waypoint x="657" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Solution_di" bpmnElement="Flow_Split_Solution"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="535" /><di:waypoint x="625" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Pricing_di" bpmnElement="Flow_Split_Pricing"><di:waypoint x="550" y="95" /><di:waypoint x="663" y="95" /><di:waypoint x="663" y="645" /><di:waypoint x="775" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Terms_di" bpmnElement="Flow_Split_Terms"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="755" /><di:waypoint x="625" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Solution_Join_di" bpmnElement="Flow_Solution_Join"><di:waypoint x="725" y="535" /><di:waypoint x="800" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Pricing_Join_di" bpmnElement="Flow_Pricing_Join"><di:waypoint x="825" y="685" /><di:waypoint x="825" y="707" /><di:waypoint x="825" y="707" /><di:waypoint x="825" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Terms_Join_di" bpmnElement="Flow_Terms_Join"><di:waypoint x="725" y="755" /><di:waypoint x="763" y="755" /><di:waypoint x="763" y="535" /><di:waypoint x="800" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Assemble_di" bpmnElement="Flow_Join_Assemble"><di:waypoint x="850" y="535" /><di:waypoint x="888" y="535" /><di:waypoint x="888" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Assemble_SignOff_di" bpmnElement="Flow_Assemble_SignOff"><di:waypoint x="1025" y="95" /><di:waypoint x="1050" y="95" /><di:waypoint x="1050" y="865" /><di:waypoint x="1075" y="865" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Deadline_Missed_di" bpmnElement="Flow_Deadline_Missed"><di:waypoint x="1147" y="923" /><di:waypoint x="1147" y="975" /><di:waypoint x="1407" y="975" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SignOff_Signed_di" bpmnElement="Flow_SignOff_Signed"><di:waypoint x="1175" y="865" /><di:waypoint x="1250" y="865" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Submit_di" bpmnElement="Flow_Signed_Submit"><di:waypoint x="1300" y="865" /><di:waypoint x="1338" y="865" /><di:waypoint x="1338" y="315" /><di:waypoint x="1375" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Signed_Assemble_di" bpmnElement="Flow_Signed_Assemble"><di:waypoint x="1275" y="890" /><di:waypoint x="1275" y="912" /><di:waypoint x="975" y="912" /><di:waypoint x="975" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Submit_Outcome_di" bpmnElement="Flow_Submit_Outcome"><di:waypoint x="1475" y="315" /><di:waypoint x="1500" y="315" /><di:waypoint x="1500" y="95" /><di:waypoint x="1525" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Outcome_Won_di" bpmnElement="Flow_Outcome_Won"><di:waypoint x="1625" y="95" /><di:waypoint x="1700" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Won_Contract_di" bpmnElement="Flow_Won_Contract"><di:waypoint x="1750" y="95" /><di:waypoint x="1788" y="95" /><di:waypoint x="1788" y="315" /><di:waypoint x="1825" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Won_LostEnd_di" bpmnElement="Flow_Won_LostEnd"><di:waypoint x="1750" y="95" /><di:waypoint x="1879" y="95" /><di:waypoint x="1879" y="205" /><di:waypoint x="2007" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contract_WonEnd_di" bpmnElement="Flow_Contract_WonEnd"><di:waypoint x="1925" y="315" /><di:waypoint x="2007" y="315" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

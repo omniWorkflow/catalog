@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="AnnualPerformanceReview_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Annual Performance Review" processRef="AnnualPerformanceReview" /></bpmn:collaboration>
   <bpmn:process id="AnnualPerformanceReview" name="Annual Performance Review" owf:category="HR" owf:keywords="performance review, appraisal, goals, HR, calibration, feedback" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Employee" name="Employee"><bpmn:flowNodeRef>CycleOpened</bpmn:flowNodeRef><bpmn:flowNodeRef>SelfAssess</bpmn:flowNodeRef><bpmn:flowNodeRef>Reminder</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Remind</bpmn:flowNodeRef><bpmn:flowNodeRef>Reminded</bpmn:flowNodeRef><bpmn:flowNodeRef>Gap</bpmn:flowNodeRef><bpmn:flowNodeRef>BigGap</bpmn:flowNodeRef><bpmn:flowNodeRef>Record</bpmn:flowNodeRef><bpmn:flowNodeRef>Reviewed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>ManagerRates</bpmn:flowNodeRef><bpmn:flowNodeRef>Meeting</bpmn:flowNodeRef><bpmn:flowNodeRef>Low</bpmn:flowNodeRef><bpmn:flowNodeRef>ImprovementPlan</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_HR" name="HR"><bpmn:flowNodeRef>Calibrate</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>The yearly review: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.</bpmn:documentation>
     <bpmn:startEvent id="CycleOpened" name="Review cycle opened"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="year" label="Year" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:userTask id="SelfAssess" name="Assess yourself" camunda:candidateGroups="Employee"><bpmn:extensionElements><camunda:formData><camunda:formField id="selfRating" label="Your rating (1-5)" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
@@ -33,110 +35,40 @@
     <bpmn:sequenceFlow id="Flow_Record_Reviewed" sourceRef="Record" targetRef="Reviewed"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_AnnualPerformanceReview">
-    <bpmndi:BPMNPlane id="BPMNPlane_AnnualPerformanceReview" bpmnElement="AnnualPerformanceReview">
-      <bpmndi:BPMNShape id="CycleOpened_di" bpmnElement="CycleOpened">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SelfAssess_di" bpmnElement="SelfAssess">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Reminder_di" bpmnElement="Reminder">
-        <dc:Bounds x="207" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ManagerRates_di" bpmnElement="ManagerRates">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gap_di" bpmnElement="Gap">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BigGap_di" bpmnElement="BigGap" isMarkerVisible="true">
-        <dc:Bounds x="650" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Calibrate_di" bpmnElement="Calibrate">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Meeting_di" bpmnElement="Meeting">
-        <dc:Bounds x="925" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Low_di" bpmnElement="Low" isMarkerVisible="true">
-        <dc:Bounds x="1100" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ImprovementPlan_di" bpmnElement="ImprovementPlan">
-        <dc:Bounds x="1225" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record">
-        <dc:Bounds x="1375" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed">
-        <dc:Bounds x="1557" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Remind_di" bpmnElement="Remind">
-        <dc:Bounds x="325" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Reminded_di" bpmnElement="Reminded">
-        <dc:Bounds x="507" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_CycleOpened_SelfAssess_di" bpmnElement="Flow_CycleOpened_SelfAssess">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SelfAssess_ManagerRates_di" bpmnElement="Flow_SelfAssess_ManagerRates">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Reminder_Remind_di" bpmnElement="Flow_Reminder_Remind">
-        <di:waypoint x="225" y="128" />
-        <di:waypoint x="225" y="210" />
-        <di:waypoint x="325" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ManagerRates_Gap_di" bpmnElement="Flow_ManagerRates_Gap">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Gap_BigGap_di" bpmnElement="Flow_Gap_BigGap">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="650" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_BigGap_Calibrate_di" bpmnElement="Flow_BigGap_Calibrate">
-        <di:waypoint x="700" y="70" />
-        <di:waypoint x="775" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_BigGap_Meeting_di" bpmnElement="Flow_BigGap_Meeting">
-        <di:waypoint x="675" y="95" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Calibrate_Meeting_di" bpmnElement="Flow_Calibrate_Meeting">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="925" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Meeting_Low_di" bpmnElement="Flow_Meeting_Low">
-        <di:waypoint x="1025" y="70" />
-        <di:waypoint x="1100" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Low_ImprovementPlan_di" bpmnElement="Flow_Low_ImprovementPlan">
-        <di:waypoint x="1150" y="70" />
-        <di:waypoint x="1225" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Low_Record_di" bpmnElement="Flow_Low_Record">
-        <di:waypoint x="1125" y="95" />
-        <di:waypoint x="1125" y="140" />
-        <di:waypoint x="1425" y="140" />
-        <di:waypoint x="1425" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ImprovementPlan_Record_di" bpmnElement="Flow_ImprovementPlan_Record">
-        <di:waypoint x="1325" y="70" />
-        <di:waypoint x="1375" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Record_Reviewed_di" bpmnElement="Flow_Record_Reviewed">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1557" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Remind_Reminded_di" bpmnElement="Flow_Remind_Reminded">
-        <di:waypoint x="425" y="210" />
-        <di:waypoint x="507" y="210" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_AnnualPerformanceReview" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Employee_di" bpmnElement="Lane_Employee" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1666" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CycleOpened_di" bpmnElement="CycleOpened"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SelfAssess_di" bpmnElement="SelfAssess"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Remind_di" bpmnElement="Remind"><dc:Bounds x="325" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reminded_di" bpmnElement="Reminded"><dc:Bounds x="507" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerRates_di" bpmnElement="ManagerRates"><dc:Bounds x="325" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gap_di" bpmnElement="Gap"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BigGap_di" bpmnElement="BigGap" isMarkerVisible="true"><dc:Bounds x="650" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Calibrate_di" bpmnElement="Calibrate"><dc:Bounds x="775" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Meeting_di" bpmnElement="Meeting"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Low_di" bpmnElement="Low" isMarkerVisible="true"><dc:Bounds x="1100" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ImprovementPlan_di" bpmnElement="ImprovementPlan"><dc:Bounds x="1225" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record"><dc:Bounds x="1375" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed"><dc:Bounds x="1557" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reminder_di" bpmnElement="Reminder"><dc:Bounds x="229" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_CycleOpened_SelfAssess_di" bpmnElement="Flow_CycleOpened_SelfAssess"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reminder_Remind_di" bpmnElement="Flow_Reminder_Remind"><di:waypoint x="247" y="153" /><di:waypoint x="247" y="315" /><di:waypoint x="325" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Remind_Reminded_di" bpmnElement="Flow_Remind_Reminded"><di:waypoint x="425" y="315" /><di:waypoint x="507" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SelfAssess_ManagerRates_di" bpmnElement="Flow_SelfAssess_ManagerRates"><di:waypoint x="275" y="95" /><di:waypoint x="300" y="95" /><di:waypoint x="300" y="425" /><di:waypoint x="325" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerRates_Gap_di" bpmnElement="Flow_ManagerRates_Gap"><di:waypoint x="425" y="425" /><di:waypoint x="450" y="425" /><di:waypoint x="450" y="205" /><di:waypoint x="475" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gap_BigGap_di" bpmnElement="Flow_Gap_BigGap"><di:waypoint x="575" y="205" /><di:waypoint x="650" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BigGap_Calibrate_di" bpmnElement="Flow_BigGap_Calibrate"><di:waypoint x="700" y="205" /><di:waypoint x="738" y="205" /><di:waypoint x="738" y="535" /><di:waypoint x="775" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BigGap_Meeting_di" bpmnElement="Flow_BigGap_Meeting"><di:waypoint x="700" y="205" /><di:waypoint x="813" y="205" /><di:waypoint x="813" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Calibrate_Meeting_di" bpmnElement="Flow_Calibrate_Meeting"><di:waypoint x="875" y="535" /><di:waypoint x="900" y="535" /><di:waypoint x="900" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Meeting_Low_di" bpmnElement="Flow_Meeting_Low"><di:waypoint x="1025" y="425" /><di:waypoint x="1100" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Low_ImprovementPlan_di" bpmnElement="Flow_Low_ImprovementPlan"><di:waypoint x="1150" y="425" /><di:waypoint x="1225" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Low_Record_di" bpmnElement="Flow_Low_Record"><di:waypoint x="1150" y="425" /><di:waypoint x="1263" y="425" /><di:waypoint x="1263" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ImprovementPlan_Record_di" bpmnElement="Flow_ImprovementPlan_Record"><di:waypoint x="1325" y="425" /><di:waypoint x="1350" y="425" /><di:waypoint x="1350" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Record_Reviewed_di" bpmnElement="Flow_Record_Reviewed"><di:waypoint x="1475" y="205" /><di:waypoint x="1557" y="205" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

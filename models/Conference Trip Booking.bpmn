@@ -3,7 +3,9 @@
   <bpmn:error id="Error_SOLD_OUT" name="SOLD_OUT" errorCode="SOLD_OUT" />
   <bpmn:error id="Error_NO_FLIGHT" name="NO_FLIGHT" errorCode="NO_FLIGHT" />
   <bpmn:error id="Error_HOTEL_FULL" name="HOTEL_FULL" errorCode="HOTEL_FULL" />
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Conference Trip Booking" processRef="ConferenceTripBooking" /></bpmn:collaboration>
   <bpmn:process id="ConferenceTripBooking" name="Conference Trip Booking" owf:category="Industry" owf:keywords="travel, booking, saga, compensation, conference, cancellation" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Register</bpmn:flowNodeRef><bpmn:flowNodeRef>SoldOut</bpmn:flowNodeRef><bpmn:flowNodeRef>NoPlace</bpmn:flowNodeRef><bpmn:flowNodeRef>Fly</bpmn:flowNodeRef><bpmn:flowNodeRef>NoFlight</bpmn:flowNodeRef><bpmn:flowNodeRef>Stay</bpmn:flowNodeRef><bpmn:flowNodeRef>Full</bpmn:flowNodeRef><bpmn:flowNodeRef>CancelFlight</bpmn:flowNodeRef><bpmn:flowNodeRef>CancelPlace</bpmn:flowNodeRef><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef><bpmn:flowNodeRef>Unwound</bpmn:flowNodeRef><bpmn:flowNodeRef>Itinerary</bpmn:flowNodeRef><bpmn:flowNodeRef>Booked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_TravelDesk" name="Travel Desk"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef><bpmn:flowNodeRef>Another</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A trip to a conference is booked in order: the conference place, then the flight, then the hotel; when the hotel is full the travel desk may pick another; if a later booking cannot be made the earlier ones are cancelled in reverse order and the traveller told.</bpmn:documentation>
     <bpmn:startEvent id="Asked" name="Trip asked for"><bpmn:extensionElements><camunda:formData><camunda:formField id="traveller" label="Traveller" type="string" /><camunda:formField id="conference" label="Conference" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Register" name="Register for the conference" camunda:delegateExpression="events.register"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="traveller">${data.traveller}</camunda:inputParameter><camunda:inputParameter name="conference">${data.conference}</camunda:inputParameter><camunda:outputParameter name="registration">${output.registration}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -37,118 +39,40 @@
     <bpmn:sequenceFlow id="Flow_Itinerary_Booked" sourceRef="Itinerary" targetRef="Booked"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ConferenceTripBooking">
-    <bpmndi:BPMNPlane id="BPMNPlane_ConferenceTripBooking" bpmnElement="ConferenceTripBooking">
-      <bpmndi:BPMNShape id="Asked_di" bpmnElement="Asked">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SoldOut_di" bpmnElement="SoldOut">
-        <dc:Bounds x="207" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Fly_di" bpmnElement="Fly">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NoFlight_di" bpmnElement="NoFlight">
-        <dc:Bounds x="357" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Stay_di" bpmnElement="Stay">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Full_di" bpmnElement="Full">
-        <dc:Bounds x="507" y="92" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Itinerary_di" bpmnElement="Itinerary">
-        <dc:Bounds x="625" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Booked_di" bpmnElement="Booked">
-        <dc:Bounds x="807" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Desk_di" bpmnElement="Desk">
-        <dc:Bounds x="625" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Another_di" bpmnElement="Another" isMarkerVisible="true">
-        <dc:Bounds x="800" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CancelFlight_di" bpmnElement="CancelFlight">
-        <dc:Bounds x="925" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CancelPlace_di" bpmnElement="CancelPlace">
-        <dc:Bounds x="475" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Tell_di" bpmnElement="Tell">
-        <dc:Bounds x="625" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Unwound_di" bpmnElement="Unwound">
-        <dc:Bounds x="807" y="332" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NoPlace_di" bpmnElement="NoPlace">
-        <dc:Bounds x="357" y="472" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Asked_Register_di" bpmnElement="Flow_Asked_Register">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Register_Fly_di" bpmnElement="Flow_Register_Fly">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SoldOut_NoPlace_di" bpmnElement="Flow_SoldOut_NoPlace">
-        <di:waypoint x="225" y="128" />
-        <di:waypoint x="225" y="490" />
-        <di:waypoint x="357" y="490" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Fly_Stay_di" bpmnElement="Flow_Fly_Stay">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NoFlight_CancelPlace_di" bpmnElement="Flow_NoFlight_CancelPlace">
-        <di:waypoint x="375" y="128" />
-        <di:waypoint x="375" y="350" />
-        <di:waypoint x="475" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Stay_Itinerary_di" bpmnElement="Flow_Stay_Itinerary">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="625" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Full_Desk_di" bpmnElement="Flow_Full_Desk">
-        <di:waypoint x="525" y="128" />
-        <di:waypoint x="525" y="210" />
-        <di:waypoint x="625" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Itinerary_Booked_di" bpmnElement="Flow_Itinerary_Booked">
-        <di:waypoint x="725" y="70" />
-        <di:waypoint x="807" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Desk_Another_di" bpmnElement="Flow_Desk_Another">
-        <di:waypoint x="725" y="210" />
-        <di:waypoint x="800" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Another_Stay_di" bpmnElement="Flow_Another_Stay">
-        <di:waypoint x="825" y="235" />
-        <di:waypoint x="825" y="280" />
-        <di:waypoint x="525" y="280" />
-        <di:waypoint x="525" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Another_CancelFlight_di" bpmnElement="Flow_Another_CancelFlight">
-        <di:waypoint x="850" y="210" />
-        <di:waypoint x="925" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CancelFlight_CancelPlace_di" bpmnElement="Flow_CancelFlight_CancelPlace">
-        <di:waypoint x="975" y="170" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="525" y="140" />
-        <di:waypoint x="525" y="310" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CancelPlace_Tell_di" bpmnElement="Flow_CancelPlace_Tell">
-        <di:waypoint x="575" y="350" />
-        <di:waypoint x="625" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Tell_Unwound_di" bpmnElement="Flow_Tell_Unwound">
-        <di:waypoint x="725" y="350" />
-        <di:waypoint x="807" y="350" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_ConferenceTripBooking" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1128" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1098" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_TravelDesk_di" bpmnElement="Lane_TravelDesk" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1098" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Asked_di" bpmnElement="Asked"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoPlace_di" bpmnElement="NoPlace"><dc:Bounds x="357" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fly_di" bpmnElement="Fly"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stay_di" bpmnElement="Stay"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Desk_di" bpmnElement="Desk"><dc:Bounds x="625" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Another_di" bpmnElement="Another" isMarkerVisible="true"><dc:Bounds x="800" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelFlight_di" bpmnElement="CancelFlight"><dc:Bounds x="925" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelPlace_di" bpmnElement="CancelPlace"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tell_di" bpmnElement="Tell"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Unwound_di" bpmnElement="Unwound"><dc:Bounds x="807" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Itinerary_di" bpmnElement="Itinerary"><dc:Bounds x="625" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Booked_di" bpmnElement="Booked"><dc:Bounds x="807" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SoldOut_di" bpmnElement="SoldOut"><dc:Bounds x="229" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoFlight_di" bpmnElement="NoFlight"><dc:Bounds x="379" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Full_di" bpmnElement="Full"><dc:Bounds x="529" y="117" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Asked_Register_di" bpmnElement="Flow_Asked_Register"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SoldOut_NoPlace_di" bpmnElement="Flow_SoldOut_NoPlace"><di:waypoint x="247" y="153" /><di:waypoint x="247" y="425" /><di:waypoint x="357" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Register_Fly_di" bpmnElement="Flow_Register_Fly"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoFlight_CancelPlace_di" bpmnElement="Flow_NoFlight_CancelPlace"><di:waypoint x="397" y="153" /><di:waypoint x="397" y="315" /><di:waypoint x="475" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fly_Stay_di" bpmnElement="Flow_Fly_Stay"><di:waypoint x="425" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Full_Desk_di" bpmnElement="Flow_Full_Desk"><di:waypoint x="547" y="153" /><di:waypoint x="547" y="535" /><di:waypoint x="625" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Desk_Another_di" bpmnElement="Flow_Desk_Another"><di:waypoint x="725" y="535" /><di:waypoint x="800" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Another_Stay_di" bpmnElement="Flow_Another_Stay"><di:waypoint x="825" y="560" /><di:waypoint x="825" y="582" /><di:waypoint x="525" y="582" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Another_CancelFlight_di" bpmnElement="Flow_Another_CancelFlight"><di:waypoint x="850" y="535" /><di:waypoint x="888" y="535" /><di:waypoint x="888" y="205" /><di:waypoint x="925" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelFlight_CancelPlace_di" bpmnElement="Flow_CancelFlight_CancelPlace"><di:waypoint x="975" y="245" /><di:waypoint x="975" y="377" /><di:waypoint x="525" y="377" /><di:waypoint x="525" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelPlace_Tell_di" bpmnElement="Flow_CancelPlace_Tell"><di:waypoint x="575" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tell_Unwound_di" bpmnElement="Flow_Tell_Unwound"><di:waypoint x="725" y="315" /><di:waypoint x="807" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stay_Itinerary_di" bpmnElement="Flow_Stay_Itinerary"><di:waypoint x="575" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Itinerary_Booked_di" bpmnElement="Flow_Itinerary_Booked"><di:waypoint x="725" y="95" /><di:waypoint x="807" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="CustomerIdentityVerification_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Customer Identity Verification" processRef="CustomerIdentityVerification" /></bpmn:collaboration>
   <bpmn:process id="CustomerIdentityVerification" name="Customer Identity Verification" owf:category="Industry" owf:keywords="KYC, banking, identity verification, sanctions, PEP, due diligence" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Applied</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>IdCheck</bpmn:flowNodeRef><bpmn:flowNodeRef>Screen</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef><bpmn:flowNodeRef>Business</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Rate</bpmn:flowNodeRef><bpmn:flowNodeRef>Hit</bpmn:flowNodeRef><bpmn:flowNodeRef>Risk</bpmn:flowNodeRef><bpmn:flowNodeRef>Blocked</bpmn:flowNodeRef><bpmn:flowNodeRef>Record</bpmn:flowNodeRef><bpmn:flowNodeRef>Open</bpmn:flowNodeRef><bpmn:flowNodeRef>Opened</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Applicant" name="Applicant"><bpmn:flowNodeRef>Owners</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Onboarding" name="Onboarding"><bpmn:flowNodeRef>SecondDoc</bpmn:flowNodeRef><bpmn:flowNodeRef>Verified</bpmn:flowNodeRef><bpmn:flowNodeRef>Declined</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Compliance" name="Compliance"><bpmn:flowNodeRef>Edd</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A new bank customer's identity document is verified while they are screened against sanctions and politically exposed persons; a business customer also declares its owners; a risk rating decides: low opens the account, medium needs a second document, high goes to enhanced due diligence by compliance.</bpmn:documentation>
     <bpmn:startEvent id="Applied" name="Account applied for"><bpmn:extensionElements><camunda:formData><camunda:formField id="name" label="Name" type="string" /><camunda:formField id="kind" label="Customer" type="enum"><camunda:value id="person" name="person" /><camunda:value id="business" name="business" /></camunda:formField><camunda:formField id="country" label="Country" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:parallelGateway id="Split" />
@@ -46,163 +48,53 @@
     <bpmn:sequenceFlow id="Flow_Open_Opened" sourceRef="Open" targetRef="Opened"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_CustomerIdentityVerification">
-    <bpmndi:BPMNPlane id="BPMNPlane_CustomerIdentityVerification" bpmnElement="CustomerIdentityVerification">
-      <bpmndi:BPMNShape id="Applied_di" bpmnElement="Applied">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
-        <dc:Bounds x="200" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="IdCheck_di" bpmnElement="IdCheck">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Business_di" bpmnElement="Business" isMarkerVisible="true">
-        <dc:Bounds x="650" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Owners_di" bpmnElement="Owners">
-        <dc:Bounds x="775" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
-        <dc:Bounds x="950" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rate_di" bpmnElement="Rate">
-        <dc:Bounds x="1075" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Hit_di" bpmnElement="Hit" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Blocked_di" bpmnElement="Blocked">
-        <dc:Bounds x="1407" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Risk_di" bpmnElement="Risk" isMarkerVisible="true">
-        <dc:Bounds x="1550" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="SecondDoc_di" bpmnElement="SecondDoc">
-        <dc:Bounds x="1675" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Verified_di" bpmnElement="Verified" isMarkerVisible="true">
-        <dc:Bounds x="1850" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record">
-        <dc:Bounds x="1975" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Open_di" bpmnElement="Open">
-        <dc:Bounds x="2125" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Opened_di" bpmnElement="Opened">
-        <dc:Bounds x="2307" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Screen_di" bpmnElement="Screen">
-        <dc:Bounds x="325" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Edd_di" bpmnElement="Edd">
-        <dc:Bounds x="1675" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined">
-        <dc:Bounds x="2007" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Applied_Split_di" bpmnElement="Flow_Applied_Split">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="200" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_IdCheck_di" bpmnElement="Flow_Split_IdCheck">
-        <di:waypoint x="250" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Screen_di" bpmnElement="Flow_Split_Screen">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="210" />
-        <di:waypoint x="325" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_IdCheck_Join_di" bpmnElement="Flow_IdCheck_Join">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Join_Business_di" bpmnElement="Flow_Join_Business">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="650" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Business_Owners_di" bpmnElement="Flow_Business_Owners">
-        <di:waypoint x="700" y="70" />
-        <di:waypoint x="775" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Business_Merge_di" bpmnElement="Flow_Business_Merge">
-        <di:waypoint x="675" y="95" />
-        <di:waypoint x="675" y="140" />
-        <di:waypoint x="975" y="140" />
-        <di:waypoint x="975" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Owners_Merge_di" bpmnElement="Flow_Owners_Merge">
-        <di:waypoint x="875" y="70" />
-        <di:waypoint x="950" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Merge_Rate_di" bpmnElement="Flow_Merge_Rate">
-        <di:waypoint x="1000" y="70" />
-        <di:waypoint x="1075" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Rate_Hit_di" bpmnElement="Flow_Rate_Hit">
-        <di:waypoint x="1175" y="70" />
-        <di:waypoint x="1250" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Hit_Blocked_di" bpmnElement="Flow_Hit_Blocked">
-        <di:waypoint x="1300" y="70" />
-        <di:waypoint x="1407" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Hit_Risk_di" bpmnElement="Flow_Hit_Risk">
-        <di:waypoint x="1275" y="95" />
-        <di:waypoint x="1275" y="140" />
-        <di:waypoint x="1575" y="140" />
-        <di:waypoint x="1575" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Risk_Open_di" bpmnElement="Flow_Risk_Open">
-        <di:waypoint x="1575" y="95" />
-        <di:waypoint x="1575" y="140" />
-        <di:waypoint x="2175" y="140" />
-        <di:waypoint x="2175" y="110" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Risk_SecondDoc_di" bpmnElement="Flow_Risk_SecondDoc">
-        <di:waypoint x="1600" y="70" />
-        <di:waypoint x="1675" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Risk_Edd_di" bpmnElement="Flow_Risk_Edd">
-        <di:waypoint x="1575" y="95" />
-        <di:waypoint x="1575" y="210" />
-        <di:waypoint x="1675" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SecondDoc_Verified_di" bpmnElement="Flow_SecondDoc_Verified">
-        <di:waypoint x="1775" y="70" />
-        <di:waypoint x="1850" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Verified_Record_di" bpmnElement="Flow_Verified_Record">
-        <di:waypoint x="1900" y="70" />
-        <di:waypoint x="1975" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Verified_Declined_di" bpmnElement="Flow_Verified_Declined">
-        <di:waypoint x="1875" y="95" />
-        <di:waypoint x="1875" y="210" />
-        <di:waypoint x="2007" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Record_Open_di" bpmnElement="Flow_Record_Open">
-        <di:waypoint x="2075" y="70" />
-        <di:waypoint x="2125" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Open_Opened_di" bpmnElement="Flow_Open_Opened">
-        <di:waypoint x="2225" y="70" />
-        <di:waypoint x="2307" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Screen_Join_di" bpmnElement="Flow_Screen_Join">
-        <di:waypoint x="425" y="210" />
-        <di:waypoint x="525" y="210" />
-        <di:waypoint x="525" y="95" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Edd_Verified_di" bpmnElement="Flow_Edd_Verified">
-        <di:waypoint x="1775" y="210" />
-        <di:waypoint x="1875" y="210" />
-        <di:waypoint x="1875" y="95" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_CustomerIdentityVerification" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2446" height="660" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="2416" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Applicant_di" bpmnElement="Lane_Applicant" isHorizontal="true"><dc:Bounds x="-23" y="260" width="2416" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Onboarding_di" bpmnElement="Lane_Onboarding" isHorizontal="true"><dc:Bounds x="-23" y="370" width="2416" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Compliance_di" bpmnElement="Lane_Compliance" isHorizontal="true"><dc:Bounds x="-23" y="590" width="2416" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applied_di" bpmnElement="Applied"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="200" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IdCheck_di" bpmnElement="IdCheck"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Screen_di" bpmnElement="Screen"><dc:Bounds x="325" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Business_di" bpmnElement="Business" isMarkerVisible="true"><dc:Bounds x="650" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Owners_di" bpmnElement="Owners"><dc:Bounds x="775" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="950" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rate_di" bpmnElement="Rate"><dc:Bounds x="1075" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hit_di" bpmnElement="Hit" isMarkerVisible="true"><dc:Bounds x="1250" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Risk_di" bpmnElement="Risk" isMarkerVisible="true"><dc:Bounds x="1550" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Blocked_di" bpmnElement="Blocked"><dc:Bounds x="1407" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SecondDoc_di" bpmnElement="SecondDoc"><dc:Bounds x="1675" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Edd_di" bpmnElement="Edd"><dc:Bounds x="1675" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verified_di" bpmnElement="Verified" isMarkerVisible="true"><dc:Bounds x="1850" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined"><dc:Bounds x="2007" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record"><dc:Bounds x="1975" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Open_di" bpmnElement="Open"><dc:Bounds x="2125" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Opened_di" bpmnElement="Opened"><dc:Bounds x="2307" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Applied_Split_di" bpmnElement="Flow_Applied_Split"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_IdCheck_di" bpmnElement="Flow_Split_IdCheck"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Screen_di" bpmnElement="Flow_Split_Screen"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IdCheck_Join_di" bpmnElement="Flow_IdCheck_Join"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Screen_Join_di" bpmnElement="Flow_Screen_Join"><di:waypoint x="425" y="205" /><di:waypoint x="463" y="205" /><di:waypoint x="463" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Business_di" bpmnElement="Flow_Join_Business"><di:waypoint x="550" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Business_Owners_di" bpmnElement="Flow_Business_Owners"><di:waypoint x="700" y="95" /><di:waypoint x="738" y="95" /><di:waypoint x="738" y="315" /><di:waypoint x="775" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Business_Merge_di" bpmnElement="Flow_Business_Merge"><di:waypoint x="700" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Owners_Merge_di" bpmnElement="Flow_Owners_Merge"><di:waypoint x="875" y="315" /><di:waypoint x="913" y="315" /><di:waypoint x="913" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Rate_di" bpmnElement="Flow_Merge_Rate"><di:waypoint x="1000" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rate_Hit_di" bpmnElement="Flow_Rate_Hit"><di:waypoint x="1175" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hit_Blocked_di" bpmnElement="Flow_Hit_Blocked"><di:waypoint x="1300" y="95" /><di:waypoint x="1407" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hit_Risk_di" bpmnElement="Flow_Hit_Risk"><di:waypoint x="1300" y="95" /><di:waypoint x="1550" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Risk_Open_di" bpmnElement="Flow_Risk_Open"><di:waypoint x="1600" y="95" /><di:waypoint x="2125" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Risk_SecondDoc_di" bpmnElement="Flow_Risk_SecondDoc"><di:waypoint x="1600" y="95" /><di:waypoint x="1638" y="95" /><di:waypoint x="1638" y="425" /><di:waypoint x="1675" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Risk_Edd_di" bpmnElement="Flow_Risk_Edd"><di:waypoint x="1600" y="95" /><di:waypoint x="1638" y="95" /><di:waypoint x="1638" y="645" /><di:waypoint x="1675" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SecondDoc_Verified_di" bpmnElement="Flow_SecondDoc_Verified"><di:waypoint x="1775" y="425" /><di:waypoint x="1850" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Edd_Verified_di" bpmnElement="Flow_Edd_Verified"><di:waypoint x="1775" y="645" /><di:waypoint x="1813" y="645" /><di:waypoint x="1813" y="425" /><di:waypoint x="1850" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Record_di" bpmnElement="Flow_Verified_Record"><di:waypoint x="1900" y="425" /><di:waypoint x="1938" y="425" /><di:waypoint x="1938" y="95" /><di:waypoint x="1975" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verified_Declined_di" bpmnElement="Flow_Verified_Declined"><di:waypoint x="1900" y="425" /><di:waypoint x="1954" y="425" /><di:waypoint x="1954" y="535" /><di:waypoint x="2007" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Record_Open_di" bpmnElement="Flow_Record_Open"><di:waypoint x="2075" y="95" /><di:waypoint x="2125" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Open_Opened_di" bpmnElement="Flow_Open_Opened"><di:waypoint x="2225" y="95" /><di:waypoint x="2307" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

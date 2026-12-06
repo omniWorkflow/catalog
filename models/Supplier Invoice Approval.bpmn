@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="SupplierInvoiceApproval_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Supplier Invoice Approval" processRef="SupplierInvoiceApproval" /></bpmn:collaboration>
   <bpmn:process id="SupplierInvoiceApproval" name="Supplier Invoice Approval" owf:category="Finance" owf:keywords="accounts payable, invoice approval, suppliers, matching, finance, payment" isExecutable="true">
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>InvoiceIn</bpmn:flowNodeRef><bpmn:flowNodeRef>FindDuplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>IsDuplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>RejectDuplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>Duplicate</bpmn:flowNodeRef><bpmn:flowNodeRef>OrderAmount</bpmn:flowNodeRef><bpmn:flowNodeRef>Tolerance</bpmn:flowNodeRef><bpmn:flowNodeRef>Route</bpmn:flowNodeRef><bpmn:flowNodeRef>Dispute</bpmn:flowNodeRef><bpmn:flowNodeRef>Disputed</bpmn:flowNodeRef><bpmn:flowNodeRef>Schedule</bpmn:flowNodeRef><bpmn:flowNodeRef>Scheduled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_BudgetHolder" name="Budget Holder"><bpmn:flowNodeRef>HolderApproves</bpmn:flowNodeRef><bpmn:flowNodeRef>Escalate</bpmn:flowNodeRef><bpmn:flowNodeRef>HolderSaid</bpmn:flowNodeRef><bpmn:flowNodeRef>Large</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_FinanceManager" name="Finance Manager"><bpmn:flowNodeRef>ManagerApproves</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_FinanceDirector" name="Finance Director"><bpmn:flowNodeRef>DirectorApproves</bpmn:flowNodeRef><bpmn:flowNodeRef>DirectorSaid</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well.</bpmn:documentation>
     <bpmn:startEvent id="InvoiceIn" name="Invoice received"><bpmn:extensionElements><camunda:formData><camunda:formField id="supplier" label="Supplier" type="string" /><camunda:formField id="invoiceNumber" label="Invoice number" type="string" /><camunda:formField id="amount" label="Amount" type="long" /><camunda:formField id="orderNumber" label="Order number" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="FindDuplicate" name="Look for a duplicate" camunda:delegateExpression="ap.findInvoice"><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="supplier">${data.supplier}</camunda:inputParameter><camunda:inputParameter name="invoiceNumber">${data.invoiceNumber}</camunda:inputParameter><camunda:outputParameter name="duplicate">${output.duplicate}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -45,158 +47,52 @@
     <bpmn:sequenceFlow id="Flow_Schedule_Scheduled" sourceRef="Schedule" targetRef="Scheduled"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_SupplierInvoiceApproval">
-    <bpmndi:BPMNPlane id="BPMNPlane_SupplierInvoiceApproval" bpmnElement="SupplierInvoiceApproval">
-      <bpmndi:BPMNShape id="InvoiceIn_di" bpmnElement="InvoiceIn">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="FindDuplicate_di" bpmnElement="FindDuplicate">
-        <dc:Bounds x="175" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="IsDuplicate_di" bpmnElement="IsDuplicate" isMarkerVisible="true">
-        <dc:Bounds x="350" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="RejectDuplicate_di" bpmnElement="RejectDuplicate">
-        <dc:Bounds x="475" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Duplicate_di" bpmnElement="Duplicate">
-        <dc:Bounds x="657" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="OrderAmount_di" bpmnElement="OrderAmount">
-        <dc:Bounds x="475" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Tolerance_di" bpmnElement="Tolerance">
-        <dc:Bounds x="625" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route" isMarkerVisible="true">
-        <dc:Bounds x="800" y="185" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Schedule_di" bpmnElement="Schedule">
-        <dc:Bounds x="925" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Scheduled_di" bpmnElement="Scheduled">
-        <dc:Bounds x="1107" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="HolderApproves_di" bpmnElement="HolderApproves">
-        <dc:Bounds x="925" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Escalate_di" bpmnElement="Escalate">
-        <dc:Bounds x="957" y="372" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="HolderSaid_di" bpmnElement="HolderSaid" isMarkerVisible="true">
-        <dc:Bounds x="1250" y="325" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Large_di" bpmnElement="Large" isMarkerVisible="true">
-        <dc:Bounds x="1400" y="325" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DirectorApproves_di" bpmnElement="DirectorApproves">
-        <dc:Bounds x="1525" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DirectorSaid_di" bpmnElement="DirectorSaid" isMarkerVisible="true">
-        <dc:Bounds x="1700" y="325" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Dispute_di" bpmnElement="Dispute">
-        <dc:Bounds x="1825" y="310" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Disputed_di" bpmnElement="Disputed">
-        <dc:Bounds x="2007" y="332" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ManagerApproves_di" bpmnElement="ManagerApproves">
-        <dc:Bounds x="1075" y="450" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_InvoiceIn_FindDuplicate_di" bpmnElement="Flow_InvoiceIn_FindDuplicate">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FindDuplicate_IsDuplicate_di" bpmnElement="Flow_FindDuplicate_IsDuplicate">
-        <di:waypoint x="275" y="70" />
-        <di:waypoint x="350" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_IsDuplicate_RejectDuplicate_di" bpmnElement="Flow_IsDuplicate_RejectDuplicate">
-        <di:waypoint x="400" y="70" />
-        <di:waypoint x="475" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_IsDuplicate_OrderAmount_di" bpmnElement="Flow_IsDuplicate_OrderAmount">
-        <di:waypoint x="375" y="95" />
-        <di:waypoint x="375" y="210" />
-        <di:waypoint x="475" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_RejectDuplicate_Duplicate_di" bpmnElement="Flow_RejectDuplicate_Duplicate">
-        <di:waypoint x="575" y="70" />
-        <di:waypoint x="657" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_OrderAmount_Tolerance_di" bpmnElement="Flow_OrderAmount_Tolerance">
-        <di:waypoint x="575" y="210" />
-        <di:waypoint x="625" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Tolerance_Route_di" bpmnElement="Flow_Tolerance_Route">
-        <di:waypoint x="725" y="210" />
-        <di:waypoint x="800" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Route_Schedule_di" bpmnElement="Flow_Route_Schedule">
-        <di:waypoint x="850" y="210" />
-        <di:waypoint x="925" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Route_HolderApproves_di" bpmnElement="Flow_Route_HolderApproves">
-        <di:waypoint x="825" y="235" />
-        <di:waypoint x="825" y="350" />
-        <di:waypoint x="925" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Schedule_Scheduled_di" bpmnElement="Flow_Schedule_Scheduled">
-        <di:waypoint x="1025" y="210" />
-        <di:waypoint x="1107" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderApproves_HolderSaid_di" bpmnElement="Flow_HolderApproves_HolderSaid">
-        <di:waypoint x="1025" y="350" />
-        <di:waypoint x="1250" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Escalate_ManagerApproves_di" bpmnElement="Flow_Escalate_ManagerApproves">
-        <di:waypoint x="975" y="408" />
-        <di:waypoint x="975" y="490" />
-        <di:waypoint x="1075" y="490" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderSaid_Large_di" bpmnElement="Flow_HolderSaid_Large">
-        <di:waypoint x="1300" y="350" />
-        <di:waypoint x="1400" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HolderSaid_Dispute_di" bpmnElement="Flow_HolderSaid_Dispute">
-        <di:waypoint x="1275" y="375" />
-        <di:waypoint x="1275" y="420" />
-        <di:waypoint x="1875" y="420" />
-        <di:waypoint x="1875" y="390" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Large_DirectorApproves_di" bpmnElement="Flow_Large_DirectorApproves">
-        <di:waypoint x="1450" y="350" />
-        <di:waypoint x="1525" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Large_Schedule_di" bpmnElement="Flow_Large_Schedule">
-        <di:waypoint x="1425" y="375" />
-        <di:waypoint x="1425" y="420" />
-        <di:waypoint x="975" y="420" />
-        <di:waypoint x="975" y="250" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_DirectorApproves_DirectorSaid_di" bpmnElement="Flow_DirectorApproves_DirectorSaid">
-        <di:waypoint x="1625" y="350" />
-        <di:waypoint x="1700" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_DirectorSaid_Schedule_di" bpmnElement="Flow_DirectorSaid_Schedule">
-        <di:waypoint x="1725" y="375" />
-        <di:waypoint x="1725" y="420" />
-        <di:waypoint x="975" y="420" />
-        <di:waypoint x="975" y="250" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_DirectorSaid_Dispute_di" bpmnElement="Flow_DirectorSaid_Dispute">
-        <di:waypoint x="1750" y="350" />
-        <di:waypoint x="1825" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Dispute_Disputed_di" bpmnElement="Flow_Dispute_Disputed">
-        <di:waypoint x="1925" y="350" />
-        <di:waypoint x="2007" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ManagerApproves_HolderSaid_di" bpmnElement="Flow_ManagerApproves_HolderSaid">
-        <di:waypoint x="1175" y="490" />
-        <di:waypoint x="1275" y="490" />
-        <di:waypoint x="1275" y="375" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_SupplierInvoiceApproval" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2146" height="660" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="2116" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_BudgetHolder_di" bpmnElement="Lane_BudgetHolder" isHorizontal="true"><dc:Bounds x="-23" y="370" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_FinanceManager_di" bpmnElement="Lane_FinanceManager" isHorizontal="true"><dc:Bounds x="-23" y="480" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_FinanceDirector_di" bpmnElement="Lane_FinanceDirector" isHorizontal="true"><dc:Bounds x="-23" y="590" width="2116" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="InvoiceIn_di" bpmnElement="InvoiceIn"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FindDuplicate_di" bpmnElement="FindDuplicate"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IsDuplicate_di" bpmnElement="IsDuplicate" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RejectDuplicate_di" bpmnElement="RejectDuplicate"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Duplicate_di" bpmnElement="Duplicate"><dc:Bounds x="657" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OrderAmount_di" bpmnElement="OrderAmount"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tolerance_di" bpmnElement="Tolerance"><dc:Bounds x="625" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route" isMarkerVisible="true"><dc:Bounds x="800" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HolderApproves_di" bpmnElement="HolderApproves"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManagerApproves_di" bpmnElement="ManagerApproves"><dc:Bounds x="1075" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HolderSaid_di" bpmnElement="HolderSaid" isMarkerVisible="true"><dc:Bounds x="1250" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Large_di" bpmnElement="Large" isMarkerVisible="true"><dc:Bounds x="1400" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DirectorApproves_di" bpmnElement="DirectorApproves"><dc:Bounds x="1525" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DirectorSaid_di" bpmnElement="DirectorSaid" isMarkerVisible="true"><dc:Bounds x="1700" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispute_di" bpmnElement="Dispute"><dc:Bounds x="1825" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Disputed_di" bpmnElement="Disputed"><dc:Bounds x="2007" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Schedule_di" bpmnElement="Schedule"><dc:Bounds x="925" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Scheduled_di" bpmnElement="Scheduled"><dc:Bounds x="1107" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Escalate_di" bpmnElement="Escalate"><dc:Bounds x="979" y="447" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_InvoiceIn_FindDuplicate_di" bpmnElement="Flow_InvoiceIn_FindDuplicate"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FindDuplicate_IsDuplicate_di" bpmnElement="Flow_FindDuplicate_IsDuplicate"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsDuplicate_RejectDuplicate_di" bpmnElement="Flow_IsDuplicate_RejectDuplicate"><di:waypoint x="400" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IsDuplicate_OrderAmount_di" bpmnElement="Flow_IsDuplicate_OrderAmount"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="205" /><di:waypoint x="475" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RejectDuplicate_Duplicate_di" bpmnElement="Flow_RejectDuplicate_Duplicate"><di:waypoint x="575" y="95" /><di:waypoint x="657" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OrderAmount_Tolerance_di" bpmnElement="Flow_OrderAmount_Tolerance"><di:waypoint x="575" y="205" /><di:waypoint x="625" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tolerance_Route_di" bpmnElement="Flow_Tolerance_Route"><di:waypoint x="725" y="205" /><di:waypoint x="800" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_Schedule_di" bpmnElement="Flow_Route_Schedule"><di:waypoint x="850" y="205" /><di:waypoint x="925" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_HolderApproves_di" bpmnElement="Flow_Route_HolderApproves"><di:waypoint x="850" y="205" /><di:waypoint x="888" y="205" /><di:waypoint x="888" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderApproves_HolderSaid_di" bpmnElement="Flow_HolderApproves_HolderSaid"><di:waypoint x="1025" y="425" /><di:waypoint x="1250" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_ManagerApproves_di" bpmnElement="Flow_Escalate_ManagerApproves"><di:waypoint x="997" y="483" /><di:waypoint x="997" y="535" /><di:waypoint x="1075" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerApproves_HolderSaid_di" bpmnElement="Flow_ManagerApproves_HolderSaid"><di:waypoint x="1175" y="535" /><di:waypoint x="1213" y="535" /><di:waypoint x="1213" y="425" /><di:waypoint x="1250" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderSaid_Large_di" bpmnElement="Flow_HolderSaid_Large"><di:waypoint x="1300" y="425" /><di:waypoint x="1400" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HolderSaid_Dispute_di" bpmnElement="Flow_HolderSaid_Dispute"><di:waypoint x="1300" y="425" /><di:waypoint x="1563" y="425" /><di:waypoint x="1563" y="315" /><di:waypoint x="1825" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Large_DirectorApproves_di" bpmnElement="Flow_Large_DirectorApproves"><di:waypoint x="1450" y="425" /><di:waypoint x="1488" y="425" /><di:waypoint x="1488" y="645" /><di:waypoint x="1525" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Large_Schedule_di" bpmnElement="Flow_Large_Schedule"><di:waypoint x="1425" y="450" /><di:waypoint x="1425" y="472" /><di:waypoint x="975" y="472" /><di:waypoint x="975" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DirectorApproves_DirectorSaid_di" bpmnElement="Flow_DirectorApproves_DirectorSaid"><di:waypoint x="1625" y="645" /><di:waypoint x="1700" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DirectorSaid_Schedule_di" bpmnElement="Flow_DirectorSaid_Schedule"><di:waypoint x="1725" y="670" /><di:waypoint x="1725" y="692" /><di:waypoint x="975" y="692" /><di:waypoint x="975" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DirectorSaid_Dispute_di" bpmnElement="Flow_DirectorSaid_Dispute"><di:waypoint x="1750" y="645" /><di:waypoint x="1788" y="645" /><di:waypoint x="1788" y="315" /><di:waypoint x="1825" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Dispute_Disputed_di" bpmnElement="Flow_Dispute_Disputed"><di:waypoint x="1925" y="315" /><di:waypoint x="2007" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Schedule_Scheduled_di" bpmnElement="Flow_Schedule_Scheduled"><di:waypoint x="1025" y="205" /><di:waypoint x="1107" y="205" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
