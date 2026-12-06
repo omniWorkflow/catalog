@@ -11,6 +11,8 @@ Rather than purchasing or generating a separate application for every function, 
 
 The unit of development becomes the **capability**; the unit of user interaction becomes the **business context**.
 
+The practical value of the catalog is to support five operations: discover relevant knowledge, assess gaps in an existing environment, compose compatible capabilities, realize them through reuse/generation/integration, and verify the resulting behavior. Its success is measured by reliable running functionality, not the number of catalog entries.
+
 ## 2. Horizontal versus vertical capabilities
 
 Horizontal capabilities are domain-independent mechanisms that support many business functions. Vertical capabilities embody specialized business semantics, calculations and constraints. A third category consists of industry-specific configurations that combine both.
@@ -330,6 +332,38 @@ The goal is to reuse the knowledge needed to generate and verify implementations
 | Capability catalog | Reusable business and architectural knowledge |
 
 OWF should be positioned as an embeddable, domain-independent foundation for AI-generated business environments, not merely a standalone workflow application. OWM and MDE provide complementary semantic and model-driven foundations.
+
+## 8. Adoption modes and shared integration foundation
+
+The framework is composable, not an all-or-nothing platform. Organizations may adopt individual capabilities independently, embed them in existing applications, or compose a larger business environment.
+
+| Adoption mode | Offering |
+|---|---|
+| Standalone | OWF runs independently for process design, execution and task/case interaction. MDE is not required. |
+| Embedded | An existing application uses OWF or other capabilities through APIs, UI components, contracts and connectors. |
+| Integrated environment | The AI application generator/integrator uses the catalog and MDE to compose business objects, capabilities, workspaces, policies and integrations, reusing OWF and OWM where applicable. |
+
+MDE is an engineering mechanism, not a mandatory runtime dependency. A generated environment should run without MDE. Existing ERP, HR, project and financial systems can retain ownership of their data and operations. The integrator generates missing functionality rather than replacing working systems unnecessarily.
+
+### One shared foundation
+
+- **Repository / knowledge base:** OWF and the application integrator discover the same subject-based business knowledge, canonical entities, rules, patterns and process packages. An independently deployed OWF need not depend on live access to the catalog at runtime.
+- **Contracts and connectors:** the same business-facing operation, entity, service and event contracts and reusable connector definitions serve OWF processes, generated components and workspace UIs. Bindings select concrete providers; credentials and authorization remain installation-specific. There should not be separate connector frameworks for OWF and the integrator.
+- **Automatic capability selection:** when the application integrator identifies coordinated, long-running or approval-driven work, it selects OWF and incorporates the relevant workflow contract, process and bindings. It does not require the user to explicitly request OWF. Simple business operations need not become workflows.
+
+| Requirement | Preferred realization |
+|---|---|
+| Multi-step business process | OWF |
+| Work, target context, responsibilities and assignment | OWM |
+| Existing business service | Connector to an existing provider |
+| Missing specialized business behavior | AI-generated component |
+| Contextual interaction | Workspace and UI components |
+| Rules and constraints | Policy mechanism |
+| Resource optimization | Scheduling capability |
+
+The integrator should establish these selections at composition time, and generated applications invoke the selected providers at runtime through their contracts. Automatic selection and shared registries are architectural goals, not claims that every integration is already implemented.
+
+**Use what you need. Integrate what you already have. Generate what is missing.**
 
 ## 9. Market positioning
 

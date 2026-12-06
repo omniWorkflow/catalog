@@ -2,15 +2,20 @@
 
 > **Since the subject reclassification,** the canonical model is organized by subject (`model/subjects/`), not by domain: industries are patterns, and an industry's behavior overview lives in `industry-patterns/behavior/`. The history below describes the earlier domain layout; see the [subject reclassification](subject-reclassification.md).
 
-## Three responsibilities
+## Responsibilities in the unified catalog
 
 | Area | Responsibility |
 |---|---|
 | [Canonical model](../model/README.md) | Define reusable business concepts and behavior once. |
 | [Industry guides](../catalog.md) | Explain industry context, variants, selection, questions, and pitfalls. |
+| [Modeling patterns](../modeling-patterns/catalog.md) | Reusable requirements structures linked to canonical concepts. |
+| [Process packages](../processes/) | Business description, executable BPMN and verification scenarios linked to canonical objects. |
+| [Policies](../policies/) | Reusable executable policy artifacts and tests. |
 | Actual application | Record selected and specialized requirements and define architecture, UI, integration, deployment, and tests. |
 
-Industry guides live in `industry-patterns/`. A concept keeps its existing Domain → ABE → Entity identity. Domain-level capabilities, roles, rules, use cases, and workflows reference those canonical entities. A workflow spanning several domains has one owner and explicit cross-domain references.
+Industry guides live in `industry-patterns/`. A concept keeps its canonical Subject → ABE → Entity identity. Subject-owned capabilities, roles, rules, use cases and conceptual workflows reference those entities. A workflow spanning several subjects has one semantic owner and explicit cross-subject references. Executable process packages live separately and reference canonical objects in their Markdown metadata. Industry classification supports discovery; it does not duplicate canonical subject ownership.
+
+The [vision](../VISION.md) defines the proposed composition layer: Target, Work, Resource, Workspace, Responsibility, contracts, connectors and bindings. These concepts describe how reusable knowledge becomes a running environment; concrete UI choices, credentials, deployment and provider bindings remain with the consuming environment. Standalone OWF and AI-integrated environments use the same knowledge and integration foundation.
 
 ## Health Care consolidation
 

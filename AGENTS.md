@@ -1,6 +1,6 @@
 # AI Agent Instructions
 
-This repository is the MDE Industry Patterns catalog: a canonical model of **common business models**, organized by subject, and the industry and modeling patterns that select from it. Read this before using or changing anything here. The [README](README.md) explains the repository; the [model README](model/README.md) explains the model.
+This repository is the unified Business Knowledge Catalog: a canonical model of **common business models**, organized by subject, industry and modeling patterns, and executable process and policy artifacts. See [VISION.md](VISION.md) for the intended composition architecture. Read this before using or changing anything here. The [README](README.md) explains the repository; the [model README](model/README.md) explains the model.
 
 There are two ways to work here. Know which one you are doing.
 
@@ -14,6 +14,8 @@ You are eliciting the requirements of an application, usually as an MDE agent fo
 4. **Add what the model does not carry.** Each pattern's *Concepts applications typically add* names what that kind of business usually needs on top (a lift plan, a home exercise program). Define these in the application's own Specs, specializing the canonical concept named.
 5. **Ask the pattern's questions.** Its modeling questions find the policy the business has not stated: ask them, with the pattern's default. Check the model against its pitfalls.
 6. **Record what you took.** In the application's Domain, under *Industry patterns*: each pattern and variant used, what was taken, what was left out.
+
+7. **Discover executable behavior.** Select process packages through their canonical business object references and subject matter. Check requirements, policies, scenarios and service contracts before adapting BPMN. Keep business semantics in the canonical model and runtime bindings in the consuming environment. When composing workspaces, reuse shared contracts and connector definitions; select OWF when orchestration is required. These composition rules describe the intended direction, not additional implemented catalog schemas.
 
 Relationships marked `review` in the model are open semantic questions: decide them for the application; do not assume them.
 
@@ -47,6 +49,8 @@ When the right subject is unclear, or a merge would change a definition other in
 - `model/subjects/<subject>/<abe>/README.md`: `type: abe`; the ABE, named after its primary entity, and its entities.
 - `model/subjects/<subject>/<abe>/<entity>.md`: `type: entity`, `title`; then `Subject: … ABE: …`, optional `Specializes:` and `Also known as:` lines, and the sections *Definition and detail* (with `Logical attributes: …; …` and *In industries*), *Source terminology*, *Relationships*, and, where they apply, *Integrity rules*, *Operations*, *Lifecycle*.
 - Subject-owned requirements (capabilities, roles, rules, use cases, workflows) sit beside the ABE folders, registered in [requirements.json](model/requirements.json).
+- Executable process package: `processes/<industry>/<process>/<process>.md`, matching `.bpmn` and `.feature`; the Markdown declares canonical object references, industries and discovery metadata. Record unresolved concepts with `objects-missing` rather than inventing canonical entities.
+- Executable policies and their tests: `policies/`.
 - An industry's roles, lifecycles, events, and rules overview: `industry-patterns/behavior/<industry>.md`.
 
 ### Keeping it valid

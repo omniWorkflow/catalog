@@ -12,6 +12,8 @@ The [process catalog](processes/) adds executable business behavior to the indus
 
 The semantic link is through **subject matter**, not through industry folders alone. A process acts on entities belonging to one or more canonical subjects and realizes applicable business requirements. Industries select and specialize those subjects and processes. Discover a process by industry, subject, business object, capability or rule; the latter discovery relationships are the intended metamodel direction and are not all indexed yet.
 
+The [HR composition illustration](VISION.md#4-illustrative-composition-the-hr-demo) demonstrates selecting canonical workforce and party concepts, reusing an existing onboarding process, and composing workspaces and shared contracts. This is a design example, not an additional industry model.
+
 ## Cross-Industry Modeling Patterns
 
 Industry patterns may compose reusable modeling patterns that cut across domains. The governing structure is documented in [Industry Model Architecture](docs/industry-model-architecture.md), including Subject → ABE → Entity organization, Capabilities, Modules, Interfaces, ownership, and internal-versus-external realization.

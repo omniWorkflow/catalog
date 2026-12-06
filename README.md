@@ -46,6 +46,24 @@ flowchart TD
     T[Business scenarios] -->|verify| B
 ```
 
+## From business knowledge to running environments
+
+The catalog supports discovery, assessment, composition, realization and verification. The operational composition model uses three independent, potentially hierarchical perspectives:
+
+| Concept | Responsibility |
+|---|---|
+| Target | References the business object on which work is performed; preserves business context. |
+| Work | Represents manual and process-generated cases, tasks and other work. |
+| Resource | Represents people, groups or other capacity that can perform work. |
+| Responsibility | Links an internal or external participant to a target in an accountable capacity. Distinct from assignment to a work item. |
+| Workspace | First-class interaction model composed of UIs, scope, views, actions and capabilities over the three towers. |
+| Contract | Declares a business-facing interface shared by workspaces, workflows and functional components. |
+| Connector | Adapts communication with an existing system or tool; a binding selects the provider. |
+
+A client contact may hold project responsibility and act as an external resource when assigned work. Policies govern access independently of responsibility. These are conceptual composition relationships, not a change to canonical entity ownership or a claim that all runtime features exist.
+
+OWF remains usable standalone, without MDE. It can also be embedded in existing applications or selected automatically by an AI application integrator when workflow is needed. Both modes share the knowledge base, contracts and reusable connector definitions. Workspace contracts can be satisfied by horizontal services, AI-generated components or existing applications. See [VISION.md](VISION.md) for the adoption model and the HR/workforce/project/client illustration.
+
 ## Coherent model
 
 The [canonical model](model/README.md) owns reusable business definitions and behavior. It carries **common models only**, organized as **Subject → ABE → Entity**: a subject is an area of reusable business knowledge with one responsibility (Parties and Roles, Agreements, Billing and Payments, Workforce, …). Industries are patterns: they select and explain subjects and name what an application typically adds; the application adds its own concepts. Start with the [Subject index](model/subjects/index.md), or see how the model was [reclassified by subject](docs/subject-reclassification.md).
@@ -171,6 +189,6 @@ An MDE agent eliciting requirements:
 4. Turns unanswered modeling questions into open Questions with the pattern's suggested defaults, and checks the model against the anti-patterns.
 5. Records in the Domain's `## Industry patterns` section which patterns and variants were used, what was taken, and what was left out.
 
-6. Discover relevant process packages through their canonical business objects and subject matter. Compare their declared scope, rules and scenarios against selected requirements before reusing or adapting the executable realization.
+6. Discovers relevant process packages through their canonical business objects and subject matter. Compares their declared scope, rules and scenarios against selected requirements before reusing or adapting the executable realization.
 
 The resulting specifications remain application-specific and traceable. Reusable business knowledge is distinct from the organization's architecture, deployment and runtime data.
