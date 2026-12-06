@@ -1,0 +1,41 @@
+Feature: Contractor Engagement
+  A contractor is engaged once cleared: the process calls Background Check (a call activity), waits for its result,
+  then Procurement signs the contract, or the manager is told.
+
+  Background:
+    Given @stub service:hr.declineContractor with
+      """javascript
+      return {};
+      """
+
+  Scenario: Cleared by the called check: the contract signed
+    When @start process:"Contractor Engagement" as :c
+      | contractor | "dana" |
+      | role | "Data engineer" |
+      | dailyRate | 600 |
+      And @find element:Check as :check
+        | data.person | "dana" |
+        | item.status | "wait" |
+      And @invoke :check
+        | cleared | true |
+    Then @check :c passed element:Vet
+      And @check :c element:Sign status is "wait"
+    When @invoke element:Sign in :c
+        | signed | true |
+    Then @check :c passed element:Engaged
+      And @check :c status is "end"
+
+  Scenario: Not cleared: the manager is told
+    When @start process:"Contractor Engagement" as :c
+      | contractor | "eli" |
+      | role | "Analyst" |
+      | dailyRate | 450 |
+      And @find element:Check as :check
+        | data.person | "eli" |
+        | item.status | "wait" |
+      And @invoke :check
+        | cleared | false |
+    Then @check :c passed element:Decline
+      And @check :c passed element:Declined
+      And @check :c passed element:Sign 0 times
+      And @check :c status is "end"
