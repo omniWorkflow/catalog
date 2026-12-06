@@ -4,6 +4,8 @@ title: "Monthly Report Distribution"
 description: "At month end the figures are collected from each source"
 tags: ["reporting", "month end", "scheduled report", "data collection", "distribution", "BI"]
 category: "Administration"
+objects: [model/subjects/measurement/measure/analytic-fact.md, model/subjects/document/evidence/communication.md]
+objects-missing: ["report"]
 industries: [cross-industry]
 model: monthly-report-distribution.bpmn
 tests: monthly-report-distribution.feature
@@ -14,6 +16,15 @@ tests: monthly-report-distribution.feature
 ## Purpose
 
 At month end the figures are collected from each source; sources still missing are waited for one working day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Analytic Fact](../../../model/subjects/measurement/measure/analytic-fact.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
+
+Not in the canonical model yet: report.
 
 ## Industry
 

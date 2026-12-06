@@ -4,6 +4,7 @@ title: "Inbound Document Sorting"
 description: "A scanned document is read and given a type with a confidence"
 tags: ["document classification", "mail room", "OCR", "routing", "intake", "scanning"]
 category: "Administration"
+objects: [model/subjects/document/evidence/communication.md, model/subjects/classification/classification/classification-assignment.md]
 industries: [cross-industry]
 model: inbound-document-sorting.bpmn
 tests: inbound-document-sorting.feature
@@ -14,6 +15,13 @@ tests: inbound-document-sorting.feature
 ## Purpose
 
 A scanned document is read and given a type with a confidence; under 85% a clerk sorts it; invoices are registered with accounts payable, contracts filed with legal, complaints opened as cases, anything else archived.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Communication](../../../model/subjects/document/evidence/communication.md)
+- [Classification Assignment](../../../model/subjects/classification/classification/classification-assignment.md)
 
 ## Industry
 

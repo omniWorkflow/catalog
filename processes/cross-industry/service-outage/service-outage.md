@@ -4,6 +4,7 @@ title: "Service Outage"
 description: "An outage is logged with a priority"
 tags: ["incident management", "outage", "escalation", "on-call", "ITIL", "post-incident review"]
 category: "IT"
+objects: [model/subjects/network/outage/outage.md, model/subjects/network/outage/service-impact.md, model/subjects/case/case/incident.md]
 industries: [cross-industry]
 model: service-outage.bpmn
 tests: service-outage.feature
@@ -14,6 +15,14 @@ tests: service-outage.feature
 ## Purpose
 
 An outage is logged with a priority; a P1 pages the on-call engineer and opens a status page at once; first-line support has 30 minutes before it moves to second line; second line taking over two hours alerts the service manager; once restored the users confirm, and every P1 gets a post-incident review.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Outage](../../../model/subjects/network/outage/outage.md)
+- [Service Impact](../../../model/subjects/network/outage/service-impact.md)
+- [Incident](../../../model/subjects/case/case/incident.md)
 
 ## Industry
 

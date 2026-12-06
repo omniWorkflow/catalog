@@ -4,6 +4,8 @@ title: "Budget Request Approval"
 description: "A department asks for budget: an incomplete request goes back to its author, finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it"
 tags: ["budget", "capex", "approval", "finance", "spending", "planning"]
 category: "Finance"
+objects: [model/subjects/request/request/request.md, model/subjects/case/decision/approval.md, model/subjects/accounting/ledger-account/ledger-account.md]
+objects-missing: ["budget"]
 industries: [cross-industry]
 model: budget-request-approval.bpmn
 tests: budget-request-approval.feature
@@ -14,6 +16,16 @@ tests: budget-request-approval.feature
 ## Purpose
 
 A department asks for budget: an incomplete request goes back to its author, finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it; an approved request becomes a budget line.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Request](../../../model/subjects/request/request/request.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [Ledger Account](../../../model/subjects/accounting/ledger-account/ledger-account.md)
+
+Not in the canonical model yet: budget.
 
 ## Industry
 

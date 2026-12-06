@@ -4,6 +4,8 @@ title: "Annual Performance Review"
 description: "The yearly review: the employee assesses themselves and the manager rates them"
 tags: ["performance review", "appraisal", "goals", "HR", "calibration", "feedback"]
 category: "HR"
+objects: [model/subjects/workforce/worker/employment.md, model/subjects/case/decision/decision.md]
+objects-missing: ["performance review"]
 industries: [cross-industry]
 model: annual-performance-review.bpmn
 tests: annual-performance-review.feature
@@ -14,6 +16,15 @@ tests: annual-performance-review.feature
 ## Purpose
 
 The yearly review: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Employment](../../../model/subjects/workforce/worker/employment.md)
+- [Decision](../../../model/subjects/case/decision/decision.md)
+
+Not in the canonical model yet: performance review.
 
 ## Industry
 

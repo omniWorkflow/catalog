@@ -4,6 +4,7 @@ title: "Production Order"
 description: "A production order is released when its materials are available (else the planner reschedules it), run through setup and production, its output counted against the plan (a yield under 95% is investigated), and closed into finished stock."
 tags: ["manufacturing", "production", "materials", "yield", "shop floor", "MRP"]
 category: "Operations"
+objects: [model/subjects/production/manufacturing-order/manufacturing-order.md, model/subjects/production/production-run/production-run.md, model/subjects/production/production-run/production-output.md, model/subjects/production/manufacturing-order/material-requirement.md, model/subjects/resource/inventory-item/inventory-item.md]
 industries: [manufacturing]
 model: production-order.bpmn
 tests: production-order.feature
@@ -14,6 +15,16 @@ tests: production-order.feature
 ## Purpose
 
 A production order is released when its materials are available (else the planner reschedules it), run through setup and production, its output counted against the plan (a yield under 95% is investigated), and closed into finished stock.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Manufacturing Order](../../../model/subjects/production/manufacturing-order/manufacturing-order.md)
+- [Production Run](../../../model/subjects/production/production-run/production-run.md)
+- [Production Output](../../../model/subjects/production/production-run/production-output.md)
+- [Material Requirement](../../../model/subjects/production/manufacturing-order/material-requirement.md)
+- [Inventory Item](../../../model/subjects/resource/inventory-item/inventory-item.md)
 
 ## Industry
 

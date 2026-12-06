@@ -4,6 +4,7 @@ title: "Support Ticket"
 description: "A ticket must get a first response within four hours (the team lead is told when it does not)"
 tags: ["helpdesk", "tickets", "SLA", "escalation", "tier 2", "customer satisfaction"]
 category: "Customer service"
+objects: [model/subjects/case/case/case.md, model/subjects/party/party/customer.md, model/subjects/document/evidence/communication.md]
 industries: [cross-industry]
 model: support-ticket.bpmn
 tests: support-ticket.feature
@@ -14,6 +15,14 @@ tests: support-ticket.feature
 ## Purpose
 
 A ticket must get a first response within four hours (the team lead is told when it does not); the agent solves it, waits on the customer (closed after seven days without a reply), or passes it to second-tier support; the customer confirms, and is sent a short survey.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Case](../../../model/subjects/case/case/case.md)
+- [Customer](../../../model/subjects/party/party/customer.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
 
 ## Industry
 

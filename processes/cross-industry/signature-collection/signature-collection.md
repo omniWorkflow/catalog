@@ -4,6 +4,7 @@ title: "Signature Collection"
 description: "A document goes out for electronic signature: the other party signs first (reminded weekly, withdrawn after 30 days), then our signatory"
 tags: ["e-signature", "signing", "documents", "reminders", "expiry", "contracts"]
 category: "Administration"
+objects: [model/subjects/agreement/agreement/agreement.md, model/subjects/document/evidence/evidence.md, model/subjects/party/party/party-role.md]
 industries: [cross-industry]
 model: signature-collection.bpmn
 tests: signature-collection.feature
@@ -14,6 +15,14 @@ tests: signature-collection.feature
 ## Purpose
 
 A document goes out for electronic signature: the other party signs first (reminded weekly, withdrawn after 30 days), then our signatory; when both have signed it is sealed and filed; a party who declines sends it back to its owner.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Agreement](../../../model/subjects/agreement/agreement/agreement.md)
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
+- [Party Role](../../../model/subjects/party/party/party-role.md)
 
 ## Industry
 

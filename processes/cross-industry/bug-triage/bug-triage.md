@@ -4,6 +4,7 @@ title: "Bug Triage"
 description: "A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed"
 tags: ["bugs", "defects", "triage", "QA", "software", "issue tracking"]
 category: "IT"
+objects: [model/subjects/case/case/incident.md, model/subjects/work/work-effort/work-effort.md, model/subjects/case/case/exception.md]
 industries: [cross-industry]
 model: bug-triage.bpmn
 tests: bug-triage.feature
@@ -14,6 +15,14 @@ tests: bug-triage.feature
 ## Purpose
 
 A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed; one that cannot be reproduced goes back to the reporter for detail.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Incident](../../../model/subjects/case/case/incident.md)
+- [Work Effort](../../../model/subjects/work/work-effort/work-effort.md)
+- [Exception](../../../model/subjects/case/case/exception.md)
 
 ## Industry
 

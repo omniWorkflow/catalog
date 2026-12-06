@@ -4,6 +4,8 @@ title: "Mortgage Application"
 description: "A mortgage is agreed in principle from income and credit, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95% is refused), a solicitor completes, and the funds are released on completion day."
 tags: ["mortgage", "banking", "lending", "valuation", "loan to value", "underwriting"]
 category: "Industry"
+objects: [model/subjects/request/request/application.md, model/subjects/accounts/credit-facility/loan.md, model/subjects/accounts/credit-facility/collateral.md, model/subjects/document/evidence/evidence.md, model/subjects/finance/payment/payment.md]
+objects-missing: ["property valuation"]
 industries: [financial-services]
 model: mortgage-application.bpmn
 tests: mortgage-application.feature
@@ -14,6 +16,18 @@ tests: mortgage-application.feature
 ## Purpose
 
 A mortgage is agreed in principle from income and credit, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95% is refused), a solicitor completes, and the funds are released on completion day.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Application](../../../model/subjects/request/request/application.md)
+- [Loan](../../../model/subjects/accounts/credit-facility/loan.md)
+- [Collateral](../../../model/subjects/accounts/credit-facility/collateral.md)
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
+
+Not in the canonical model yet: property valuation.
 
 ## Industry
 

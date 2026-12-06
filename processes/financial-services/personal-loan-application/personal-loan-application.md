@@ -4,6 +4,8 @@ title: "Personal Loan Application"
 description: "A loan application is credit-scored and its affordability worked out (repayments no more than 35% of income)"
 tags: ["loan", "banking", "credit score", "affordability", "underwriting", "lending"]
 category: "Industry"
+objects: [model/subjects/request/request/application.md, model/subjects/accounts/credit-facility/loan.md, model/subjects/accounts/credit-facility/repayment-schedule.md, model/subjects/document/evidence/evidence.md]
+objects-missing: ["credit score"]
 industries: [financial-services]
 model: personal-loan-application.bpmn
 tests: personal-loan-application.feature
@@ -14,6 +16,17 @@ tests: personal-loan-application.feature
 ## Purpose
 
 A loan application is credit-scored and its affordability worked out (repayments no more than 35% of income); a clear case is decided automatically, a borderline one by an underwriter who may ask for documents; an offer is signed within 14 days and the money paid out.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Application](../../../model/subjects/request/request/application.md)
+- [Loan](../../../model/subjects/accounts/credit-facility/loan.md)
+- [Repayment Schedule](../../../model/subjects/accounts/credit-facility/repayment-schedule.md)
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
+
+Not in the canonical model yet: credit score.
 
 ## Industry
 

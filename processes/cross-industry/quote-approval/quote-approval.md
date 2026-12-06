@@ -4,6 +4,7 @@ title: "Quote Approval"
 description: "A quote is priced from the price list"
 tags: ["quotes", "pricing", "discount approval", "sales", "CPQ", "deal desk"]
 category: "Sales"
+objects: [model/subjects/request/quote/quote.md, model/subjects/request/quote/quote-line.md, model/subjects/product/offering/price.md, model/subjects/case/decision/approval.md]
 industries: [cross-industry]
 model: quote-approval.bpmn
 tests: quote-approval.feature
@@ -14,6 +15,15 @@ tests: quote-approval.feature
 ## Purpose
 
 A quote is priced from the price list; a discount up to 10% is the rep's own, up to 25% needs the sales manager, more needs finance as well; a quote is valid for 30 days and the customer accepts, asks for a revision, or lets it lapse.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Quote](../../../model/subjects/request/quote/quote.md)
+- [Quote Line](../../../model/subjects/request/quote/quote-line.md)
+- [Price](../../../model/subjects/product/offering/price.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

@@ -4,6 +4,7 @@ title: "Subscription Cancellation"
 description: "A subscriber cancels: one leaving over price after a year or more is offered a discount first"
 tags: ["cancellation", "churn", "retention offer", "subscriptions", "prorated refund", "SaaS"]
 category: "Customer service"
+objects: [model/subjects/agreement/agreement/subscription.md, model/subjects/finance/payment/refund.md, model/subjects/party/party/customer.md]
 industries: [cross-industry]
 model: subscription-cancellation.bpmn
 tests: subscription-cancellation.feature
@@ -14,6 +15,14 @@ tests: subscription-cancellation.feature
 ## Purpose
 
 A subscriber cancels: one leaving over price after a year or more is offered a discount first; otherwise the subscription ends, the unused days are refunded, and the cancellation is confirmed.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Subscription](../../../model/subjects/agreement/agreement/subscription.md)
+- [Refund](../../../model/subjects/finance/payment/refund.md)
+- [Customer](../../../model/subjects/party/party/customer.md)
 
 ## Industry
 

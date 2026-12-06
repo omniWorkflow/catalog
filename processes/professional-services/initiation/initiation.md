@@ -4,6 +4,7 @@ title: "Initiation"
 description: "Project initiation validates a proposed charter before kickoff"
 tags: ["project initiation", "charter", "kickoff", "governance", "scope"]
 category: "Project Management"
+objects: [model/subjects/work/project/project.md, model/subjects/agreement/agreement/agreement.md, model/subjects/case/decision/approval.md]
 industries: [professional-services]
 model: initiation.bpmn
 tests: initiation.feature
@@ -14,6 +15,14 @@ tests: initiation.feature
 ## Purpose
 
 Project initiation validates a proposed charter before kickoff; incomplete charters are returned for revision.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Project](../../../model/subjects/work/project/project.md)
+- [Agreement](../../../model/subjects/agreement/agreement/agreement.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

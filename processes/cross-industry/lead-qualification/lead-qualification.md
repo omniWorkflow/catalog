@@ -4,6 +4,8 @@ title: "Lead Qualification"
 description: "A new lead is enriched with company data and scored on fit and interest"
 tags: ["leads", "lead scoring", "sales", "CRM", "nurturing", "qualification"]
 category: "Sales"
+objects: [model/subjects/party/party/party-role.md, model/subjects/request/request/request.md]
+objects-missing: ["lead", "opportunity"]
 industries: [cross-industry]
 model: lead-qualification.bpmn
 tests: lead-qualification.feature
@@ -14,6 +16,15 @@ tests: lead-qualification.feature
 ## Purpose
 
 A new lead is enriched with company data and scored on fit and interest; a hot lead goes to a sales rep to call within a day (else to the team lead), a warm one to nurturing emails, a cold one is archived; a rep who qualifies it opens an opportunity.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Party Role](../../../model/subjects/party/party/party-role.md)
+- [Request](../../../model/subjects/request/request/request.md)
+
+Not in the canonical model yet: lead, opportunity.
 
 ## Industry
 

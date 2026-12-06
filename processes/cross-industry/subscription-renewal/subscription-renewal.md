@@ -4,6 +4,7 @@ title: "Subscription Renewal"
 description: "Sixty days before a subscription renews, its health is scored from usage and support history"
 tags: ["renewal", "subscriptions", "churn", "account management", "health score", "SaaS"]
 category: "Sales"
+objects: [model/subjects/agreement/agreement/subscription.md, model/subjects/measurement/usage-record/usage-record.md, model/subjects/finance/invoice/invoice.md]
 industries: [cross-industry]
 model: subscription-renewal.bpmn
 tests: subscription-renewal.feature
@@ -14,6 +15,14 @@ tests: subscription-renewal.feature
 ## Purpose
 
 Sixty days before a subscription renews, its health is scored from usage and support history; a healthy one renews automatically with notice, an at-risk one goes to its account manager for a renewal call, which renews (maybe at a new price) or records the churn.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Subscription](../../../model/subjects/agreement/agreement/subscription.md)
+- [Usage Record](../../../model/subjects/measurement/usage-record/usage-record.md)
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
 
 ## Industry
 

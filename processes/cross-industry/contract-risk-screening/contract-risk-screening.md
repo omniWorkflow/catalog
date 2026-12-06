@@ -4,6 +4,7 @@ title: "Contract Risk Screening"
 description: "An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10"
 tags: ["AI", "contract review", "risk", "parallel checks", "legal", "data protection"]
 category: "AI"
+objects: [model/subjects/agreement/agreement/agreement.md, model/subjects/agreement/agreement/agreement-term.md, model/subjects/case/decision/decision.md]
 industries: [cross-industry]
 model: contract-risk-screening.bpmn
 tests: contract-risk-screening.feature
@@ -14,6 +15,14 @@ tests: contract-risk-screening.feature
 ## Purpose
 
 An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Agreement](../../../model/subjects/agreement/agreement/agreement.md)
+- [Agreement Term](../../../model/subjects/agreement/agreement/agreement-term.md)
+- [Decision](../../../model/subjects/case/decision/decision.md)
 
 ## Industry
 

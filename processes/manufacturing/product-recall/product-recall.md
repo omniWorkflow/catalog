@@ -4,6 +4,8 @@ title: "Product Recall"
 description: "A defect is reported in a batch."
 tags: ["product recall", "quality", "defect", "warehouse", "shipping hold", "signal"]
 category: "Operations"
+objects: [model/subjects/quality/quality-plan/nonconformance.md, model/subjects/resource/inventory-item/material-lot.md, model/subjects/fulfillment/fulfillment/shipment.md, model/subjects/product/product/product.md]
+objects-missing: ["recall"]
 industries: [manufacturing]
 model: product-recall.bpmn
 tests: product-recall.feature
@@ -14,6 +16,17 @@ tests: product-recall.feature
 ## Purpose
 
 A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it broadcasts the signal "Product recall", and the shipping waiting for it stops and the shipments are held.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Nonconformance](../../../model/subjects/quality/quality-plan/nonconformance.md)
+- [Material Lot](../../../model/subjects/resource/inventory-item/material-lot.md)
+- [Shipment](../../../model/subjects/fulfillment/fulfillment/shipment.md)
+- [Product](../../../model/subjects/product/product/product.md)
+
+Not in the canonical model yet: recall.
 
 ## Industry
 

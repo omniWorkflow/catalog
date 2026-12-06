@@ -4,6 +4,8 @@ title: "Conference Trip Booking"
 description: "A trip to a conference is booked in order: the conference place, then the flight, then the hotel"
 tags: ["travel", "booking", "saga", "compensation", "conference", "cancellation"]
 category: "Industry"
+objects: [model/subjects/travel/booking/booking.md, model/subjects/travel/traveler/itinerary.md, model/subjects/travel/booking/booking-item.md]
+objects-missing: ["conference registration"]
 industries: [cross-industry]
 model: conference-trip-booking.bpmn
 tests: conference-trip-booking.feature
@@ -14,6 +16,16 @@ tests: conference-trip-booking.feature
 ## Purpose
 
 A trip to a conference is booked in order: the conference place, then the flight, then the hotel; when the hotel is full the travel desk may pick another; if a later booking cannot be made the earlier ones are cancelled in reverse order and the traveller told.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Booking](../../../model/subjects/travel/booking/booking.md)
+- [Itinerary](../../../model/subjects/travel/traveler/itinerary.md)
+- [Booking Item](../../../model/subjects/travel/booking/booking-item.md)
+
+Not in the canonical model yet: conference registration.
 
 ## Industry
 

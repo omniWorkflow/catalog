@@ -4,6 +4,7 @@ title: "Purchase-to-Pay Cycle"
 description: "From a request to buy, through budget, ordering and receipt, to paying the supplier: spend within budget goes straight to an order, the rest needs its budget owner"
 tags: ["procure to pay", "purchasing", "goods receipt", "invoice", "payment", "accounts payable"]
 category: "Finance"
+objects: [model/subjects/request/request/request.md, model/subjects/request/order/order.md, model/subjects/fulfillment/fulfillment/delivery.md, model/subjects/finance/invoice/invoice.md, model/subjects/finance/payment/payment.md]
 industries: [cross-industry]
 model: purchase-to-pay-cycle.bpmn
 tests: purchase-to-pay-cycle.feature
@@ -14,6 +15,16 @@ tests: purchase-to-pay-cycle.feature
 ## Purpose
 
 From a request to buy, through budget, ordering and receipt, to paying the supplier: spend within budget goes straight to an order, the rest needs its budget owner; goods received are matched to what was ordered before anyone is paid.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Request](../../../model/subjects/request/request/request.md)
+- [Order](../../../model/subjects/request/order/order.md)
+- [Delivery](../../../model/subjects/fulfillment/fulfillment/delivery.md)
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
 
 ## Industry
 

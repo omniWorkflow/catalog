@@ -4,6 +4,7 @@ title: "pizza"
 description: "Pizza is ordered, then whichever comes first (an event-based gateway): the pizza, which is eaten, or 60 minutes."
 tags: ["pizza", "ordering", "event-based gateway", "timer", "messages", "BPMN basics"]
 category: "Examples"
+objects: [model/subjects/request/order/order.md, model/subjects/fulfillment/fulfillment/delivery.md]
 industries: [examples]
 model: pizza.bpmn
 tests: pizza.feature
@@ -14,6 +15,13 @@ tests: pizza.feature
 ## Purpose
 
 Pizza is ordered, then whichever comes first (an event-based gateway): the pizza, which is eaten, or 60 minutes. Late, the customer complains and waits again; late a second time, the order is cancelled.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Order](../../../model/subjects/request/order/order.md)
+- [Delivery](../../../model/subjects/fulfillment/fulfillment/delivery.md)
 
 ## Industry
 

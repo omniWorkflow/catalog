@@ -4,6 +4,7 @@ title: "help-desk"
 description: "A customer reports a problem"
 tags: ["helpdesk", "support", "escalation", "advanced support", "case resolution", "customer service"]
 category: "Examples"
+objects: [model/subjects/case/case/case.md, model/subjects/document/evidence/communication.md]
 industries: [examples]
 model: help-desk.bpmn
 tests: help-desk.feature
@@ -14,6 +15,13 @@ tests: help-desk.feature
 ## Purpose
 
 A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: verified, the case is closed; not resolved, it is analysed again.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Case](../../../model/subjects/case/case/case.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
 
 ## Industry
 

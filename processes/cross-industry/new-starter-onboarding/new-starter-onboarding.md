@@ -4,6 +4,7 @@ title: "New Starter Onboarding"
 description: "When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted)"
 tags: ["onboarding", "new hire", "equipment", "accounts", "payroll", "induction"]
 category: "HR"
+objects: [model/subjects/workforce/worker/employment.md, model/subjects/party/party/person.md, model/subjects/resource/equipment-model/equipment.md, model/subjects/information/consent/access-restriction.md]
 industries: [cross-industry]
 model: new-starter-onboarding.bpmn
 tests: new-starter-onboarding.feature
@@ -14,6 +15,15 @@ tests: new-starter-onboarding.feature
 ## Purpose
 
 When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; a check-in at 30 days closes it.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Employment](../../../model/subjects/workforce/worker/employment.md)
+- [Person](../../../model/subjects/party/party/person.md)
+- [Equipment](../../../model/subjects/resource/equipment-model/equipment.md)
+- [Access Restriction](../../../model/subjects/information/consent/access-restriction.md)
 
 ## Industry
 

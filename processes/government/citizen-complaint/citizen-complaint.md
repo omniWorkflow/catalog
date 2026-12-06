@@ -4,6 +4,7 @@ title: "Citizen Complaint"
 description: "A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response."
 tags: ["citizen complaint", "government", "service request", "investigation", "response"]
 category: "Government"
+objects: [model/subjects/case/case/case.md, model/subjects/party/party/person.md, model/subjects/document/evidence/communication.md]
 industries: [government]
 model: citizen-complaint.bpmn
 tests: citizen-complaint.feature
@@ -14,6 +15,14 @@ tests: citizen-complaint.feature
 ## Purpose
 
 A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Case](../../../model/subjects/case/case/case.md)
+- [Person](../../../model/subjects/party/party/person.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
 
 ## Industry
 

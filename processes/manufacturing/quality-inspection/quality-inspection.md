@@ -4,6 +4,7 @@ title: "Quality Inspection"
 description: "A finished batch is inspected against its specification"
 tags: ["quality control", "inspection", "rework", "scrap", "CAPA", "manufacturing"]
 category: "Operations"
+objects: [model/subjects/quality/quality-plan/inspection.md, model/subjects/quality/quality-plan/inspection-result.md, model/subjects/quality/quality-plan/nonconformance.md, model/subjects/quality/quality-plan/corrective-action.md, model/subjects/resource/inventory-item/material-lot.md]
 industries: [manufacturing]
 model: quality-inspection.bpmn
 tests: quality-inspection.feature
@@ -14,6 +15,16 @@ tests: quality-inspection.feature
 ## Purpose
 
 A finished batch is inspected against its specification; a pass is released; a minor defect can be reworked once and re-inspected; a major one, or a second failure, goes to the quality manager to scrap or release under a concession, and a scrap opens a corrective action.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Inspection](../../../model/subjects/quality/quality-plan/inspection.md)
+- [Inspection Result](../../../model/subjects/quality/quality-plan/inspection-result.md)
+- [Nonconformance](../../../model/subjects/quality/quality-plan/nonconformance.md)
+- [Corrective Action](../../../model/subjects/quality/quality-plan/corrective-action.md)
+- [Material Lot](../../../model/subjects/resource/inventory-item/material-lot.md)
 
 ## Industry
 

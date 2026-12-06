@@ -4,6 +4,7 @@ title: "RFI"
 description: "A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification."
 tags: ["RFI", "request for information", "construction", "response", "clarification"]
 category: "Construction"
+objects: [model/subjects/request/request/request.md, model/subjects/work/project/project.md, model/subjects/document/evidence/communication.md]
 industries: [construction]
 model: rfi.bpmn
 tests: rfi.feature
@@ -14,6 +15,14 @@ tests: rfi.feature
 ## Purpose
 
 A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Request](../../../model/subjects/request/request/request.md)
+- [Project](../../../model/subjects/work/project/project.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
 
 ## Industry
 

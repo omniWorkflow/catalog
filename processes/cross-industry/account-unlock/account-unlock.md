@@ -4,6 +4,8 @@ title: "Account Unlock"
 description: "Someone locked out of their account proves who they are with a one-time code"
 tags: ["password reset", "account unlock", "identity verification", "one-time code", "service desk", "security"]
 category: "IT"
+objects: [model/subjects/request/request/service-request.md, model/subjects/party/party/person.md, model/subjects/information/consent/audit-event.md]
+objects-missing: ["user account"]
 industries: [cross-industry]
 model: account-unlock.bpmn
 tests: account-unlock.feature
@@ -14,6 +16,16 @@ tests: account-unlock.feature
 ## Purpose
 
 Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call; the password is reset and they must change it at the next sign-in.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Service Request](../../../model/subjects/request/request/service-request.md)
+- [Person](../../../model/subjects/party/party/person.md)
+- [Audit Event](../../../model/subjects/information/consent/audit-event.md)
+
+Not in the canonical model yet: user account.
 
 ## Industry
 

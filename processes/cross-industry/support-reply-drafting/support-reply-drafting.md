@@ -4,6 +4,7 @@ title: "Support Reply Drafting"
 description: "An AI drafts a reply to a customer's email and a second AI pass scores it against the house style"
 tags: ["AI", "evaluator", "drafting", "customer service", "email reply", "quality"]
 category: "AI"
+objects: [model/subjects/document/evidence/communication.md, model/subjects/case/case/case.md]
 industries: [cross-industry]
 model: support-reply-drafting.bpmn
 tests: support-reply-drafting.feature
@@ -14,6 +15,13 @@ tests: support-reply-drafting.feature
 ## Purpose
 
 An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is revised with the critique, at most three times, then a support agent writes it; a good draft is checked and sent by an agent.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Communication](../../../model/subjects/document/evidence/communication.md)
+- [Case](../../../model/subjects/case/case/case.md)
 
 ## Industry
 

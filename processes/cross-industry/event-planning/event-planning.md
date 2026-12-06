@@ -4,6 +4,8 @@ title: "Event Planning"
 description: "An event is prepared: its venue, then its catering."
 tags: ["event planning", "venue", "catering", "budget", "escalation", "sponsor"]
 category: "Administration"
+objects: [model/subjects/work/project/project.md, model/subjects/scheduling/reservation/reservation.md, model/subjects/request/order/order.md]
+objects-missing: ["event"]
 industries: [cross-industry]
 model: event-planning.bpmn
 tests: event-planning.feature
@@ -14,6 +16,16 @@ tests: event-planning.feature
 ## Purpose
 
 An event is prepared: its venue, then its catering. Preparing it escalates what it cannot settle itself: a venue over budget goes to the sponsor while the work goes on (a non-interrupting escalation); no venue free stops the preparation and a new date is chosen (an interrupting one).
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Project](../../../model/subjects/work/project/project.md)
+- [Reservation](../../../model/subjects/scheduling/reservation/reservation.md)
+- [Order](../../../model/subjects/request/order/order.md)
+
+Not in the canonical model yet: event.
 
 ## Industry
 

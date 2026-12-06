@@ -4,6 +4,7 @@ title: "Deliverable Acceptance"
 description: "A project deliverable is validated, reviewed by the client, and closed when accepted"
 tags: ["deliverable acceptance", "project management", "quality", "client review", "sign-off"]
 category: "Project Management"
+objects: [model/subjects/work/project/deliverable.md, model/subjects/case/decision/approval.md, model/subjects/work/project/project.md]
 industries: [professional-services]
 model: deliverable-acceptance.bpmn
 tests: deliverable-acceptance.feature
@@ -14,6 +15,14 @@ tests: deliverable-acceptance.feature
 ## Purpose
 
 A project deliverable is validated, reviewed by the client, and closed when accepted; failed validation or client rejection routes it for correction.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Deliverable](../../../model/subjects/work/project/deliverable.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [Project](../../../model/subjects/work/project/project.md)
 
 ## Industry
 

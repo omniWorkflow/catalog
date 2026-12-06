@@ -4,6 +4,7 @@ title: "Insurance Claim"
 description: "A claim is checked against the policy (cover and excess)"
 tags: ["insurance", "claims", "adjuster", "fraud", "excess", "appeal"]
 category: "Industry"
+objects: [model/subjects/coverage/coverage/claim.md, model/subjects/coverage/loss-event/loss-event.md, model/subjects/coverage/policy/policy.md, model/subjects/coverage/coverage/claim-assessment.md, model/subjects/finance/payment/payment.md, model/subjects/document/evidence/evidence.md]
 industries: [insurance]
 model: insurance-claim.bpmn
 tests: insurance-claim.feature
@@ -14,6 +15,17 @@ tests: insurance-claim.feature
 ## Purpose
 
 A claim is checked against the policy (cover and excess); a small clean claim is paid at once; a larger one is assessed by an adjuster, a fraud flag goes to investigation first; the payment is the loss less the excess, and the customer may appeal a refusal once.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Claim](../../../model/subjects/coverage/coverage/claim.md)
+- [Loss Event](../../../model/subjects/coverage/loss-event/loss-event.md)
+- [Policy](../../../model/subjects/coverage/policy/policy.md)
+- [Claim Assessment](../../../model/subjects/coverage/coverage/claim-assessment.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
 
 ## Industry
 

@@ -4,6 +4,7 @@ title: "hungry"
 description: "Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten."
 tags: ["tutorial", "decision", "gateway", "cooking", "BPMN basics"]
 category: "Examples"
+objects: [model/subjects/request/order/order.md]
 industries: [examples]
 model: hungry.bpmn
 tests: hungry.feature
@@ -14,6 +15,12 @@ tests: hungry.feature
 ## Purpose
 
 Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Order](../../../model/subjects/request/order/order.md)
 
 ## Industry
 

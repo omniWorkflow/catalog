@@ -4,6 +4,7 @@ title: "Warranty Claim"
 description: "A customer reports a fault: in warranty it is diagnosed and repaired, replaced, or returned as no fault found"
 tags: ["warranty", "repair", "replacement", "quote", "after-sales", "diagnosis"]
 category: "Customer service"
+objects: [model/subjects/agreement/agreement/warranty-or-service-entitlement.md, model/subjects/request/request/service-request.md, model/subjects/resource/equipment-model/equipment.md, model/subjects/work/work-effort/work-order.md]
 industries: [manufacturing]
 model: warranty-claim.bpmn
 tests: warranty-claim.feature
@@ -14,6 +15,15 @@ tests: warranty-claim.feature
 ## Purpose
 
 A customer reports a fault: in warranty it is diagnosed and repaired, replaced, or returned as no fault found; out of warranty the customer gets a repair quote to accept or decline.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Warranty or Service Entitlement](../../../model/subjects/agreement/agreement/warranty-or-service-entitlement.md)
+- [Service Request](../../../model/subjects/request/request/service-request.md)
+- [Equipment](../../../model/subjects/resource/equipment-model/equipment.md)
+- [Work Order](../../../model/subjects/work/work-effort/work-order.md)
 
 ## Industry
 

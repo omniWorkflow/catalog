@@ -4,6 +4,8 @@ title: "Hiring Pipeline"
 description: "Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created."
 tags: ["recruitment", "hiring", "interviews", "job offer", "candidates", "HR"]
 category: "HR"
+objects: [model/subjects/workforce/position/position.md, model/subjects/workforce/position/job.md, model/subjects/party/party/person.md, model/subjects/workforce/worker/employment.md]
+objects-missing: ["job requisition", "offer"]
 industries: [cross-industry]
 model: hiring-pipeline.bpmn
 tests: hiring-pipeline.feature
@@ -14,6 +16,17 @@ tests: hiring-pipeline.feature
 ## Purpose
 
 Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Position](../../../model/subjects/workforce/position/position.md)
+- [Job](../../../model/subjects/workforce/position/job.md)
+- [Person](../../../model/subjects/party/party/person.md)
+- [Employment](../../../model/subjects/workforce/worker/employment.md)
+
+Not in the canonical model yet: job requisition, offer.
 
 ## Industry
 

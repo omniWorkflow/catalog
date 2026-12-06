@@ -4,6 +4,8 @@ title: "Market Research Brief"
 description: "An AI plans a research brief and three AI researchers work side by side on competitors, pricing and regulation"
 tags: ["AI", "orchestrator", "research", "parallel", "report", "analyst review"]
 category: "AI"
+objects: [model/subjects/document/evidence/evidence.md, model/subjects/measurement/measure/analytic-fact.md]
+objects-missing: ["research brief"]
 industries: [cross-industry]
 model: market-research-brief.bpmn
 tests: market-research-brief.feature
@@ -14,6 +16,15 @@ tests: market-research-brief.feature
 ## Purpose
 
 An AI plans a research brief and three AI researchers work side by side on competitors, pricing and regulation; a fourth pass writes the brief from their notes; an analyst approves it or sends it back with comments for another pass.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
+- [Analytic Fact](../../../model/subjects/measurement/measure/analytic-fact.md)
+
+Not in the canonical model yet: research brief.
 
 ## Industry
 

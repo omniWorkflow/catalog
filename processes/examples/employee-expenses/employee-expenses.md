@@ -4,6 +4,7 @@ title: "employee-expenses"
 description: "An employee submits an expense claim"
 tags: ["expenses", "expense claim", "approval", "financial review", "reimbursement", "resubmit"]
 category: "Examples"
+objects: [model/subjects/finance/invoice/expense.md, model/subjects/case/decision/approval.md, model/subjects/finance/payment/payment.md]
 industries: [examples]
 model: employee-expenses.bpmn
 tests: employee-expenses.feature
@@ -14,6 +15,14 @@ tests: employee-expenses.feature
 ## Purpose
 
 An employee submits an expense claim; the manager approves or rejects it; an approved claim is reviewed by Finance and paid. A claim rejected by the manager or by Finance goes back to the employee, who resubmits it or cancels it (cancelling ends the claim).
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Expense](../../../model/subjects/finance/invoice/expense.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
 
 ## Industry
 

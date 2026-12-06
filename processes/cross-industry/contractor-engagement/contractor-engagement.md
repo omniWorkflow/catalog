@@ -4,6 +4,7 @@ title: "Contractor Engagement"
 description: "A contractor is engaged only once cleared: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract, or the manager is told."
 tags: ["contractor", "engagement", "background check", "call activity", "procurement", "contract"]
 category: "HR"
+objects: [model/subjects/party/party/person.md, model/subjects/agreement/agreement/engagement.md, model/subjects/accounts/due-diligence-case/due-diligence-case.md]
 industries: [cross-industry]
 model: contractor-engagement.bpmn
 tests: contractor-engagement.feature
@@ -14,6 +15,14 @@ tests: contractor-engagement.feature
 ## Purpose
 
 A contractor is engaged only once cleared: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract, or the manager is told.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Person](../../../model/subjects/party/party/person.md)
+- [Engagement](../../../model/subjects/agreement/agreement/engagement.md)
+- [Due Diligence Case](../../../model/subjects/accounts/due-diligence-case/due-diligence-case.md)
 
 ## Industry
 

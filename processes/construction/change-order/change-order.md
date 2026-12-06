@@ -4,6 +4,7 @@ title: "Change Order"
 description: "A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized."
 tags: ["change order", "construction", "cost", "approval", "baseline", "scope"]
 category: "Construction"
+objects: [model/subjects/request/order/change-request.md, model/subjects/work/project/project.md, model/subjects/agreement/agreement/agreement.md, model/subjects/case/decision/approval.md]
 industries: [construction]
 model: change-order.bpmn
 tests: change-order.feature
@@ -14,6 +15,15 @@ tests: change-order.feature
 ## Purpose
 
 A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Change Request](../../../model/subjects/request/order/change-request.md)
+- [Project](../../../model/subjects/work/project/project.md)
+- [Agreement](../../../model/subjects/agreement/agreement/agreement.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

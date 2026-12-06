@@ -4,6 +4,7 @@ title: "Security Alert Handling"
 description: "A security alert is enriched with the asset's importance and threat intelligence and given a severity"
 tags: ["security", "SOC", "alert triage", "SIEM", "incident response", "isolation"]
 category: "IT"
+objects: [model/subjects/case/case/incident.md, model/subjects/network/outage/alarm.md, model/subjects/resource/equipment-model/equipment.md]
 industries: [cross-industry]
 model: security-alert-handling.bpmn
 tests: security-alert-handling.feature
@@ -14,6 +15,14 @@ tests: security-alert-handling.feature
 ## Purpose
 
 A security alert is enriched with the asset's importance and threat intelligence and given a severity; low alerts are closed automatically, high ones isolate the machine at once; an analyst decides whether it is real; a real one goes to incident response.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Incident](../../../model/subjects/case/case/incident.md)
+- [Alarm](../../../model/subjects/network/outage/alarm.md)
+- [Equipment](../../../model/subjects/resource/equipment-model/equipment.md)
 
 ## Industry
 

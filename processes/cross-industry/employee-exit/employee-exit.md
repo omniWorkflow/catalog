@@ -4,6 +4,7 @@ title: "Employee Exit"
 description: "Someone leaves: their equipment comes back (or its value is deducted), their access is revoked and their work handed over in parallel, the final pay is settled, an exit interview is held when they want one, and the record is archived."
 tags: ["offboarding", "leaver", "resignation", "access removal", "HR", "equipment return"]
 category: "HR"
+objects: [model/subjects/workforce/worker/employment.md, model/subjects/resource/equipment-model/equipment.md, model/subjects/information/consent/access-restriction.md, model/subjects/finance/payment/payment.md]
 industries: [cross-industry]
 model: employee-exit.bpmn
 tests: employee-exit.feature
@@ -14,6 +15,15 @@ tests: employee-exit.feature
 ## Purpose
 
 Someone leaves: their equipment comes back (or its value is deducted), their access is revoked and their work handed over in parallel, the final pay is settled, an exit interview is held when they want one, and the record is archived.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Employment](../../../model/subjects/workforce/worker/employment.md)
+- [Equipment](../../../model/subjects/resource/equipment-model/equipment.md)
+- [Access Restriction](../../../model/subjects/information/consent/access-restriction.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
 
 ## Industry
 

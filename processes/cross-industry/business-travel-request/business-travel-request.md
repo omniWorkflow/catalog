@@ -4,6 +4,7 @@ title: "Business Travel Request"
 description: "An employee asks to travel"
 tags: ["travel", "booking", "approval", "security check", "flights", "hotel"]
 category: "Industry"
+objects: [model/subjects/request/request/request.md, model/subjects/travel/booking/booking.md, model/subjects/travel/traveler/itinerary.md, model/subjects/case/decision/approval.md]
 industries: [cross-industry]
 model: business-travel-request.bpmn
 tests: business-travel-request.feature
@@ -14,6 +15,15 @@ tests: business-travel-request.feature
 ## Purpose
 
 An employee asks to travel; the trip's cost is estimated; the manager approves, and international travel also needs a risk check by security; then flights and hotel are booked in parallel and the itinerary sent.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Request](../../../model/subjects/request/request/request.md)
+- [Booking](../../../model/subjects/travel/booking/booking.md)
+- [Itinerary](../../../model/subjects/travel/traveler/itinerary.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

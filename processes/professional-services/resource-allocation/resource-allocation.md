@@ -4,6 +4,7 @@ title: "Resource Allocation"
 description: "Project resource allocation checks capacity, confirms available assignments, or escalates a shortage for resolution."
 tags: ["resource allocation", "project management", "staffing", "capacity", "assignment"]
 category: "Project Management"
+objects: [model/subjects/resource/resource/resource.md, model/subjects/resource/resource/availability.md, model/subjects/scheduling/demand/demand.md, model/subjects/scheduling/demand/requirement.md, model/subjects/scheduling/reservation/reservation.md, model/subjects/work/work-effort/assignment.md]
 industries: [professional-services]
 model: resource-allocation.bpmn
 tests: resource-allocation.feature
@@ -14,6 +15,17 @@ tests: resource-allocation.feature
 ## Purpose
 
 Project resource allocation checks capacity, confirms available assignments, or escalates a shortage for resolution.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Resource](../../../model/subjects/resource/resource/resource.md)
+- [Availability](../../../model/subjects/resource/resource/availability.md)
+- [Demand](../../../model/subjects/scheduling/demand/demand.md)
+- [Requirement](../../../model/subjects/scheduling/demand/requirement.md)
+- [Reservation](../../../model/subjects/scheduling/reservation/reservation.md)
+- [Assignment](../../../model/subjects/work/work-effort/assignment.md)
 
 ## Industry
 

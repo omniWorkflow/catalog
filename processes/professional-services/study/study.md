@@ -4,6 +4,8 @@ title: "Study"
 description: "An engineering study validates its plan before execution, then evaluates findings"
 tags: ["engineering study", "analysis", "plan", "findings", "investigation"]
 category: "Engineering"
+objects: [model/subjects/work/work-effort/work-effort.md, model/subjects/work/work-effort/outcome.md]
+objects-missing: ["study"]
 industries: [professional-services]
 model: study.bpmn
 tests: study.feature
@@ -14,6 +16,15 @@ tests: study.feature
 ## Purpose
 
 An engineering study validates its plan before execution, then evaluates findings; an invalid plan is returned for revision.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Work Effort](../../../model/subjects/work/work-effort/work-effort.md)
+- [Outcome](../../../model/subjects/work/work-effort/outcome.md)
+
+Not in the canonical model yet: study.
 
 ## Industry
 

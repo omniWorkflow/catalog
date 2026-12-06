@@ -4,6 +4,7 @@ title: "process-invoices"
 description: "On the first of the month an invoice is started and the month's timesheets are received, one after another, until the last is in (a loop through a receive task)."
 tags: ["invoicing", "timesheets", "monthly", "scheduled", "billing"]
 category: "Examples"
+objects: [model/subjects/finance/invoice/invoice.md, model/subjects/workforce/time-entry/time-entry.md]
 industries: [examples]
 model: process-invoices.bpmn
 tests: process-invoices.feature
@@ -14,6 +15,13 @@ tests: process-invoices.feature
 ## Purpose
 
 On the first of the month an invoice is started and the month's timesheets are received, one after another, until the last is in (a loop through a receive task). The timesheets team, in its own pool, processes each one sent to it.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
+- [Time Entry](../../../model/subjects/workforce/time-entry/time-entry.md)
 
 ## Industry
 

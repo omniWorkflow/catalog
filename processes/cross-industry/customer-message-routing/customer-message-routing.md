@@ -4,6 +4,7 @@ title: "Customer Message Routing"
 description: "An AI reads an incoming message and names its topic with a confidence"
 tags: ["AI", "classification", "routing", "triage", "customer service", "email"]
 category: "AI"
+objects: [model/subjects/document/evidence/communication.md, model/subjects/case/case/case.md, model/subjects/party/party/customer.md]
 industries: [cross-industry]
 model: customer-message-routing.bpmn
 tests: customer-message-routing.feature
@@ -14,6 +15,14 @@ tests: customer-message-routing.feature
 ## Purpose
 
 An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue; an unsure one is routed by a person first; an urgent one is also flagged to the duty manager.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Communication](../../../model/subjects/document/evidence/communication.md)
+- [Case](../../../model/subjects/case/case/case.md)
+- [Customer](../../../model/subjects/party/party/customer.md)
 
 ## Industry
 

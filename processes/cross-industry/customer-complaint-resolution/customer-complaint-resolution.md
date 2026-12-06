@@ -4,6 +4,7 @@ title: "Customer Complaint Resolution"
 description: "A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200 needs a supervisor), escalated to the complaints manager when the agent cannot settle it"
 tags: ["complaints", "customer service", "escalation", "goodwill credit", "SLA", "resolution"]
 category: "Customer service"
+objects: [model/subjects/case/case/case.md, model/subjects/party/party/customer.md, model/subjects/finance/invoice/adjustment.md, model/subjects/document/evidence/communication.md]
 industries: [cross-industry]
 model: customer-complaint-resolution.bpmn
 tests: customer-complaint-resolution.feature
@@ -14,6 +15,15 @@ tests: customer-complaint-resolution.feature
 ## Purpose
 
 A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200 needs a supervisor), escalated to the complaints manager when the agent cannot settle it; the team lead hears of one waiting two days.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Case](../../../model/subjects/case/case/case.md)
+- [Customer](../../../model/subjects/party/party/customer.md)
+- [Adjustment](../../../model/subjects/finance/invoice/adjustment.md)
+- [Communication](../../../model/subjects/document/evidence/communication.md)
 
 ## Industry
 

@@ -4,6 +4,7 @@ title: "Overdue Payment Collection"
 description: "An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector"
 tags: ["collections", "dunning", "accounts receivable", "reminders", "late fee", "credit control"]
 category: "Finance"
+objects: [model/subjects/finance/invoice/invoice.md, model/subjects/accounting/ledger-account/receivable.md, model/subjects/finance/payment/payment.md, model/subjects/case/case/dispute.md]
 industries: [cross-industry]
 model: overdue-payment-collection.bpmn
 tests: overdue-payment-collection.feature
@@ -14,6 +15,15 @@ tests: overdue-payment-collection.feature
 ## Purpose
 
 An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager; a customer who cannot be reached or breaks the promise goes to the collection agency.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
+- [Receivable](../../../model/subjects/accounting/ledger-account/receivable.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
+- [Dispute](../../../model/subjects/case/case/dispute.md)
 
 ## Industry
 

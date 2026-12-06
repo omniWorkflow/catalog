@@ -4,6 +4,7 @@ title: "Customer Contract Approval"
 description: "A customer contract on standard terms under 250,000 is approved by the deal desk alone"
 tags: ["contract", "deal desk", "legal review", "approval", "sales", "e-signature"]
 category: "Administration"
+objects: [model/subjects/agreement/agreement/agreement.md, model/subjects/agreement/agreement/agreement-term.md, model/subjects/party/party/customer.md, model/subjects/case/decision/approval.md]
 industries: [cross-industry]
 model: customer-contract-approval.bpmn
 tests: customer-contract-approval.feature
@@ -14,6 +15,15 @@ tests: customer-contract-approval.feature
 ## Purpose
 
 A customer contract on standard terms under 250,000 is approved by the deal desk alone; non-standard terms go to legal and a large value to the sales director as well; the approved contract is sent for signature.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Agreement](../../../model/subjects/agreement/agreement/agreement.md)
+- [Agreement Term](../../../model/subjects/agreement/agreement/agreement-term.md)
+- [Customer](../../../model/subjects/party/party/customer.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

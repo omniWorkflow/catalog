@@ -4,6 +4,8 @@ title: "Software Release"
 description: "A release candidate is built, tested and security-scanned side by side"
 tags: ["release management", "CI/CD", "deployment", "canary", "testing", "security scan"]
 category: "IT"
+objects: [model/subjects/work/work-effort/work-effort.md, model/subjects/case/decision/approval.md, model/subjects/information/system/system.md]
+objects-missing: ["software release"]
 industries: [cross-industry]
 model: software-release.bpmn
 tests: software-release.feature
@@ -14,6 +16,16 @@ tests: software-release.feature
 ## Purpose
 
 A release candidate is built, tested and security-scanned side by side; a failure goes back to the developers; it is released to staging, signed off by the product owner, rolled out to production in a canary first, and promoted or withdrawn on its error rate.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Work Effort](../../../model/subjects/work/work-effort/work-effort.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [System](../../../model/subjects/information/system/system.md)
+
+Not in the canonical model yet: software release.
 
 ## Industry
 

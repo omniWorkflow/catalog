@@ -4,6 +4,7 @@ title: "Shipment Dispatch"
 description: "The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection"
 tags: ["dispatch", "shipping", "carrier", "dangerous goods", "logistics", "manifest"]
 category: "Operations"
+objects: [model/subjects/fulfillment/fulfillment/shipment.md, model/subjects/fulfillment/fulfillment/package.md, model/subjects/fulfillment/service-route/service-route.md]
 industries: [cross-industry]
 model: shipment-dispatch.bpmn
 tests: shipment-dispatch.feature
@@ -14,6 +15,14 @@ tests: shipment-dispatch.feature
 ## Purpose
 
 The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection; a carrier that misses its slot is rebooked with the next one.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Shipment](../../../model/subjects/fulfillment/fulfillment/shipment.md)
+- [Package](../../../model/subjects/fulfillment/fulfillment/package.md)
+- [Service Route](../../../model/subjects/fulfillment/service-route/service-route.md)
 
 ## Industry
 

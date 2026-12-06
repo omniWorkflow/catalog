@@ -4,6 +4,7 @@ title: "Weekly Timesheet Approval"
 description: "A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects."
 tags: ["timesheets", "hours", "approval", "overtime", "payroll", "projects"]
 category: "HR"
+objects: [model/subjects/workforce/time-entry/time-entry.md, model/subjects/case/decision/approval.md]
 industries: [cross-industry]
 model: weekly-timesheet-approval.bpmn
 tests: weekly-timesheet-approval.feature
@@ -14,6 +15,13 @@ tests: weekly-timesheet-approval.feature
 ## Purpose
 
 A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Time Entry](../../../model/subjects/workforce/time-entry/time-entry.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
 
 ## Industry
 

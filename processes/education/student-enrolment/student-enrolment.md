@@ -4,6 +4,8 @@ title: "Student Enrolment"
 description: "An applicant's grades are checked against the course entry requirement"
 tags: ["education", "admissions", "enrolment", "university", "scholarship", "offer"]
 category: "Industry"
+objects: [model/subjects/request/request/application.md, model/subjects/party/party/person.md, model/subjects/agreement/agreement/engagement.md, model/subjects/finance/payment/payment.md]
+objects-missing: ["course"]
 industries: [education]
 model: student-enrolment.bpmn
 tests: student-enrolment.feature
@@ -14,6 +16,17 @@ tests: student-enrolment.feature
 ## Purpose
 
 An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days, the fee is paid or a scholarship applied, and the student is enrolled and given an ID.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Application](../../../model/subjects/request/request/application.md)
+- [Person](../../../model/subjects/party/party/person.md)
+- [Engagement](../../../model/subjects/agreement/agreement/engagement.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
+
+Not in the canonical model yet: course.
 
 ## Industry
 

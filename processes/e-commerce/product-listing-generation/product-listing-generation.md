@@ -4,6 +4,7 @@ title: "Product Listing Generation"
 description: "A product's supplier sheet goes through AI steps one after another: pull out the specifications (a merchandiser fills any that are missing), write the listing, check it for claims the shop may not make (rewritten once, then left to the merchandiser), and the merchandiser approves it before it goes live."
 tags: ["AI", "prompt chaining", "e-commerce", "product description", "content", "merchandising"]
 category: "AI"
+objects: [model/subjects/product/product/product.md, model/subjects/product/offering/offering.md, model/subjects/product/offering/catalog.md]
 industries: [e-commerce]
 model: product-listing-generation.bpmn
 tests: product-listing-generation.feature
@@ -14,6 +15,14 @@ tests: product-listing-generation.feature
 ## Purpose
 
 A product's supplier sheet goes through AI steps one after another: pull out the specifications (a merchandiser fills any that are missing), write the listing, check it for claims the shop may not make (rewritten once, then left to the merchandiser), and the merchandiser approves it before it goes live.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Product](../../../model/subjects/product/product/product.md)
+- [Offering](../../../model/subjects/product/offering/offering.md)
+- [Catalog](../../../model/subjects/product/offering/catalog.md)
 
 ## Industry
 

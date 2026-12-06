@@ -4,6 +4,7 @@ title: "Patient Admission"
 description: "A patient referred for admission is triaged"
 tags: ["healthcare", "hospital", "admission", "triage", "bed management", "consent"]
 category: "Industry"
+objects: [model/subjects/care/encounter/encounter.md, model/subjects/care/patient/patient.md, model/subjects/location/facility/space.md, model/subjects/care/care-plan/care-plan.md, model/subjects/information/consent/consent.md]
 industries: [health-care]
 model: patient-admission.bpmn
 tests: patient-admission.feature
@@ -14,6 +15,16 @@ tests: patient-admission.feature
 ## Purpose
 
 A patient referred for admission is triaged; an emergency is admitted straight to a bed, others are booked when one is free (a 48-hour wait is escalated to the bed manager); on arrival identity and consent are taken, a nurse assesses, and the care plan starts.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Encounter](../../../model/subjects/care/encounter/encounter.md)
+- [Patient](../../../model/subjects/care/patient/patient.md)
+- [Space](../../../model/subjects/location/facility/space.md)
+- [Care Plan](../../../model/subjects/care/care-plan/care-plan.md)
+- [Consent](../../../model/subjects/information/consent/consent.md)
 
 ## Industry
 

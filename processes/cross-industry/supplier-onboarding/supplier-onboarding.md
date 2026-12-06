@@ -4,6 +4,7 @@ title: "Supplier Onboarding"
 description: "A new supplier is screened against sanctions lists, sends its tax and bank details, which finance verifies by calling back"
 tags: ["vendor onboarding", "suppliers", "sanctions", "bank verification", "security questionnaire", "procurement"]
 category: "Procurement"
+objects: [model/subjects/party/customer-account/supplier-account.md, model/subjects/party/party/organization.md, model/subjects/accounts/due-diligence-case/screening-result.md, model/subjects/party/contact-mechanism/contact-mechanism.md]
 industries: [cross-industry]
 model: supplier-onboarding.bpmn
 tests: supplier-onboarding.feature
@@ -14,6 +15,15 @@ tests: supplier-onboarding.feature
 ## Purpose
 
 A new supplier is screened against sanctions lists, sends its tax and bank details, which finance verifies by calling back; a supplier for a critical category also has its security questionnaire reviewed; then it is set up in the ERP.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Supplier Account](../../../model/subjects/party/customer-account/supplier-account.md)
+- [Organization](../../../model/subjects/party/party/organization.md)
+- [Screening Result](../../../model/subjects/accounts/due-diligence-case/screening-result.md)
+- [Contact Mechanism](../../../model/subjects/party/contact-mechanism/contact-mechanism.md)
 
 ## Industry
 

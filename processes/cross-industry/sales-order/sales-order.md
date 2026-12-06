@@ -4,6 +4,7 @@ title: "Sales Order"
 description: "An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse."
 tags: ["sales order", "order to cash", "credit check", "backorder", "invoicing", "fulfilment"]
 category: "Sales"
+objects: [model/subjects/request/order/order.md, model/subjects/accounts/financial-agreement/limit.md, model/subjects/resource/inventory-item/inventory-item.md, model/subjects/finance/invoice/invoice.md]
 industries: [cross-industry]
 model: sales-order.bpmn
 tests: sales-order.feature
@@ -14,6 +15,15 @@ tests: sales-order.feature
 ## Purpose
 
 An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Order](../../../model/subjects/request/order/order.md)
+- [Limit](../../../model/subjects/accounts/financial-agreement/limit.md)
+- [Inventory Item](../../../model/subjects/resource/inventory-item/inventory-item.md)
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
 
 ## Industry
 

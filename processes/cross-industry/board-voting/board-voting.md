@@ -4,6 +4,8 @@ title: "Board Voting"
 description: "A board vote tallies quorum and the decision, recording an approved or rejected resolution or adjourning when quorum is not met."
 tags: ["board voting", "governance", "quorum", "resolution", "approval"]
 category: "Governance"
+objects: [model/subjects/case/decision/decision.md, model/subjects/document/evidence/evidence.md]
+objects-missing: ["resolution"]
 industries: [cross-industry]
 model: board-voting.bpmn
 tests: board-voting.feature
@@ -14,6 +16,15 @@ tests: board-voting.feature
 ## Purpose
 
 A board vote tallies quorum and the decision, recording an approved or rejected resolution or adjourning when quorum is not met.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Decision](../../../model/subjects/case/decision/decision.md)
+- [Evidence](../../../model/subjects/document/evidence/evidence.md)
+
+Not in the canonical model yet: resolution.
 
 ## Industry
 

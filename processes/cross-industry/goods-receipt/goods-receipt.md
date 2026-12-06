@@ -4,6 +4,7 @@ title: "Goods Receipt"
 description: "A delivery is matched to its purchase order"
 tags: ["goods receipt", "warehouse", "inspection", "purchase order", "inventory", "receiving"]
 category: "Operations"
+objects: [model/subjects/fulfillment/fulfillment/delivery.md, model/subjects/request/order/order-line.md, model/subjects/resource/inventory-item/inventory-transaction.md, model/subjects/quality/quality-plan/inspection.md]
 industries: [cross-industry]
 model: goods-receipt.bpmn
 tests: goods-receipt.feature
@@ -14,6 +15,15 @@ tests: goods-receipt.feature
 ## Purpose
 
 A delivery is matched to its purchase order; quantities within 2% are accepted, larger differences go to the buyer; items needing inspection are sampled by quality before they are put away; a rejected lot is returned to the supplier.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Delivery](../../../model/subjects/fulfillment/fulfillment/delivery.md)
+- [Order Line](../../../model/subjects/request/order/order-line.md)
+- [Inventory Transaction](../../../model/subjects/resource/inventory-item/inventory-transaction.md)
+- [Inspection](../../../model/subjects/quality/quality-plan/inspection.md)
 
 ## Industry
 

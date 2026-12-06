@@ -4,6 +4,7 @@ title: "Supplier Invoice Approval"
 description: "A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well."
 tags: ["accounts payable", "invoice approval", "suppliers", "matching", "finance", "payment"]
 category: "Finance"
+objects: [model/subjects/finance/invoice/invoice.md, model/subjects/request/order/order.md, model/subjects/case/decision/approval.md, model/subjects/finance/payment/payment.md]
 industries: [cross-industry]
 model: supplier-invoice-approval.bpmn
 tests: supplier-invoice-approval.feature
@@ -14,6 +15,15 @@ tests: supplier-invoice-approval.feature
 ## Purpose
 
 A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Invoice](../../../model/subjects/finance/invoice/invoice.md)
+- [Order](../../../model/subjects/request/order/order.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [Payment](../../../model/subjects/finance/payment/payment.md)
 
 ## Industry
 

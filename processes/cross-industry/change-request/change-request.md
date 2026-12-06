@@ -4,6 +4,7 @@ title: "Change Request"
 description: "A change to a live system is classed by risk: a standard change goes straight to the schedule, a normal one to the change board, an emergency one to the on-call manager"
 tags: ["change management", "ITIL", "CAB", "deployment", "rollback", "IT operations"]
 category: "IT"
+objects: [model/subjects/request/order/change-request.md, model/subjects/information/system/system.md, model/subjects/case/decision/approval.md, model/subjects/work/work-effort/work-effort.md]
 industries: [cross-industry]
 model: change-request.bpmn
 tests: change-request.feature
@@ -14,6 +15,15 @@ tests: change-request.feature
 ## Purpose
 
 A change to a live system is classed by risk: a standard change goes straight to the schedule, a normal one to the change board, an emergency one to the on-call manager; it is deployed, verified and, when verification fails, rolled back.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Change Request](../../../model/subjects/request/order/change-request.md)
+- [System](../../../model/subjects/information/system/system.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [Work Effort](../../../model/subjects/work/work-effort/work-effort.md)
 
 ## Industry
 

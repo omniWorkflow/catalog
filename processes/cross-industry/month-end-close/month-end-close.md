@@ -4,6 +4,7 @@ title: "Month-End Close"
 description: "Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted, the controller signs off or reopens, and the period is locked."
 tags: ["month end", "close", "reconciliation", "accounting", "journals", "reporting"]
 category: "Finance"
+objects: [model/subjects/accounting/journal-entry/accounting-period.md, model/subjects/accounting/journal-entry/journal-entry.md, model/subjects/accounting/ledger-account/ledger-account.md, model/subjects/finance/payment/reconciliation.md]
 industries: [cross-industry]
 model: month-end-close.bpmn
 tests: month-end-close.feature
@@ -14,6 +15,15 @@ tests: month-end-close.feature
 ## Purpose
 
 Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted, the controller signs off or reopens, and the period is locked.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Accounting Period](../../../model/subjects/accounting/journal-entry/accounting-period.md)
+- [Journal Entry](../../../model/subjects/accounting/journal-entry/journal-entry.md)
+- [Ledger Account](../../../model/subjects/accounting/ledger-account/ledger-account.md)
+- [Reconciliation](../../../model/subjects/finance/payment/reconciliation.md)
 
 ## Industry
 

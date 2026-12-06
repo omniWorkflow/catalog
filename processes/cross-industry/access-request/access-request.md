@@ -4,6 +4,8 @@ title: "Access Request"
 description: "Someone asks for access to an application: their manager approves, the application owner approves privileged access, it is granted by the identity system (by hand when that fails), and it lapses after 90 days unless renewed."
 tags: ["access management", "IAM", "permissions", "approval", "recertification", "security"]
 category: "IT"
+objects: [model/subjects/request/request/request.md, model/subjects/information/consent/access-restriction.md, model/subjects/case/decision/approval.md, model/subjects/information/system/system.md]
+objects-missing: ["access grant"]
 industries: [cross-industry]
 model: access-request.bpmn
 tests: access-request.feature
@@ -14,6 +16,17 @@ tests: access-request.feature
 ## Purpose
 
 Someone asks for access to an application: their manager approves, the application owner approves privileged access, it is granted by the identity system (by hand when that fails), and it lapses after 90 days unless renewed.
+
+## Business objects
+
+What it acts on (the first, the one it is about):
+
+- [Request](../../../model/subjects/request/request/request.md)
+- [Access Restriction](../../../model/subjects/information/consent/access-restriction.md)
+- [Approval](../../../model/subjects/case/decision/approval.md)
+- [System](../../../model/subjects/information/system/system.md)
+
+Not in the canonical model yet: access grant.
 
 ## Industry
 
