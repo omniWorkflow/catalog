@@ -171,6 +171,93 @@ The corresponding business scenarios test eligible approval, rejection, insuffic
 
 The point of the example is that defining a handful of HR objects, their relationships, the work, roles, workspaces and contracts should be sufficient to describe the running environment. Implementation follows by reuse, generation and integration rather than writing a complete standalone HR application. The actual amount of generation and reuse must be measured in a later implementation exercise.
 
+### 4.8 Concrete catalog integration: Employee Onboarding
+
+This illustration uses existing catalog artifacts rather than inventing an HR model. The selected business area is Workforce / Employee Onboarding. The following composition is proposed; the existing entity definitions, BPMN, tests and live demo remain unchanged.
+
+#### Select the subject matter and business objects
+
+| HR concept | Existing canonical definition | Role in the composition |
+|---|---|---|
+| Employee | [Worker](model/subjects/workforce/worker/worker.md) | Business context; may also perform work as a Resource. |
+| Employment | [Employment](model/subjects/workforce/worker/employment.md) | Primary onboarding Target; a particular employment relationship. |
+| Position | [Position](model/subjects/workforce/position/position.md) | Organizational role and placement context. |
+| Department | [Organization Unit](model/subjects/party/party/organization-unit.md) | Organizational scope. |
+| Manager relationship | [Reporting Relationship](model/subjects/party/party/reporting-relationship.md) | Basis for resolving the responsible manager for the relevant position/unit. |
+| Person | [Person](model/subjects/party/party/person.md) | Personal identity associated with the employment context. |
+| Laptop | [Equipment](model/subjects/resource/equipment-model/equipment.md) | Equipment to allocate or deliver. |
+| Access restrictions | [Access Restriction](model/subjects/information/consent/access-restriction.md) | Relevant access governance. |
+
+The business capability is Employee Onboarding, scoped to the Workforce subject and using Parties and Roles, Resources, and Information. It selects these existing definitions and specializes them to the HR environment; it does not define duplicate Employee, Manager or Department models. Employee Onboarding is an illustrative capability designation, not a claim of an existing registered capability.
+
+#### Reuse the existing workflow
+
+[New Starter Onboarding](processes/cross-industry/new-starter-onboarding/new-starter-onboarding.md) already references Employment (primary), Person, Equipment and Access Restriction. Its [BPMN](processes/cross-industry/new-starter-onboarding/new-starter-onboarding.bpmn) and [Gherkin tests](processes/cross-industry/new-starter-onboarding/new-starter-onboarding.feature) are executable artifacts. The current flow runs account creation, payroll setup and equipment preparation in parallel; the equipment branch differs for remote and office workers. Induction follows the join; a check-in routes to HR follow-up if required.
+
+```mermaid
+flowchart LR
+    S[Workforce subject] --> E[Employment: primary target]
+    E --> P[New Starter Onboarding]
+    E --- W[Worker / Person]
+    E --- O[Position / Organization Unit]
+    P --> A[Accounts]
+    P --> B[Payroll]
+    P --> C[Equipment preparation]
+    A --> J[Join]
+    B --> J
+    C --> J
+    J --> I[Manager induction]
+    I --> F[Check-in and HR follow-up]
+```
+
+#### Bind work, resources and contracts
+
+| Existing BPMN element | Work or operation | Illustrative contract and provider |
+|---|---|---|
+| Accounts | Create accounts | Identity contract; connector binding to existing `iam.createUser` service. |
+| Payroll | Register in payroll | Payroll contract; connector binding to existing `payroll.addEmployee` service. |
+| Post / Desk | Prepare remote or office equipment | Equipment contract; IT Support or Facilities work, with asset system integration if required. |
+| Induction | Manager induction and buddy selection | Workforce responsibility contract; resolve the actual manager from reporting relationships. |
+| CheckIn | Manager check-in | Work contract, scheduled according to onboarding policy. |
+| HrFollowUp | Resolve outstanding concerns | HR work and case management. |
+
+The two service names are present in the BPMN; other contract operations and bindings are illustrative proposals. OWF provides orchestration, and OWM provides the target/work/resource perspective. The same reusable connectors and contracts can be used by an independently installed OWF or an AI-composed environment. The integrator selects OWF when it recognizes the requirement for coordinated, long-running business work.
+
+#### Compose contextual workspaces
+
+| Workspace | UI / actions | Shared contracts |
+|---|---|---|
+| HR | Employment details; start onboarding; case progress and exceptions | Workforce, Workflow, Work |
+| Manager | Team members; induction/check-in tasks; case context | Workforce, Work, Workflow |
+| IT / Facilities | Assigned provisioning tasks and equipment details | Work, Equipment, Identity |
+
+The UI is a projection of the same business objects and work; it is not a new HR database. Workspace actions invoke contracts that bind to horizontal services, existing applications through connectors, or AI-generated components for gaps.
+
+#### Minimal composition specification (illustrative, not an implemented schema)
+
+```yaml
+subject: workforce
+capability: employee-onboarding
+target: employment
+context: [worker, person, position, organization-unit]
+workflow: new-starter-onboarding
+resources: [manager, HR, ITSupport, facilities]
+workspaces: [HR, manager, IT-facilities]
+contracts: [workforce, workflow, work, identity, payroll, equipment]
+policies:
+  - resolve-manager-from-reporting-relationship
+  - restrict-access-to-authorized-participants
+  - verify-provisioning-before-completion
+```
+
+This is a composition model, not runtime data. Names resolve to canonical knowledge and selected implementation bindings; the syntax is only an illustration of the metamodel.
+
+#### What this exercise reveals
+
+The existing BPMN accepts a starter name, start date and remote flag, rather than a stable Employment identifier. It uses generic candidate groups, and its day-one induction and 30-day check-in are task labels, not enforced timer waits. The existing tests cover office/remote and HR follow-up paths with stubbed services, not identity resolution, access scope or provider failure. Integration would require explicit target binding, resource assignment, lifecycle and contract semantics. These are identified gaps, not changes made in this illustration.
+
+The main result is the semantic bridge: a business capability selects entities and requirements from the subject, an existing executable process realizes its work, workspaces expose that work in context, and contracts connect it to business systems. AI integrates what is available and generates only the missing functionality.
+
 ## 5. Example: Engineering management
 
 An engineering company manages projects and deliverables using a common business model.
