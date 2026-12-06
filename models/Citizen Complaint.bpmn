@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="CitizenComplaint_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="CitizenComplaint" name="Citizen Complaint" owf:category="Government" owf:keywords="citizen complaint, government, service request, investigation, response" isExecutable="true">
+    <bpmn:documentation>A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Complaint received"></bpmn:startEvent>
+    <bpmn:serviceTask id="Classify" name="Classify complaint" camunda:delegateExpression="government.classifyComplaint"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="urgent">${output.urgent}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Urgent" name="Urgent complaint?" default="Flow_Urgent_Route" />
+    <bpmn:userTask id="Investigate" name="Investigate complaint" camunda:candidateGroups="CaseOfficer"></bpmn:userTask>
+    <bpmn:userTask id="Respond" name="Respond to citizen" camunda:candidateGroups="CaseOfficer"></bpmn:userTask>
+    <bpmn:serviceTask id="Close" name="Close complaint" camunda:delegateExpression="government.closeComplaint"></bpmn:serviceTask>
+    <bpmn:endEvent id="Closed" name="Complaint closed" />
+    <bpmn:userTask id="Route" name="Route to department" camunda:candidateGroups="ServiceCoordinator"></bpmn:userTask>
+    <bpmn:userTask id="Resolve" name="Resolve complaint" camunda:candidateGroups="DepartmentOwner"></bpmn:userTask>
+    <bpmn:serviceTask id="RoutineClose" name="Close routine complaint" camunda:delegateExpression="government.closeComplaint"></bpmn:serviceTask>
+    <bpmn:endEvent id="RoutineClosed" name="Routine complaint closed" />
+    <bpmn:sequenceFlow id="Flow_Start_Classify" sourceRef="Start" targetRef="Classify"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Classify_Urgent" sourceRef="Classify" targetRef="Urgent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Urgent_Investigate" sourceRef="Urgent" targetRef="Investigate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.urgent == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Urgent_Route" sourceRef="Urgent" targetRef="Route"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Investigate_Respond" sourceRef="Investigate" targetRef="Respond"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Respond_Close" sourceRef="Respond" targetRef="Close"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Close_Closed" sourceRef="Close" targetRef="Closed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Route_Resolve" sourceRef="Route" targetRef="Resolve"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Resolve_RoutineClose" sourceRef="Resolve" targetRef="RoutineClose"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RoutineClose_RoutineClosed" sourceRef="RoutineClose" targetRef="RoutineClosed"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_CitizenComplaint"><bpmndi:BPMNPlane id="BPMNPlane_CitizenComplaint" bpmnElement="CitizenComplaint">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Classify_di" bpmnElement="Classify"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Urgent_di" bpmnElement="Urgent" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Respond_di" bpmnElement="Respond"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Route_di" bpmnElement="Route"><dc:Bounds x="1270" y="220" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolve_di" bpmnElement="Resolve"><dc:Bounds x="80" y="220" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RoutineClose_di" bpmnElement="RoutineClose"><dc:Bounds x="250" y="220" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RoutineClosed_di" bpmnElement="RoutineClosed"><dc:Bounds x="420" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Classify_di" bpmnElement="Flow_Start_Classify"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Classify_Urgent_di" bpmnElement="Flow_Classify_Urgent"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Investigate_di" bpmnElement="Flow_Urgent_Investigate"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Urgent_Route_di" bpmnElement="Flow_Urgent_Route"><di:waypoint x="470" y="85" /><di:waypoint x="1270" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Investigate_Respond_di" bpmnElement="Flow_Investigate_Respond"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Respond_Close_di" bpmnElement="Flow_Respond_Close"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Closed_di" bpmnElement="Flow_Close_Closed"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Route_Resolve_di" bpmnElement="Flow_Route_Resolve"><di:waypoint x="1380" y="255" /><di:waypoint x="80" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resolve_RoutineClose_di" bpmnElement="Flow_Resolve_RoutineClose"><di:waypoint x="190" y="255" /><di:waypoint x="250" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RoutineClose_RoutineClosed_di" bpmnElement="Flow_RoutineClose_RoutineClosed"><di:waypoint x="360" y="255" /><di:waypoint x="420" y="255" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

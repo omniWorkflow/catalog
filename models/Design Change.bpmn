@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="DesignChange_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="DesignChange" name="Design Change" owf:category="Engineering" owf:keywords="design change, impact, engineering, approval, revision, baseline" isExecutable="true">
+    <bpmn:documentation>An engineering design change is assessed for impact; high-impact changes require approval while low-impact changes are applied directly, and rejected changes are recorded.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Change requested"></bpmn:startEvent>
+    <bpmn:serviceTask id="Impact" name="Assess change impact" camunda:delegateExpression="engineering.assessChangeImpact"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="High" name="High impact?" default="Flow_High_Update" />
+    <bpmn:userTask id="Approve" name="Approve design change" camunda:candidateGroups="EngineeringLead"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Decision" name="Change approved?" default="Flow_Decision_Rejected" />
+    <bpmn:serviceTask id="Update" name="Update design baseline" camunda:delegateExpression="engineering.updateDesign"></bpmn:serviceTask>
+    <bpmn:endEvent id="Applied" name="Change applied" />
+    <bpmn:endEvent id="Rejected" name="Change rejected" />
+    <bpmn:sequenceFlow id="Flow_Start_Impact" sourceRef="Start" targetRef="Impact"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Impact_High" sourceRef="Impact" targetRef="High"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_High_Approve" sourceRef="High" targetRef="Approve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.highValue == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_High_Update" sourceRef="High" targetRef="Update"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approve_Decision" sourceRef="Approve" targetRef="Decision"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decision_Update" sourceRef="Decision" targetRef="Update"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.approved == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decision_Rejected" sourceRef="Decision" targetRef="Rejected"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Update_Applied" sourceRef="Update" targetRef="Applied"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DesignChange"><bpmndi:BPMNPlane id="BPMNPlane_DesignChange" bpmnElement="DesignChange">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Impact_di" bpmnElement="Impact"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="High_di" bpmnElement="High" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="760" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Update_di" bpmnElement="Update"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applied_di" bpmnElement="Applied"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1270" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Impact_di" bpmnElement="Flow_Start_Impact"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Impact_High_di" bpmnElement="Flow_Impact_High"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_High_Approve_di" bpmnElement="Flow_High_Approve"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_High_Update_di" bpmnElement="Flow_High_Update"><di:waypoint x="470" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve_Decision_di" bpmnElement="Flow_Approve_Decision"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Update_di" bpmnElement="Flow_Decision_Update"><di:waypoint x="810" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Rejected_di" bpmnElement="Flow_Decision_Rejected"><di:waypoint x="810" y="85" /><di:waypoint x="1270" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Update_Applied_di" bpmnElement="Flow_Update_Applied"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

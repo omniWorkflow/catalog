@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ChangeOrder_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:process id="ChangeOrder" name="Change Order" owf:category="Construction" owf:keywords="change order, construction, cost, approval, baseline, scope" isExecutable="true">
+    <bpmn:documentation>A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Change order submitted"></bpmn:startEvent>
+    <bpmn:serviceTask id="Estimate" name="Estimate change impact" camunda:delegateExpression="construction.estimateChange"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="High" name="High-value change?" default="Flow_High_Authorize" />
+    <bpmn:userTask id="Approve" name="Approve change order" camunda:candidateGroups="ProjectManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Decision" name="Change approved?" default="Flow_Decision_Rejected" />
+    <bpmn:serviceTask id="Authorize" name="Authorize change order" camunda:delegateExpression="construction.authorizeChange"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Update" name="Update project baseline" camunda:delegateExpression="construction.updateBaseline"></bpmn:serviceTask>
+    <bpmn:endEvent id="Applied" name="Change order applied" />
+    <bpmn:endEvent id="Rejected" name="Change order rejected" />
+    <bpmn:sequenceFlow id="Flow_Start_Estimate" sourceRef="Start" targetRef="Estimate"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Estimate_High" sourceRef="Estimate" targetRef="High"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_High_Approve" sourceRef="High" targetRef="Approve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.highValue == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_High_Authorize" sourceRef="High" targetRef="Authorize"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approve_Decision" sourceRef="Approve" targetRef="Decision"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decision_Authorize" sourceRef="Decision" targetRef="Authorize"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.approved == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decision_Rejected" sourceRef="Decision" targetRef="Rejected"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Authorize_Update" sourceRef="Authorize" targetRef="Update"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Update_Applied" sourceRef="Update" targetRef="Applied"></bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ChangeOrder"><bpmndi:BPMNPlane id="BPMNPlane_ChangeOrder" bpmnElement="ChangeOrder">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Estimate_di" bpmnElement="Estimate"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="High_di" bpmnElement="High" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="760" y="50" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorize_di" bpmnElement="Authorize"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Update_di" bpmnElement="Update"><dc:Bounds x="1100" y="50" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Applied_di" bpmnElement="Applied"><dc:Bounds x="1270" y="50" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="80" y="220" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Estimate_di" bpmnElement="Flow_Start_Estimate"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Estimate_High_di" bpmnElement="Flow_Estimate_High"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_High_Approve_di" bpmnElement="Flow_High_Approve"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_High_Authorize_di" bpmnElement="Flow_High_Authorize"><di:waypoint x="470" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve_Decision_di" bpmnElement="Flow_Approve_Decision"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Authorize_di" bpmnElement="Flow_Decision_Authorize"><di:waypoint x="810" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Rejected_di" bpmnElement="Flow_Decision_Rejected"><di:waypoint x="810" y="85" /><di:waypoint x="80" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorize_Update_di" bpmnElement="Flow_Authorize_Update"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Update_Applied_di" bpmnElement="Flow_Update_Applied"><di:waypoint x="1210" y="85" /><di:waypoint x="1270" y="85" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
