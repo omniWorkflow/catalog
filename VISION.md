@@ -52,7 +52,7 @@ Engineering, construction, healthcare, insurance and manufacturing provide indus
 
 The proposed direction is business-centric, not application-centric.
 
-A user selects a project, customer, contract or asset and gains access to the capabilities applicable to that object, subject to context, role and policy. A workspace is a contextual view of the environment rather than a separate application with its own isolated data.
+A user selects a project, customer, contract or asset and gains access to the capabilities applicable to that object, subject to context, role and policy. A workspace is a contextual view of the environment rather than a separate application with its own isolated data. It is also the entry point for composition: define the business purpose, then assemble the required business objects, work, resources, UIs, capabilities, policies and contracts.
 
 ```mermaid
 flowchart TD
@@ -70,6 +70,8 @@ This does not require a single database, monolith or unrestricted access. Capabi
 ## 4. Illustrative composition: the HR demo
 
 The existing [OmniWorkflow HR demo](https://demo.omniworkflow.com/) is a useful reference for the intended experience: a running business environment in which people interact with HR business objects, perform work and initiate processes.
+
+This Engineering / HR environment is our first workspace template: an illustrative composition spanning workforce, skills, projects, clients, contacts and responsibilities, with HR and project perspectives. The catalog need not contain fixed definitions of all possible workspaces. Each required workspace is constructed on demand from business intent, optionally starting from this template, with AI and MDE selecting and composing reusable knowledge and implementations.
 
 This section illustrates how such an environment **could be composed** from the metamodel, reusable horizontal services, and bound backend contracts. It is not an implementation plan, a description of every feature currently deployed, or a request to rebuild the demo.
 
@@ -101,7 +103,7 @@ OWM supplies the generic work-management concepts; OWF orchestrates the executab
 
 ### 4.3 Workspace: a first-class interaction model
 
-The [Workspace modeling pattern](modeling-patterns/workspace.md) defines the reusable metamodel for this interaction layer.
+The [Workspace modeling pattern](modeling-patterns/workspace.md) defines the reusable concept for this interaction and composition layer. The following role-specific workspaces are illustrative parts of the first template, not an inventory of separately published templates.
 
 A workspace defines a participant's business context and the UIs, views, actions, capabilities and contracts available within that context. It is not a new data silo, nor a fourth operational tower. Multiple workspaces may operate on the same Targets, Work and Resources.
 

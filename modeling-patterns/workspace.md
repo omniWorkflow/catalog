@@ -8,7 +8,15 @@
 
 A Workspace is a first-class definition of the contextual working environment available to a participant or role for a business purpose. It composes business information, work, resources, UI elements, actions and capability contracts. It is not a new domain data owner, application silo, or fourth operational tower.
 
-Workspace management is a horizontal capability. Specific workspace definitions are reusable or application-specialized artifacts. The operational business model remains Target, Work and Resource; Workspace defines how a participant interacts with them.
+Workspace management is a horizontal capability. Specific workspace definitions are constructed on demand for the required business purpose; the catalog retains reusable templates as starting points, not an inventory of every possible workspace. The operational business model remains Target, Work and Resource; Workspace defines how a participant interacts with them.
+
+## Workspace as the composition entry point
+
+A workspace is the starting point for composing a business environment. Begin with the business objective and intended participants, optionally select a workspace template, and determine the business objects, relationships, work, resources, capabilities, UI views, policies, contracts and connectors needed to support that context.
+
+A template is an illustrative, reusable composition of existing catalog knowledge. It is not a prebuilt application or a mandatory model. AI and MDE specialize the template, reuse appropriate existing capabilities and providers, and generate only missing components. The resulting workspace definition and concrete bindings belong to the consuming environment. "On demand" refers to construction and adaptation when needed, not mandatory regeneration on every user visit.
+
+At this stage, the first reference template is the **Engineering / HR business environment**, illustrated in the [vision](../VISION.md#4-illustrative-composition-the-hr-demo). It brings together employees, skills, projects, clients, contacts, responsibilities, work and workflows. The role-specific views below are parts of this one illustrative composition, not separate published templates. No separate workspace schema, registry or template directory is required at this stage.
 
 ## Recognition
 
@@ -63,7 +71,7 @@ Workspace commonly composes the Party / Role, Assignment, Work Queue, Case, Work
 
 A workspace definition can be specialized by business purpose or participant role, and optionally nested or linked for navigation. A concrete environment selects standard UI components, generates specialized views where necessary, and binds contracts to providers. OWF is selected for orchestration when needed; OWM supplies work, target and resource abstractions. Neither is mandated by this abstract pattern.
 
-## Illustrative bindings: HR and project environment
+## First reference template: Engineering / HR environment
 
 | Workspace | Context / scope | Views and actions | Required contracts |
 |---|---|---|---|

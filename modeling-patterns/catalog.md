@@ -25,7 +25,7 @@ The [coherent industry model](../model/README.md) supplies reusable concept defi
 | **Work Queue** | Work awaits selection or assignment by eligible workers | Work item, queue, eligibility, priority, claim/assignment |
 | **Party / Role** | A person or organization participates in different capacities | Party, role, participation, relationship |
 | **Audit / History** | Significant actions or changes must be traceable | Event/change, actor, timestamp, subject, before/after context |
-| **[Workspace](workspace.md)** | Participants need contextual views, actions and work across business objects or providers | Participant, scope, views, actions, contracts, policies |
+| **[Workspace](workspace.md)** | Participants need contextual views, actions and work across business objects or providers | On-demand composition of participant, scope, views, actions, contracts and policies; optional template |
 | **Workflow** | Activities require sequencing, branching, waiting, coordination, parallelism, or human work | Activities, transitions, conditions, events, work steps |
 | **Recurring Service** | A service need repeats by cadence, quantity, condition, or trigger and generates future service demand | Service plan, recurrence, demand generation, continuity, completion |
 | **Constraint-Based Scheduling** | Demand must be matched to limited resources subject to time, capability, location, capacity, equipment, or team constraints | Demand, resource, requirement, availability, constraint, assignment, optimization |

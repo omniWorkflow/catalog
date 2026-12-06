@@ -26,7 +26,7 @@ The industry patterns adapt recurring business concepts inspired by *The Data Mo
 | Business rule | A constraint, decision or invariant governing business behavior. |
 | Business role | A responsibility or capacity in which a participant acts. |
 | Use case | An interaction that achieves a business objective, with preconditions, outcomes and alternatives. |
-| Workspace | A first-class, cross-industry interaction definition composing scope, UIs, actions and contracts; see [Workspace pattern](modeling-patterns/workspace.md). |
+| Workspace | A first-class, on-demand composition of scope, UIs, actions and contracts, optionally based on a reusable template; see [Workspace pattern](modeling-patterns/workspace.md). |
 | Business process | Coordinated behavior that achieves a business outcome by acting on business entities and realizing requirements. |
 | Policy | A configurable rule or governance mechanism controlling how work or decisions are carried out. |
 | Scenario | Concrete circumstances and expected business outcomes used to establish or verify behavior. |
@@ -65,6 +65,8 @@ The catalog supports discovery, assessment, composition, realization and verific
 | [Workspace](modeling-patterns/workspace.md) | First-class interaction model composed of UIs, scope, views, actions and capabilities over the three towers. |
 | Contract | Declares a business-facing interface shared by workspaces, workflows and functional components. |
 | Connector | Adapts communication with an existing system or tool; a binding selects the provider. |
+
+Workspace is the entry point for composing a business environment: start with its business purpose and participants, select the necessary knowledge and capabilities, then bind services and connectors and construct the required UIs. Workspaces are constructed on demand; the catalog retains templates, not exhaustive predefined workspace definitions. Our initial reference template is the Engineering / HR environment illustrated in [VISION.md](VISION.md#4-illustrative-composition-the-hr-demo).
 
 A client contact may hold project responsibility and act as an external resource when assigned work. Policies govern access independently of responsibility. These are conceptual composition relationships, not a change to canonical entity ownership or a claim that all runtime features exist.
 
