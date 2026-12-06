@@ -14,7 +14,7 @@ Feature: Study
       And @check :c status is "end"
 
   Scenario: Study plan needs revision
-    Given @stub service:engineering.validateStudyPlan with
+    And @stub service:engineering.validateStudyPlan with
       """javascript
       return {"valid":false};
       """

@@ -6,7 +6,7 @@ Feature: Permit Application
       """javascript
       return {"complete":true};
       """
-    Given @stub service:government.issuePermit with
+    And @stub service:government.issuePermit with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Permit Application
       And @check :c status is "end"
 
   Scenario: Complete application denied
-    Given @stub service:government.validatePermit with
+    And @stub service:government.validatePermit with
       """javascript
       return {"complete":true};
       """
-    Given @stub service:government.issuePermit with
+    And @stub service:government.issuePermit with
       """javascript
       return {};
       """
@@ -32,11 +32,11 @@ Feature: Permit Application
       And @check :c status is "end"
 
   Scenario: Missing documents
-    Given @stub service:government.validatePermit with
+    And @stub service:government.validatePermit with
       """javascript
       return {"complete":false};
       """
-    Given @stub service:government.issuePermit with
+    And @stub service:government.issuePermit with
       """javascript
       return {};
       """

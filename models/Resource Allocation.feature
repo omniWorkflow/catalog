@@ -6,7 +6,7 @@ Feature: Resource Allocation
       """javascript
       return {"available":true};
       """
-    Given @stub service:project.reserveResources with
+    And @stub service:project.reserveResources with
       """javascript
       return {};
       """
@@ -16,11 +16,11 @@ Feature: Resource Allocation
       And @check :c status is "end"
 
   Scenario: Capacity unavailable
-    Given @stub service:project.findResources with
+    And @stub service:project.findResources with
       """javascript
       return {"available":false};
       """
-    Given @stub service:project.reserveResources with
+    And @stub service:project.reserveResources with
       """javascript
       return {};
       """

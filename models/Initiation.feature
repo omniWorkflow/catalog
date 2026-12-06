@@ -13,7 +13,7 @@ Feature: Initiation
       And @check :c status is "end"
 
   Scenario: Charter needs revision
-    Given @stub service:project.validateCharter with
+    And @stub service:project.validateCharter with
       """javascript
       return {"valid":false};
       """

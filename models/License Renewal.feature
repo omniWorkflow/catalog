@@ -6,7 +6,7 @@ Feature: License Renewal
       """javascript
       return {"eligible":true};
       """
-    Given @stub service:government.issueRenewal with
+    And @stub service:government.issueRenewal with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: License Renewal
       And @check :c status is "end"
 
   Scenario: Eligible renewal rejected
-    Given @stub service:government.validateRenewal with
+    And @stub service:government.validateRenewal with
       """javascript
       return {"eligible":true};
       """
-    Given @stub service:government.issueRenewal with
+    And @stub service:government.issueRenewal with
       """javascript
       return {};
       """
@@ -32,11 +32,11 @@ Feature: License Renewal
       And @check :c status is "end"
 
   Scenario: Holder ineligible
-    Given @stub service:government.validateRenewal with
+    And @stub service:government.validateRenewal with
       """javascript
       return {"eligible":false};
       """
-    Given @stub service:government.issueRenewal with
+    And @stub service:government.issueRenewal with
       """javascript
       return {};
       """

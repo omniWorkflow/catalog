@@ -6,7 +6,7 @@ Feature: Design
       """javascript
       return {"complete":true};
       """
-    Given @stub service:engineering.publishDesign with
+    And @stub service:engineering.publishDesign with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Design
       And @check :c status is "end"
 
   Scenario: Requirements incomplete
-    Given @stub service:engineering.checkRequirements with
+    And @stub service:engineering.checkRequirements with
       """javascript
       return {"complete":false};
       """
-    Given @stub service:engineering.publishDesign with
+    And @stub service:engineering.publishDesign with
       """javascript
       return {};
       """

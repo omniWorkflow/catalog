@@ -6,7 +6,7 @@ Feature: Committee Approval
       """javascript
       return {};
       """
-    Given @stub service:governance.recordCommitteeApproval with
+    And @stub service:governance.recordCommitteeApproval with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Committee Approval
       And @check :c status is "end"
 
   Scenario: Committee requests changes
-    Given @stub service:governance.routeProposal with
+    And @stub service:governance.routeProposal with
       """javascript
       return {};
       """
-    Given @stub service:governance.recordCommitteeApproval with
+    And @stub service:governance.recordCommitteeApproval with
       """javascript
       return {};
       """

@@ -6,7 +6,7 @@ Feature: Design Change
       """javascript
       return {"highValue":true};
       """
-    Given @stub service:engineering.updateDesign with
+    And @stub service:engineering.updateDesign with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Design Change
       And @check :c status is "end"
 
   Scenario: High-impact change rejected
-    Given @stub service:engineering.assessChangeImpact with
+    And @stub service:engineering.assessChangeImpact with
       """javascript
       return {"highValue":true};
       """
-    Given @stub service:engineering.updateDesign with
+    And @stub service:engineering.updateDesign with
       """javascript
       return {};
       """
@@ -32,11 +32,11 @@ Feature: Design Change
       And @check :c status is "end"
 
   Scenario: Low-impact change
-    Given @stub service:engineering.assessChangeImpact with
+    And @stub service:engineering.assessChangeImpact with
       """javascript
       return {"highValue":false};
       """
-    Given @stub service:engineering.updateDesign with
+    And @stub service:engineering.updateDesign with
       """javascript
       return {};
       """

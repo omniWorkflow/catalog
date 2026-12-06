@@ -6,11 +6,11 @@ Feature: Change Order
       """javascript
       return {"highValue":true};
       """
-    Given @stub service:construction.authorizeChange with
+    And @stub service:construction.authorizeChange with
       """javascript
       return {};
       """
-    Given @stub service:construction.updateBaseline with
+    And @stub service:construction.updateBaseline with
       """javascript
       return {};
       """
@@ -21,15 +21,15 @@ Feature: Change Order
       And @check :c status is "end"
 
   Scenario: High-value change rejected
-    Given @stub service:construction.estimateChange with
+    And @stub service:construction.estimateChange with
       """javascript
       return {"highValue":true};
       """
-    Given @stub service:construction.authorizeChange with
+    And @stub service:construction.authorizeChange with
       """javascript
       return {};
       """
-    Given @stub service:construction.updateBaseline with
+    And @stub service:construction.updateBaseline with
       """javascript
       return {};
       """
@@ -40,15 +40,15 @@ Feature: Change Order
       And @check :c status is "end"
 
   Scenario: Low-value change
-    Given @stub service:construction.estimateChange with
+    And @stub service:construction.estimateChange with
       """javascript
       return {"highValue":false};
       """
-    Given @stub service:construction.authorizeChange with
+    And @stub service:construction.authorizeChange with
       """javascript
       return {};
       """
-    Given @stub service:construction.updateBaseline with
+    And @stub service:construction.updateBaseline with
       """javascript
       return {};
       """

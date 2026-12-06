@@ -6,11 +6,11 @@ Feature: Site Inspection
       """javascript
       return {};
       """
-    Given @stub service:construction.scheduleReinspection with
+    And @stub service:construction.scheduleReinspection with
       """javascript
       return {};
       """
-    Given @stub service:construction.closeInspection with
+    And @stub service:construction.closeInspection with
       """javascript
       return {};
       """
@@ -21,15 +21,15 @@ Feature: Site Inspection
       And @check :c status is "end"
 
   Scenario: Defects require corrective action
-    Given @stub service:construction.prepareChecklist with
+    And @stub service:construction.prepareChecklist with
       """javascript
       return {};
       """
-    Given @stub service:construction.scheduleReinspection with
+    And @stub service:construction.scheduleReinspection with
       """javascript
       return {};
       """
-    Given @stub service:construction.closeInspection with
+    And @stub service:construction.closeInspection with
       """javascript
       return {};
       """

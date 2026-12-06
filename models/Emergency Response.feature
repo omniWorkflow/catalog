@@ -6,11 +6,11 @@ Feature: Emergency Response
       """javascript
       return {"critical":true};
       """
-    Given @stub service:field.pageOnCall with
+    And @stub service:field.pageOnCall with
       """javascript
       return {};
       """
-    Given @stub service:field.closeIncident with
+    And @stub service:field.closeIncident with
       """javascript
       return {};
       """
@@ -21,15 +21,15 @@ Feature: Emergency Response
       And @check :c status is "end"
 
   Scenario: Noncritical incident routed
-    Given @stub service:field.classifyIncident with
+    And @stub service:field.classifyIncident with
       """javascript
       return {"critical":false};
       """
-    Given @stub service:field.pageOnCall with
+    And @stub service:field.pageOnCall with
       """javascript
       return {};
       """
-    Given @stub service:field.closeIncident with
+    And @stub service:field.closeIncident with
       """javascript
       return {};
       """

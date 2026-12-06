@@ -6,7 +6,7 @@ Feature: Service Execution
       """javascript
       return {"authorized":true};
       """
-    Given @stub service:field.closeWorkOrder with
+    And @stub service:field.closeWorkOrder with
       """javascript
       return {};
       """
@@ -18,11 +18,11 @@ Feature: Service Execution
       And @check :c status is "end"
 
   Scenario: Unauthorized work stopped
-    Given @stub service:field.authorizeWork with
+    And @stub service:field.authorizeWork with
       """javascript
       return {"authorized":false};
       """
-    Given @stub service:field.closeWorkOrder with
+    And @stub service:field.closeWorkOrder with
       """javascript
       return {};
       """

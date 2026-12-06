@@ -6,7 +6,7 @@ Feature: Citizen Complaint
       """javascript
       return {"urgent":true};
       """
-    Given @stub service:government.closeComplaint with
+    And @stub service:government.closeComplaint with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Citizen Complaint
       And @check :c status is "end"
 
   Scenario: Routine complaint routed
-    Given @stub service:government.classifyComplaint with
+    And @stub service:government.classifyComplaint with
       """javascript
       return {"urgent":false};
       """
-    Given @stub service:government.closeComplaint with
+    And @stub service:government.closeComplaint with
       """javascript
       return {};
       """

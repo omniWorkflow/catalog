@@ -6,11 +6,11 @@ Feature: RFI
       """javascript
       return {"complete":true};
       """
-    Given @stub service:construction.publishRfi with
+    And @stub service:construction.publishRfi with
       """javascript
       return {};
       """
-    Given @stub service:construction.requestRfiClarification with
+    And @stub service:construction.requestRfiClarification with
       """javascript
       return {};
       """
@@ -21,15 +21,15 @@ Feature: RFI
       And @check :c status is "end"
 
   Scenario: Incomplete RFI
-    Given @stub service:construction.checkRfi with
+    And @stub service:construction.checkRfi with
       """javascript
       return {"complete":false};
       """
-    Given @stub service:construction.publishRfi with
+    And @stub service:construction.publishRfi with
       """javascript
       return {};
       """
-    Given @stub service:construction.requestRfiClarification with
+    And @stub service:construction.requestRfiClarification with
       """javascript
       return {};
       """

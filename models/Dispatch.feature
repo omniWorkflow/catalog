@@ -6,11 +6,11 @@ Feature: Dispatch
       """javascript
       return {"available":true};
       """
-    Given @stub service:field.notifyCustomer with
+    And @stub service:field.notifyCustomer with
       """javascript
       return {};
       """
-    Given @stub service:field.queueRequest with
+    And @stub service:field.queueRequest with
       """javascript
       return {};
       """
@@ -20,15 +20,15 @@ Feature: Dispatch
       And @check :c status is "end"
 
   Scenario: No technician available
-    Given @stub service:field.findTechnician with
+    And @stub service:field.findTechnician with
       """javascript
       return {"available":false};
       """
-    Given @stub service:field.notifyCustomer with
+    And @stub service:field.notifyCustomer with
       """javascript
       return {};
       """
-    Given @stub service:field.queueRequest with
+    And @stub service:field.queueRequest with
       """javascript
       return {};
       """

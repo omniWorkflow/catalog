@@ -6,11 +6,11 @@ Feature: Board Voting
       """javascript
       return {};
       """
-    Given @stub service:governance.tallyVotes with
+    And @stub service:governance.tallyVotes with
       """javascript
       return {"quorum":true,"approved":true};
       """
-    Given @stub service:governance.recordResolution with
+    And @stub service:governance.recordResolution with
       """javascript
       return {};
       """
@@ -19,15 +19,15 @@ Feature: Board Voting
       And @check :c status is "end"
 
   Scenario: Board rejects resolution
-    Given @stub service:governance.distributeMaterials with
+    And @stub service:governance.distributeMaterials with
       """javascript
       return {};
       """
-    Given @stub service:governance.tallyVotes with
+    And @stub service:governance.tallyVotes with
       """javascript
       return {"quorum":true,"approved":false};
       """
-    Given @stub service:governance.recordResolution with
+    And @stub service:governance.recordResolution with
       """javascript
       return {};
       """
@@ -36,15 +36,15 @@ Feature: Board Voting
       And @check :c status is "end"
 
   Scenario: Quorum not met
-    Given @stub service:governance.distributeMaterials with
+    And @stub service:governance.distributeMaterials with
       """javascript
       return {};
       """
-    Given @stub service:governance.tallyVotes with
+    And @stub service:governance.tallyVotes with
       """javascript
       return {"quorum":false};
       """
-    Given @stub service:governance.recordResolution with
+    And @stub service:governance.recordResolution with
       """javascript
       return {};
       """

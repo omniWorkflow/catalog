@@ -6,7 +6,7 @@ Feature: Deliverable Acceptance
       """javascript
       return {"quality":true};
       """
-    Given @stub service:project.closeDeliverable with
+    And @stub service:project.closeDeliverable with
       """javascript
       return {};
       """
@@ -17,11 +17,11 @@ Feature: Deliverable Acceptance
       And @check :c status is "end"
 
   Scenario: Validation failed
-    Given @stub service:project.validateDeliverable with
+    And @stub service:project.validateDeliverable with
       """javascript
       return {"quality":false};
       """
-    Given @stub service:project.closeDeliverable with
+    And @stub service:project.closeDeliverable with
       """javascript
       return {};
       """
@@ -31,11 +31,11 @@ Feature: Deliverable Acceptance
       And @check :c status is "end"
 
   Scenario: Client requests rework
-    Given @stub service:project.validateDeliverable with
+    And @stub service:project.validateDeliverable with
       """javascript
       return {"quality":true};
       """
-    Given @stub service:project.closeDeliverable with
+    And @stub service:project.closeDeliverable with
       """javascript
       return {};
       """

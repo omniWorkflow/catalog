@@ -6,7 +6,7 @@ Feature: Resolution Execution
       """javascript
       return {"authorized":true};
       """
-    Given @stub service:governance.publishResolution with
+    And @stub service:governance.publishResolution with
       """javascript
       return {};
       """
@@ -16,11 +16,11 @@ Feature: Resolution Execution
       And @check :c status is "end"
 
   Scenario: Unauthorized resolution blocked
-    Given @stub service:governance.verifyAuthority with
+    And @stub service:governance.verifyAuthority with
       """javascript
       return {"authorized":false};
       """
-    Given @stub service:governance.publishResolution with
+    And @stub service:governance.publishResolution with
       """javascript
       return {};
       """
