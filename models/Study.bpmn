@@ -3,13 +3,13 @@
   <bpmn:process id="Study" name="Study" owf:category="Engineering" owf:keywords="engineering study, analysis, plan, findings, investigation" isExecutable="true">
     <bpmn:documentation>An engineering study validates its plan before execution, then evaluates findings; an invalid plan is returned for revision.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Study requested"></bpmn:startEvent>
-    <bpmn:userTask id="Plan" name="Define study plan" camunda:candidateGroups="Engineer"></bpmn:userTask>
-    <bpmn:serviceTask id="Validate" name="Validate study plan" camunda:delegateExpression="engineering.validateStudyPlan"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="valid">${output.valid}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Plan" name="Define study plan" camunda:candidateGroups="Engineer"><bpmn:documentation>An engineer defines the study plan.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Validate" name="Validate study plan" camunda:delegateExpression="engineering.validateStudyPlan"><bpmn:documentation>Validates the study plan.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="valid">${output.valid}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Valid" name="Plan valid?" default="Flow_Valid_Revise" />
-    <bpmn:userTask id="Execute" name="Execute study" camunda:candidateGroups="Engineer"></bpmn:userTask>
-    <bpmn:userTask id="Evaluate" name="Evaluate findings" camunda:candidateGroups="EngineeringLead"></bpmn:userTask>
+    <bpmn:userTask id="Execute" name="Execute study" camunda:candidateGroups="Engineer"><bpmn:documentation>An engineer carries out the study.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Evaluate" name="Evaluate findings" camunda:candidateGroups="EngineeringLead"><bpmn:documentation>The engineering lead evaluates the findings.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Complete" name="Study completed" />
-    <bpmn:userTask id="Revise" name="Revise study plan" camunda:candidateGroups="Engineer"></bpmn:userTask>
+    <bpmn:userTask id="Revise" name="Revise study plan" camunda:candidateGroups="Engineer"><bpmn:documentation>An engineer revises an invalid plan.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Returned" name="Plan returned" />
     <bpmn:sequenceFlow id="Flow_Start_Plan" sourceRef="Start" targetRef="Plan"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Plan_Validate" sourceRef="Plan" targetRef="Validate"></bpmn:sequenceFlow>

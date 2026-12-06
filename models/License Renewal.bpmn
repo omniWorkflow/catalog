@@ -3,11 +3,11 @@
   <bpmn:process id="LicenseRenewal" name="License Renewal" owf:category="Government" owf:keywords="license renewal, government, eligibility, compliance, issuance" isExecutable="true">
     <bpmn:documentation>A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal; ineligible or rejected renewals are closed.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Renewal requested"></bpmn:startEvent>
-    <bpmn:serviceTask id="Eligibility" name="Validate renewal eligibility" camunda:delegateExpression="government.validateRenewal"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="eligible">${output.eligible}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Eligibility" name="Validate renewal eligibility" camunda:delegateExpression="government.validateRenewal"><bpmn:documentation>Checks the licence holder is eligible to renew.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="eligible">${output.eligible}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Eligible" name="Eligible for renewal?" default="Flow_Eligible_Ineligible" />
-    <bpmn:userTask id="Review" name="Review license renewal" camunda:candidateGroups="LicensingOfficer"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Review" name="Review license renewal" camunda:candidateGroups="LicensingOfficer"><bpmn:documentation>A licensing officer reviews the renewal.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Decision" name="Renewal approved?" default="Flow_Decision_Rejected" />
-    <bpmn:serviceTask id="Issue" name="Issue renewed license" camunda:delegateExpression="government.issueRenewal"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Issue" name="Issue renewed license" camunda:delegateExpression="government.issueRenewal"><bpmn:documentation>Issues the renewed licence.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Renewed" name="License renewed" />
     <bpmn:endEvent id="Rejected" name="Renewal rejected" />
     <bpmn:endEvent id="Ineligible" name="Renewal ineligible" />

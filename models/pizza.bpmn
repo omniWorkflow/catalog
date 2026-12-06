@@ -31,15 +31,15 @@
     <bpmn:endEvent id="EndEvent_1svj9y6" name="Order cancelled">
       <bpmn:incoming>SequenceFlow_02s7u49</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:userTask id="UserTask_1vpwzij" name="Eat Pizza">
+    <bpmn:userTask id="UserTask_1vpwzij" name="Eat Pizza"><bpmn:documentation>The pizza is eaten.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1jnaduk</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ub8yqx</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_0tbkcy7" name="Cancel Order">
+    <bpmn:userTask id="UserTask_0tbkcy7" name="Cancel Order"><bpmn:documentation>The order is cancelled after a second wait.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0rig2ag</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_02s7u49</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_0cjk8va" name="Complain">
+    <bpmn:userTask id="UserTask_0cjk8va" name="Complain"><bpmn:documentation>The customer complains to the pizzeria about the wait.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1gqmvfg</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_14e3rv5</bpmn:outgoing>
     </bpmn:userTask>
@@ -54,7 +54,7 @@
     <bpmn:sequenceFlow id="SequenceFlow_1gqmvfg" name="No" sourceRef="ExclusiveGateway_1ekj4sq" targetRef="UserTask_0cjk8va" />
     <bpmn:sequenceFlow id="SequenceFlow_1ub8yqx" sourceRef="UserTask_1vpwzij" targetRef="EndEvent_1fldsvh" />
     <bpmn:sequenceFlow id="SequenceFlow_02s7u49" sourceRef="UserTask_0tbkcy7" targetRef="EndEvent_1svj9y6" />
-    <bpmn:userTask id="UserTask_1mku3j2" name="Order Pizza">
+    <bpmn:userTask id="UserTask_1mku3j2" name="Order Pizza"><bpmn:documentation>The pizza is ordered.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1rp9col</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_077e2jf</bpmn:outgoing>
     </bpmn:userTask>

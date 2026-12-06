@@ -3,13 +3,13 @@
   <bpmn:process id="Design" name="Design" owf:category="Engineering" owf:keywords="design, requirements, engineering, drawings, review, release" isExecutable="true">
     <bpmn:documentation>An engineering design is checked for complete requirements, developed and reviewed, then published; incomplete requests are returned for clarification.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Design requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="project" label="Project" type="string" /><camunda:formField id="scope" label="Scope" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
-    <bpmn:serviceTask id="Requirements" name="Check requirements" camunda:delegateExpression="engineering.checkRequirements"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Requirements" name="Check requirements" camunda:delegateExpression="engineering.checkRequirements"><bpmn:documentation>Checks the design request has complete requirements.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Requirements complete?" default="Flow_Complete_Clarify" />
-    <bpmn:userTask id="Develop" name="Develop design" camunda:candidateGroups="Designer"></bpmn:userTask>
-    <bpmn:userTask id="Review" name="Review design" camunda:candidateGroups="EngineeringLead"></bpmn:userTask>
-    <bpmn:serviceTask id="Publish" name="Publish design" camunda:delegateExpression="engineering.publishDesign"></bpmn:serviceTask>
+    <bpmn:userTask id="Develop" name="Develop design" camunda:candidateGroups="Designer"><bpmn:documentation>A designer develops the design.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Review" name="Review design" camunda:candidateGroups="EngineeringLead"><bpmn:documentation>The engineering lead reviews the design.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Publish" name="Publish design" camunda:delegateExpression="engineering.publishDesign"><bpmn:documentation>Publishes the approved design.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Designed" name="Design published" />
-    <bpmn:userTask id="Clarify" name="Clarify requirements" camunda:candidateGroups="Requester"></bpmn:userTask>
+    <bpmn:userTask id="Clarify" name="Clarify requirements" camunda:candidateGroups="Requester"><bpmn:documentation>The requester clarifies incomplete requirements.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="NeedsClarification" name="Needs clarification" />
     <bpmn:sequenceFlow id="Flow_Start_Requirements" sourceRef="Start" targetRef="Requirements"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Requirements_Complete" sourceRef="Requirements" targetRef="Complete"></bpmn:sequenceFlow>

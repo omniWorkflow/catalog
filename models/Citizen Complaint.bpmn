@@ -3,15 +3,15 @@
   <bpmn:process id="CitizenComplaint" name="Citizen Complaint" owf:category="Government" owf:keywords="citizen complaint, government, service request, investigation, response" isExecutable="true">
     <bpmn:documentation>A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Complaint received"></bpmn:startEvent>
-    <bpmn:serviceTask id="Classify" name="Classify complaint" camunda:delegateExpression="government.classifyComplaint"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="urgent">${output.urgent}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Classify" name="Classify complaint" camunda:delegateExpression="government.classifyComplaint"><bpmn:documentation>Classifies the complaint as urgent or routine.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="urgent">${output.urgent}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Urgent" name="Urgent complaint?" default="Flow_Urgent_Route" />
-    <bpmn:userTask id="Investigate" name="Investigate complaint" camunda:candidateGroups="CaseOfficer"></bpmn:userTask>
-    <bpmn:userTask id="Respond" name="Respond to citizen" camunda:candidateGroups="CaseOfficer"></bpmn:userTask>
-    <bpmn:serviceTask id="Close" name="Close complaint" camunda:delegateExpression="government.closeComplaint"></bpmn:serviceTask>
+    <bpmn:userTask id="Investigate" name="Investigate complaint" camunda:candidateGroups="CaseOfficer"><bpmn:documentation>A case officer investigates an urgent complaint.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Respond" name="Respond to citizen" camunda:candidateGroups="CaseOfficer"><bpmn:documentation>The case officer responds to the citizen with the findings.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Close" name="Close complaint" camunda:delegateExpression="government.closeComplaint"><bpmn:documentation>Closes the urgent complaint.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Closed" name="Complaint closed" />
-    <bpmn:userTask id="Route" name="Route to department" camunda:candidateGroups="ServiceCoordinator"></bpmn:userTask>
-    <bpmn:userTask id="Resolve" name="Resolve complaint" camunda:candidateGroups="DepartmentOwner"></bpmn:userTask>
-    <bpmn:serviceTask id="RoutineClose" name="Close routine complaint" camunda:delegateExpression="government.closeComplaint"></bpmn:serviceTask>
+    <bpmn:userTask id="Route" name="Route to department" camunda:candidateGroups="ServiceCoordinator"><bpmn:documentation>A coordinator routes a routine complaint to the department responsible.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Resolve" name="Resolve complaint" camunda:candidateGroups="DepartmentOwner"><bpmn:documentation>The department resolves the routine complaint.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="RoutineClose" name="Close routine complaint" camunda:delegateExpression="government.closeComplaint"><bpmn:documentation>Closes the routine complaint.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="RoutineClosed" name="Routine complaint closed" />
     <bpmn:sequenceFlow id="Flow_Start_Classify" sourceRef="Start" targetRef="Classify"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Classify_Urgent" sourceRef="Classify" targetRef="Urgent"></bpmn:sequenceFlow>

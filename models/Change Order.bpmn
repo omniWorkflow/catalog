@@ -3,12 +3,12 @@
   <bpmn:process id="ChangeOrder" name="Change Order" owf:category="Construction" owf:keywords="change order, construction, cost, approval, baseline, scope" isExecutable="true">
     <bpmn:documentation>A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Change order submitted"></bpmn:startEvent>
-    <bpmn:serviceTask id="Estimate" name="Estimate change impact" camunda:delegateExpression="construction.estimateChange"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Estimate" name="Estimate change impact" camunda:delegateExpression="construction.estimateChange"><bpmn:documentation>Estimates the change's effect on cost and schedule.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="High" name="High-value change?" default="Flow_High_Authorize" />
-    <bpmn:userTask id="Approve" name="Approve change order" camunda:candidateGroups="ProjectManager"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Approve" name="Approve change order" camunda:candidateGroups="ProjectManager"><bpmn:documentation>The project manager approves a high-value change.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Decision" name="Change approved?" default="Flow_Decision_Rejected" />
-    <bpmn:serviceTask id="Authorize" name="Authorize change order" camunda:delegateExpression="construction.authorizeChange"></bpmn:serviceTask>
-    <bpmn:serviceTask id="Update" name="Update project baseline" camunda:delegateExpression="construction.updateBaseline"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Authorize" name="Authorize change order" camunda:delegateExpression="construction.authorizeChange"><bpmn:documentation>Authorizes the change order with the contractor.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:serviceTask id="Update" name="Update project baseline" camunda:delegateExpression="construction.updateBaseline"><bpmn:documentation>Updates the project's cost and schedule baseline with the change.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Applied" name="Change order applied" />
     <bpmn:endEvent id="Rejected" name="Change order rejected" />
     <bpmn:sequenceFlow id="Flow_Start_Estimate" sourceRef="Start" targetRef="Estimate"></bpmn:sequenceFlow>

@@ -3,13 +3,13 @@
   <bpmn:process id="BoardVoting" name="Board Voting" owf:category="Governance" owf:keywords="board voting, governance, quorum, resolution, approval" isExecutable="true">
     <bpmn:documentation>A board vote tallies quorum and the decision, recording an approved or rejected resolution or adjourning when quorum is not met.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Resolution submitted"></bpmn:startEvent>
-    <bpmn:serviceTask id="Distribute" name="Distribute board materials" camunda:delegateExpression="governance.distributeMaterials"></bpmn:serviceTask>
-    <bpmn:serviceTask id="Tally" name="Tally board votes" camunda:delegateExpression="governance.tallyVotes"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="quorum">${output.quorum}</camunda:outputParameter><camunda:outputParameter name="approved">${output.approved}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Distribute" name="Distribute board materials" camunda:delegateExpression="governance.distributeMaterials"><bpmn:documentation>Sends the board members the papers for the resolution to be voted on.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:serviceTask id="Tally" name="Tally board votes" camunda:delegateExpression="governance.tallyVotes"><bpmn:documentation>Counts the votes and checks the quorum.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="quorum">${output.quorum}</camunda:outputParameter><camunda:outputParameter name="approved">${output.approved}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Quorum" name="Quorum met?" default="Flow_Quorum_Adjourned" />
     <bpmn:exclusiveGateway id="Decision" name="Resolution approved?" default="Flow_Decision_Rejected" />
-    <bpmn:serviceTask id="RecordApproved" name="Record approved resolution" camunda:delegateExpression="governance.recordResolution"></bpmn:serviceTask>
+    <bpmn:serviceTask id="RecordApproved" name="Record approved resolution" camunda:delegateExpression="governance.recordResolution"><bpmn:documentation>Records the resolution as approved in the board minutes.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Approved" name="Resolution approved" />
-    <bpmn:serviceTask id="RecordRejected" name="Record rejected resolution" camunda:delegateExpression="governance.recordResolution"></bpmn:serviceTask>
+    <bpmn:serviceTask id="RecordRejected" name="Record rejected resolution" camunda:delegateExpression="governance.recordResolution"><bpmn:documentation>Records the resolution as rejected in the board minutes.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Rejected" name="Resolution rejected" />
     <bpmn:endEvent id="Adjourned" name="Vote adjourned" />
     <bpmn:sequenceFlow id="Flow_Start_Distribute" sourceRef="Start" targetRef="Distribute"></bpmn:sequenceFlow>

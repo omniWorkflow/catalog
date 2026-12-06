@@ -3,12 +3,12 @@
   <bpmn:process id="CommitteeApproval" name="Committee Approval" owf:category="Governance" owf:keywords="committee approval, governance, review, decision, escalation" isExecutable="true">
     <bpmn:documentation>A committee reviews a proposal and records approval or returns it for changes.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Proposal submitted"></bpmn:startEvent>
-    <bpmn:serviceTask id="Route" name="Route proposal to committee" camunda:delegateExpression="governance.routeProposal"></bpmn:serviceTask>
-    <bpmn:userTask id="Review" name="Review proposal" camunda:candidateGroups="CommitteeMember"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Route" name="Route proposal to committee" camunda:delegateExpression="governance.routeProposal"><bpmn:documentation>Sends the proposal to the committee members.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:userTask id="Review" name="Review proposal" camunda:candidateGroups="CommitteeMember"><bpmn:documentation>A committee member reviews the proposal and approves it or asks for changes.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Decision" name="Proposal approved?" default="Flow_Decision_Changes" />
-    <bpmn:serviceTask id="Record" name="Record committee approval" camunda:delegateExpression="governance.recordCommitteeApproval"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Record" name="Record committee approval" camunda:delegateExpression="governance.recordCommitteeApproval"><bpmn:documentation>Records the committee's approval.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Approved" name="Committee approved" />
-    <bpmn:userTask id="Changes" name="Request proposal changes" camunda:candidateGroups="ProposalOwner"></bpmn:userTask>
+    <bpmn:userTask id="Changes" name="Request proposal changes" camunda:candidateGroups="ProposalOwner"><bpmn:documentation>The proposal's owner makes the changes the committee asked for.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Returned" name="Changes requested" />
     <bpmn:sequenceFlow id="Flow_Start_Route" sourceRef="Start" targetRef="Route"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Route_Review" sourceRef="Route" targetRef="Review"></bpmn:sequenceFlow>

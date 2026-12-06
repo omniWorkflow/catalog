@@ -15,11 +15,11 @@
     <bpmn2:sequenceFlow id="SequenceFlow_allIn" name="All in" sourceRef="ExclusiveGateway_0647ykk" targetRef="EndEvent_allIn" />
     <bpmn2:sequenceFlow id="SequenceFlow_1pqeizx" sourceRef="ReceiveTask_0ulkg7f" targetRef="ExclusiveGateway_0647ykk" />
     <bpmn2:sequenceFlow id="SequenceFlow_1u1ef1e" sourceRef="StartEvent_0lbml6p" targetRef="ScriptTask_01yhe42" />
-    <bpmn2:scriptTask id="ScriptTask_01yhe42" name="Create Invoice">
+    <bpmn2:scriptTask id="ScriptTask_01yhe42" name="Create Invoice"><bpmn2:documentation>Creates the month's invoice.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1u1ef1e</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1i10mr2</bpmn2:outgoing>
     </bpmn2:scriptTask>
-    <bpmn2:receiveTask id="ReceiveTask_0ulkg7f" name="Timesheet">
+    <bpmn2:receiveTask id="ReceiveTask_0ulkg7f" name="Timesheet"><bpmn2:documentation>Receives a timesheet; the loop goes on until the last one is in.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1i10mr2</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_1vsppzk</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pqeizx</bpmn2:outgoing>
@@ -35,7 +35,7 @@
   </bpmn2:process>
   <bpmn2:process id="Process_1y8bh24">
     <bpmn2:sequenceFlow id="SequenceFlow_17nyh21" sourceRef="IntermediateCatchEvent_0zartcp" targetRef="ServiceTask_0z24tjo" />
-    <bpmn2:serviceTask id="ServiceTask_0z24tjo" name="Process Timesheets">
+    <bpmn2:serviceTask id="ServiceTask_0z24tjo" name="Process Timesheets"><bpmn2:documentation>The timesheets team processes a timesheet sent to it.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_17nyh21</bpmn2:incoming>
     </bpmn2:serviceTask>
     <bpmn2:intermediateCatchEvent id="IntermediateCatchEvent_0zartcp">

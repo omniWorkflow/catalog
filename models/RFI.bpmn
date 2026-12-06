@@ -3,13 +3,13 @@
   <bpmn:process id="RFI" name="RFI" owf:category="Construction" owf:keywords="RFI, request for information, construction, response, clarification" isExecutable="true">
     <bpmn:documentation>A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="RFI submitted"></bpmn:startEvent>
-    <bpmn:serviceTask id="Check" name="Check RFI completeness" camunda:delegateExpression="construction.checkRfi"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Check" name="Check RFI completeness" camunda:delegateExpression="construction.checkRfi"><bpmn:documentation>Checks the request for information is complete.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="RFI complete?" default="Flow_Complete_Clarify" />
-    <bpmn:userTask id="Draft" name="Draft RFI response" camunda:candidateGroups="ProjectEngineer"></bpmn:userTask>
-    <bpmn:userTask id="Approve" name="Approve RFI response" camunda:candidateGroups="ProjectManager"></bpmn:userTask>
-    <bpmn:serviceTask id="Publish" name="Publish RFI response" camunda:delegateExpression="construction.publishRfi"></bpmn:serviceTask>
+    <bpmn:userTask id="Draft" name="Draft RFI response" camunda:candidateGroups="ProjectEngineer"><bpmn:documentation>A project engineer drafts the response.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Approve" name="Approve RFI response" camunda:candidateGroups="ProjectManager"><bpmn:documentation>The project manager approves the response.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Publish" name="Publish RFI response" camunda:delegateExpression="construction.publishRfi"><bpmn:documentation>Publishes the response to the project.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Answered" name="RFI answered" />
-    <bpmn:serviceTask id="Clarify" name="Request clarification" camunda:delegateExpression="construction.requestRfiClarification"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Clarify" name="Request clarification" camunda:delegateExpression="construction.requestRfiClarification"><bpmn:documentation>Asks the requester to clarify an incomplete request.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Waiting" name="Waiting for clarification" />
     <bpmn:sequenceFlow id="Flow_Start_Check" sourceRef="Start" targetRef="Check"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Check_Complete" sourceRef="Check" targetRef="Complete"></bpmn:sequenceFlow>

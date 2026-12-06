@@ -3,10 +3,10 @@
   <bpmn:process id="ResolutionExecution" name="Resolution Execution" owf:category="Governance" owf:keywords="resolution execution, governance, authority, implementation, minutes" isExecutable="true">
     <bpmn:documentation>A governance resolution is checked for execution authority, implemented when authorized, and published in the official record.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Resolution ready"></bpmn:startEvent>
-    <bpmn:serviceTask id="Verify" name="Verify execution authority" camunda:delegateExpression="governance.verifyAuthority"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="authorized">${output.authorized}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Verify" name="Verify execution authority" camunda:delegateExpression="governance.verifyAuthority"><bpmn:documentation>Verifies the resolution may be executed and by whom.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="authorized">${output.authorized}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Authorized" name="Authorized?" default="Flow_Authorized_Blocked" />
-    <bpmn:userTask id="Execute" name="Execute resolution" camunda:candidateGroups="ResolutionOwner"></bpmn:userTask>
-    <bpmn:serviceTask id="Publish" name="Publish resolution record" camunda:delegateExpression="governance.publishResolution"></bpmn:serviceTask>
+    <bpmn:userTask id="Execute" name="Execute resolution" camunda:candidateGroups="ResolutionOwner"><bpmn:documentation>The resolution's owner carries it out.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Publish" name="Publish resolution record" camunda:delegateExpression="governance.publishResolution"><bpmn:documentation>Publishes the resolution in the official record.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Executed" name="Resolution executed" />
     <bpmn:endEvent id="Blocked" name="Execution blocked" />
     <bpmn:sequenceFlow id="Flow_Start_Verify" sourceRef="Start" targetRef="Verify"></bpmn:sequenceFlow>

@@ -18,7 +18,7 @@
       <bpmn:outgoing>SequenceFlow_1ikhmoc</bpmn:outgoing>
       <bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration></bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
-    <bpmn:serviceTask id="ServiceTask_01jk7ub" name="Send Reminder">
+    <bpmn:serviceTask id="ServiceTask_01jk7ub" name="Send Reminder"><bpmn:documentation>Sends the customer a payment reminder after 14 days unpaid.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1ikhmoc</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1o4f339</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -33,7 +33,7 @@
     <bpmn:endEvent id="EndEvent_0oi03p6" name="No Invoice">
       <bpmn:incoming>SequenceFlow_10fz90w</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:serviceTask id="ServiceTask_1bzs8gr" name="Determine Billable Hours">
+    <bpmn:serviceTask id="ServiceTask_1bzs8gr" name="Determine Billable Hours"><bpmn:documentation>Finds the month's billable hours.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1o73p79</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1um4jm2</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -41,11 +41,11 @@
       <bpmn:outgoing>SequenceFlow_1o73p79</bpmn:outgoing>
       <bpmn:timerEventDefinition />
     </bpmn:startEvent>
-    <bpmn:serviceTask id="ServiceTask_0hxiufq" name="Create and Send Invoice">
+    <bpmn:serviceTask id="ServiceTask_0hxiufq" name="Create and Send Invoice"><bpmn:documentation>Creates the invoice and sends it to the customer.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1y539rf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0tnwran</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:receiveTask id="ReceiveTask_16xzizy" name="Payment Received">
+    <bpmn:receiveTask id="ReceiveTask_16xzizy" name="Payment Received"><bpmn:documentation>Waits for the customer's payment.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_04bkwzh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1o5881a</bpmn:outgoing>
     </bpmn:receiveTask>
@@ -64,11 +64,11 @@
     <bpmn:endEvent id="EndEvent_1l120ti">
       <bpmn:incoming>SequenceFlow_0l7al68</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:userTask id="UserTask_18i4l0w" name="Pay Invoice">
+    <bpmn:userTask id="UserTask_18i4l0w" name="Pay Invoice"><bpmn:documentation>The customer pays the invoice.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0skzsox</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0l7al68</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_0wx3tbo" name="Approve Invoice">
+    <bpmn:userTask id="UserTask_0wx3tbo" name="Approve Invoice"><bpmn:documentation>The customer approves the invoice.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0t9ywj6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0skzsox</bpmn:outgoing>
     </bpmn:userTask>

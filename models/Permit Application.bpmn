@@ -3,14 +3,14 @@
   <bpmn:process id="PermitApplication" name="Permit Application" owf:category="Government" owf:keywords="permit application, government, licensing, review, issuance, compliance" isExecutable="true">
     <bpmn:documentation>A permit application is checked for completeness, reviewed for approval, and issued when approved; incomplete or denied applications are closed with the appropriate outcome.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Permit application submitted"></bpmn:startEvent>
-    <bpmn:serviceTask id="Validate" name="Validate permit application" camunda:delegateExpression="government.validatePermit"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Validate" name="Validate permit application" camunda:delegateExpression="government.validatePermit"><bpmn:documentation>Checks the permit application is complete.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Application complete?" default="Flow_Complete_Missing" />
-    <bpmn:userTask id="Review" name="Review permit application" camunda:candidateGroups="PermitOfficer"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Review" name="Review permit application" camunda:candidateGroups="PermitOfficer"><bpmn:documentation>A permit officer reviews the application and approves or denies it.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Decision" name="Permit approved?" default="Flow_Decision_Denied" />
-    <bpmn:serviceTask id="Issue" name="Issue permit" camunda:delegateExpression="government.issuePermit"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Issue" name="Issue permit" camunda:delegateExpression="government.issuePermit"><bpmn:documentation>Issues the permit.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Issued" name="Permit issued" />
     <bpmn:endEvent id="Denied" name="Permit denied" />
-    <bpmn:userTask id="Missing" name="Request missing documents" camunda:candidateGroups="Applicant"></bpmn:userTask>
+    <bpmn:userTask id="Missing" name="Request missing documents" camunda:candidateGroups="Applicant"><bpmn:documentation>The applicant sends the documents the application lacks.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Incomplete" name="Application incomplete" />
     <bpmn:sequenceFlow id="Flow_Start_Validate" sourceRef="Start" targetRef="Validate"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Validate_Complete" sourceRef="Validate" targetRef="Complete"></bpmn:sequenceFlow>

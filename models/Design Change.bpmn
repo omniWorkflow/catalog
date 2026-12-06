@@ -3,11 +3,11 @@
   <bpmn:process id="DesignChange" name="Design Change" owf:category="Engineering" owf:keywords="design change, impact, engineering, approval, revision, baseline" isExecutable="true">
     <bpmn:documentation>An engineering design change is assessed for impact; high-impact changes require approval while low-impact changes are applied directly, and rejected changes are recorded.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Change requested"></bpmn:startEvent>
-    <bpmn:serviceTask id="Impact" name="Assess change impact" camunda:delegateExpression="engineering.assessChangeImpact"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Impact" name="Assess change impact" camunda:delegateExpression="engineering.assessChangeImpact"><bpmn:documentation>Assesses the change's impact on cost, schedule and other parts of the design.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="highValue">${output.highValue}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="High" name="High impact?" default="Flow_High_Update" />
-    <bpmn:userTask id="Approve" name="Approve design change" camunda:candidateGroups="EngineeringLead"><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Approve" name="Approve design change" camunda:candidateGroups="EngineeringLead"><bpmn:documentation>The engineering lead approves a high-impact change.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="approved" label="Approved" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Decision" name="Change approved?" default="Flow_Decision_Rejected" />
-    <bpmn:serviceTask id="Update" name="Update design baseline" camunda:delegateExpression="engineering.updateDesign"></bpmn:serviceTask>
+    <bpmn:serviceTask id="Update" name="Update design baseline" camunda:delegateExpression="engineering.updateDesign"><bpmn:documentation>Updates the design baseline with the change.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Applied" name="Change applied" />
     <bpmn:endEvent id="Rejected" name="Change rejected" />
     <bpmn:sequenceFlow id="Flow_Start_Impact" sourceRef="Start" targetRef="Impact"></bpmn:sequenceFlow>

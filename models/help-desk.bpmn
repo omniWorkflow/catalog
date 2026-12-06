@@ -4,7 +4,7 @@
     <bpmn:participant id="Participant_1pwp8g5" processRef="Process_1" />
   </bpmn:collaboration>
   <bpmn:process id="Process_1" owf:category="Examples" owf:keywords="helpdesk, support, escalation, advanced support, case resolution, customer service" isExecutable="true"><bpmn:documentation>A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: verified, the case is closed; not resolved, it is analysed again.</bpmn:documentation>
-    <bpmn:userTask id="UserTask_1mqe5zj" name="Close Case">
+    <bpmn:userTask id="UserTask_1mqe5zj" name="Close Case"><bpmn:documentation>The case is closed.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_06n8vuv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1urpjhx</bpmn:outgoing>
     </bpmn:userTask>
@@ -16,15 +16,15 @@
       <bpmn:outgoing>SequenceFlow_06n8vuv</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_1rhadj8</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="UserTask_1b732dx" name="Verify the Case">
+    <bpmn:userTask id="UserTask_1b732dx" name="Verify the Case"><bpmn:documentation>The customer verifies the problem is resolved.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1d65ydj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1bcn81r</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_1z04rjf" name="Resolution by General Support">
+    <bpmn:userTask id="UserTask_1z04rjf" name="Resolution by General Support"><bpmn:documentation>General support resolves the problem.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1re6xr5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1lt329a</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_1onatrv" name="Analyse by Advanced Support">
+    <bpmn:userTask id="UserTask_1onatrv" name="Analyse by Advanced Support"><bpmn:documentation>Advanced support analyses an escalated problem.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0i071yi</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0g2ulj0</bpmn:outgoing>
     </bpmn:userTask>
@@ -33,12 +33,12 @@
       <bpmn:outgoing>SequenceFlow_1re6xr5</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_0i071yi</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="UserTask_0h2n8wu" name="Analyse Case">
+    <bpmn:userTask id="UserTask_0h2n8wu" name="Analyse Case"><bpmn:documentation>The case is analysed and escalated when general support cannot resolve it.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1rhadj8</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_0sn8bh7</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0j3kf2n</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:serviceTask id="ServiceTask_19xgcrf" name="Notify Customer of Resolution">
+    <bpmn:serviceTask id="ServiceTask_19xgcrf" name="Notify Customer of Resolution"><bpmn:documentation>Tells the customer how the problem was resolved.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1lt329a</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1xnrffm</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1d65ydj</bpmn:outgoing>
@@ -46,11 +46,11 @@
     <bpmn:startEvent id="StartEvent_1" name="Start">
       <bpmn:outgoing>SequenceFlow_0qa19na</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="UserTask_0uueqcd" name="Report Problem">
+    <bpmn:userTask id="UserTask_0uueqcd" name="Report Problem"><bpmn:documentation>The customer reports the problem.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0qa19na</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0sn8bh7</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="UserTask_1hdv3ao" name="Resolution by Advanced Support">
+    <bpmn:userTask id="UserTask_1hdv3ao" name="Resolution by Advanced Support"><bpmn:documentation>Advanced support resolves the problem.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_0g2ulj0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1xnrffm</bpmn:outgoing>
     </bpmn:userTask>

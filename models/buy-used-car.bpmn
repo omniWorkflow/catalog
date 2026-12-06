@@ -19,18 +19,18 @@
       <bpmn2:outgoing>SequenceFlow_08tcypg</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_00twroj</bpmn2:outgoing>
     </bpmn2:inclusiveGateway>
-    <bpmn2:userTask id="UserTask_1o1bvub" name="Buy Car">
+    <bpmn2:userTask id="UserTask_1o1bvub" name="Buy Car"><bpmn2:documentation>The car is bought, and its buyer says whether it needs repairs, cleaning, or both.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_0448t87</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1p45sn6</bpmn2:outgoing>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1e3pqng" name="Drive Car">
+    <bpmn2:userTask id="UserTask_1e3pqng" name="Drive Car"><bpmn2:documentation>The car is driven, once whatever it needed is done.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1tmamt5</bpmn2:incoming>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1t1hj1l" name="Clean Car">
+    <bpmn2:userTask id="UserTask_1t1hj1l" name="Clean Car"><bpmn2:documentation>The car is cleaned.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_08tcypg</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1678etw</bpmn2:outgoing>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_1pik6jk" name="Repair Car">
+    <bpmn2:userTask id="UserTask_1pik6jk" name="Repair Car"><bpmn2:documentation>The car is repaired.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_1chgj8k</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0h6wlk0</bpmn2:outgoing>
     </bpmn2:userTask>

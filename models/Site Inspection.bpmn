@@ -3,12 +3,12 @@
   <bpmn:process id="SiteInspection" name="Site Inspection" owf:category="Construction" owf:keywords="site inspection, construction, defects, safety, corrective action" isExecutable="true">
     <bpmn:documentation>A site inspection records findings and closes a compliant inspection or routes defects through corrective action and reinspection.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Inspection scheduled"></bpmn:startEvent>
-    <bpmn:serviceTask id="Checklist" name="Prepare inspection checklist" camunda:delegateExpression="construction.prepareChecklist"></bpmn:serviceTask>
-    <bpmn:userTask id="Inspect" name="Perform site inspection" camunda:candidateGroups="Inspector"><bpmn:extensionElements><camunda:formData><camunda:formField id="defects" label="Defects found" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="Checklist" name="Prepare inspection checklist" camunda:delegateExpression="construction.prepareChecklist"><bpmn:documentation>Prepares the inspection checklist.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:userTask id="Inspect" name="Perform site inspection" camunda:candidateGroups="Inspector"><bpmn:documentation>An inspector inspects the site and records the defects.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="defects" label="Defects found" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Defects" name="Defects found?" default="Flow_Defects_Close" />
-    <bpmn:userTask id="Corrective" name="Record corrective action" camunda:candidateGroups="SiteManager"></bpmn:userTask>
-    <bpmn:serviceTask id="Reinspect" name="Schedule reinspection" camunda:delegateExpression="construction.scheduleReinspection"></bpmn:serviceTask>
-    <bpmn:serviceTask id="Close" name="Close inspection" camunda:delegateExpression="construction.closeInspection"></bpmn:serviceTask>
+    <bpmn:userTask id="Corrective" name="Record corrective action" camunda:candidateGroups="SiteManager"><bpmn:documentation>The site manager records the corrective action for each defect.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Reinspect" name="Schedule reinspection" camunda:delegateExpression="construction.scheduleReinspection"><bpmn:documentation>Schedules the reinspection.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:serviceTask id="Close" name="Close inspection" camunda:delegateExpression="construction.closeInspection"><bpmn:documentation>Closes the inspection.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Closed" name="Inspection closed" />
     <bpmn:sequenceFlow id="Flow_Start_Checklist" sourceRef="Start" targetRef="Checklist"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Checklist_Inspect" sourceRef="Checklist" targetRef="Inspect"></bpmn:sequenceFlow>
