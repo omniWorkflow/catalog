@@ -3,7 +3,7 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Business Travel Request" processRef="BusinessTravelRequest" /></bpmn:collaboration>
   <bpmn:process id="BusinessTravelRequest" name="Business Travel Request" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Estimate</bpmn:flowNodeRef><bpmn:flowNodeRef>Flights</bpmn:flowNodeRef><bpmn:flowNodeRef>Hotel</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef><bpmn:flowNodeRef>Itinerary</bpmn:flowNodeRef><bpmn:flowNodeRef>Booked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>Denied</bpmn:flowNodeRef><bpmn:flowNodeRef>Abroad</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Security" name="Security"><bpmn:flowNodeRef>Risk</bpmn:flowNodeRef><bpmn:flowNodeRef>Safe</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Estimate</bpmn:flowNodeRef><bpmn:flowNodeRef>Flights</bpmn:flowNodeRef><bpmn:flowNodeRef>Hotel</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef><bpmn:flowNodeRef>Itinerary</bpmn:flowNodeRef><bpmn:flowNodeRef>Booked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>Denied</bpmn:flowNodeRef><bpmn:flowNodeRef>Abroad</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Security" name="Security"><bpmn:flowNodeRef>Risk</bpmn:flowNodeRef><bpmn:flowNodeRef>Safe</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>An employee asks to travel; the trip's cost is estimated; the manager approves, and international travel also needs a risk check by security; then flights and hotel are booked in parallel and the itinerary sent.</bpmn:documentation>
     <bpmn:startEvent id="Asked" name="Trip requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="destination" label="Destination" type="string" /><camunda:formField id="international" label="International" type="boolean" /><camunda:formField id="nights" label="Nights" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Estimate" name="Estimate the cost" camunda:delegateExpression="travel.estimate"><bpmn:documentation>Estimates the trip's cost: travel, hotel and allowances.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="destination">${data.destination}</camunda:inputParameter><camunda:inputParameter name="nights">${data.nights}</camunda:inputParameter><camunda:outputParameter name="estimate">${output.estimate}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -13,6 +13,7 @@
     <bpmn:exclusiveGateway id="Abroad" name="International?" default="Flow_Abroad_Split" />
     <bpmn:userTask id="Risk" name="Security checks the destination" camunda:candidateGroups="Security"><bpmn:documentation>Security checks the destination's travel risk for international trips.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="riskOk" label="Safe to travel" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Safe" name="Safe?" default="Flow_Safe_Denied" />
+    <bpmn:exclusiveGateway id="Merge" />
     <bpmn:parallelGateway id="Split" />
     <bpmn:serviceTask id="Flights" name="Book flights" camunda:delegateExpression="travel.bookFlights"><bpmn:documentation>Books the flights for the approved trip.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="destination">${data.destination}</camunda:inputParameter><camunda:outputParameter name="flightRef">${output.flightRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:serviceTask id="Hotel" name="Book the hotel" camunda:delegateExpression="travel.bookHotel"><bpmn:documentation>Books the hotel for the nights of the trip.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="destination">${data.destination}</camunda:inputParameter><camunda:inputParameter name="nights">${data.nights}</camunda:inputParameter><camunda:outputParameter name="hotelRef">${output.hotelRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -25,10 +26,11 @@
     <bpmn:sequenceFlow id="Flow_Approved_Abroad" sourceRef="Approved" targetRef="Abroad"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Approved_Denied" sourceRef="Approved" targetRef="Denied"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Abroad_Risk" sourceRef="Abroad" targetRef="Risk"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.international == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Abroad_Split" sourceRef="Abroad" targetRef="Split"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Abroad_Split" sourceRef="Abroad" targetRef="Merge"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Risk_Safe" sourceRef="Risk" targetRef="Safe"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Safe_Split" sourceRef="Safe" targetRef="Split"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.riskOk == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Safe_Split" sourceRef="Safe" targetRef="Merge"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.riskOk == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Safe_Denied" sourceRef="Safe" targetRef="Denied"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Split" sourceRef="Merge" targetRef="Split"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Split_Flights" sourceRef="Split" targetRef="Flights"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Split_Hotel" sourceRef="Split" targetRef="Hotel"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Flights_Join" sourceRef="Flights" targetRef="Join"></bpmn:sequenceFlow>
@@ -50,6 +52,7 @@
       <bpmndi:BPMNShape id="Abroad_di" bpmnElement="Abroad" isMarkerVisible="true"><dc:Bounds x="650" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Risk_di" bpmnElement="Risk"><dc:Bounds x="775" y="495" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Safe_di" bpmnElement="Safe" isMarkerVisible="true"><dc:Bounds x="950" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="1020" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="1100" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Flights_di" bpmnElement="Flights"><dc:Bounds x="1225" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Hotel_di" bpmnElement="Hotel"><dc:Bounds x="1225" y="165" width="100" height="80" /></bpmndi:BPMNShape>
@@ -62,10 +65,11 @@
       <bpmndi:BPMNEdge id="Flow_Approved_Abroad_di" bpmnElement="Flow_Approved_Abroad"><di:waypoint x="550" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Approved_Denied_di" bpmnElement="Flow_Approved_Denied"><di:waypoint x="550" y="315" /><di:waypoint x="829" y="315" /><di:waypoint x="829" y="425" /><di:waypoint x="1107" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Abroad_Risk_di" bpmnElement="Flow_Abroad_Risk"><di:waypoint x="700" y="315" /><di:waypoint x="738" y="315" /><di:waypoint x="738" y="535" /><di:waypoint x="775" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Abroad_Split_di" bpmnElement="Flow_Abroad_Split"><di:waypoint x="700" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Abroad_Split_di" bpmnElement="Flow_Abroad_Split"><di:waypoint x="700" y="315" /><di:waypoint x="1020" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Risk_Safe_di" bpmnElement="Flow_Risk_Safe"><di:waypoint x="875" y="535" /><di:waypoint x="950" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Safe_Split_di" bpmnElement="Flow_Safe_Split"><di:waypoint x="1000" y="535" /><di:waypoint x="1050" y="535" /><di:waypoint x="1050" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Safe_Split_di" bpmnElement="Flow_Safe_Split"><di:waypoint x="1000" y="535" /><di:waypoint x="1045" y="535" /><di:waypoint x="1045" y="340" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Safe_Denied_di" bpmnElement="Flow_Safe_Denied"><di:waypoint x="1000" y="535" /><di:waypoint x="1054" y="535" /><di:waypoint x="1054" y="425" /><di:waypoint x="1107" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Split_di" bpmnElement="Flow_Merge_Split"><di:waypoint x="1070" y="315" /><di:waypoint x="1100" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Flights_di" bpmnElement="Flow_Split_Flights"><di:waypoint x="1150" y="315" /><di:waypoint x="1188" y="315" /><di:waypoint x="1188" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Hotel_di" bpmnElement="Flow_Split_Hotel"><di:waypoint x="1150" y="315" /><di:waypoint x="1188" y="315" /><di:waypoint x="1188" y="205" /><di:waypoint x="1225" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Flights_Join_di" bpmnElement="Flow_Flights_Join"><di:waypoint x="1325" y="95" /><di:waypoint x="1400" y="95" /></bpmndi:BPMNEdge>

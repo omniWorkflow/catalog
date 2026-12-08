@@ -3,7 +3,7 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Tender" processRef="Tender" /></bpmn:collaboration>
   <bpmn:process id="Tender" name="Tender" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Need</bpmn:flowNodeRef><bpmn:flowNodeRef>Publish</bpmn:flowNodeRef><bpmn:flowNodeRef>Open</bpmn:flowNodeRef><bpmn:flowNodeRef>AnyBids</bpmn:flowNodeRef><bpmn:flowNodeRef>Retry</bpmn:flowNodeRef><bpmn:flowNodeRef>Again</bpmn:flowNodeRef><bpmn:flowNodeRef>Failed</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Price</bpmn:flowNodeRef><bpmn:flowNodeRef>Combine</bpmn:flowNodeRef><bpmn:flowNodeRef>Award</bpmn:flowNodeRef><bpmn:flowNodeRef>Awarded</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Procurement" name="Procurement"><bpmn:flowNodeRef>Collect</bpmn:flowNodeRef><bpmn:flowNodeRef>Closes</bpmn:flowNodeRef><bpmn:flowNodeRef>Standstill</bpmn:flowNodeRef><bpmn:flowNodeRef>Challenge</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Panel" name="Panel"><bpmn:flowNodeRef>Technical</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Legal" name="Legal"><bpmn:flowNodeRef>Legal</bpmn:flowNodeRef><bpmn:flowNodeRef>Upheld</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Need</bpmn:flowNodeRef><bpmn:flowNodeRef>Publish</bpmn:flowNodeRef><bpmn:flowNodeRef>Open</bpmn:flowNodeRef><bpmn:flowNodeRef>AnyBids</bpmn:flowNodeRef><bpmn:flowNodeRef>Retry</bpmn:flowNodeRef><bpmn:flowNodeRef>Again</bpmn:flowNodeRef><bpmn:flowNodeRef>Failed</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Price</bpmn:flowNodeRef><bpmn:flowNodeRef>Combine</bpmn:flowNodeRef><bpmn:flowNodeRef>Award</bpmn:flowNodeRef><bpmn:flowNodeRef>Awarded</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Procurement" name="Procurement"><bpmn:flowNodeRef>Collect</bpmn:flowNodeRef><bpmn:flowNodeRef>Closes</bpmn:flowNodeRef><bpmn:flowNodeRef>Standstill</bpmn:flowNodeRef><bpmn:flowNodeRef>Challenge</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Panel" name="Panel"><bpmn:flowNodeRef>Technical</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Legal" name="Legal"><bpmn:flowNodeRef>Legal</bpmn:flowNodeRef><bpmn:flowNodeRef>Upheld</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A tender is published, bids are taken until the closing date, then opened together; with no bids it is re-published once; a panel scores technical and price separately, the best combined score wins after a ten-day standstill in which losers may challenge.</bpmn:documentation>
     <bpmn:startEvent id="Need" name="Need approved"><bpmn:extensionElements><camunda:formData><camunda:formField id="title" label="Tender" type="string" /><camunda:formField id="budget" label="Budget" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Publish" name="Publish the tender" camunda:delegateExpression="tender.publish"><bpmn:documentation>Publishes the tender.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="title">${data.title}</camunda:inputParameter><camunda:outputParameter name="tenderId">${output.tenderId}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -14,6 +14,7 @@
     <bpmn:scriptTask id="Retry" name="Count the publications" scriptFormat="JavaScript"><bpmn:documentation>Counts the tender's publications, to re-publish only once.</bpmn:documentation><bpmn:script>data.publications = (Number(data.publications) || 1) + 1;</bpmn:script></bpmn:scriptTask>
     <bpmn:exclusiveGateway id="Again" name="Published twice?" default="Flow_Again_Publish" />
     <bpmn:endEvent id="Failed" name="Tender failed" />
+    <bpmn:exclusiveGateway id="Merge" />
     <bpmn:parallelGateway id="Split" />
     <bpmn:userTask id="Technical" name="Score the technical bids" camunda:candidateGroups="Panel"><bpmn:documentation>The panel scores the technical bids.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="techWinner" label="Best technical" type="string" /><camunda:formField id="techScore" label="Score" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:serviceTask id="Price" name="Score the prices" camunda:delegateExpression="tender.scorePrices"><bpmn:documentation>Scores the bids' prices.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="tenderId">${data.tenderId}</camunda:inputParameter><camunda:outputParameter name="priceScore">${output.priceScore}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -30,11 +31,12 @@
     <bpmn:sequenceFlow id="Flow_Closes_Open" sourceRef="Closes" targetRef="Open"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Collect_Open" sourceRef="Collect" targetRef="Open"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Open_AnyBids" sourceRef="Open" targetRef="AnyBids"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_AnyBids_Split" sourceRef="AnyBids" targetRef="Split"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.bidCount &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AnyBids_Split" sourceRef="AnyBids" targetRef="Merge"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.bidCount &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_AnyBids_Retry" sourceRef="AnyBids" targetRef="Retry"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Retry_Again" sourceRef="Retry" targetRef="Again"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Again_Failed" sourceRef="Again" targetRef="Failed"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.publications &gt; 2</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Again_Publish" sourceRef="Again" targetRef="Publish"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Merge_Split" sourceRef="Merge" targetRef="Split"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Split_Technical" sourceRef="Split" targetRef="Technical"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Split_Price" sourceRef="Split" targetRef="Price"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Technical_Join" sourceRef="Technical" targetRef="Join"></bpmn:sequenceFlow>
@@ -45,7 +47,7 @@
     <bpmn:sequenceFlow id="Flow_Challenge_Legal" sourceRef="Challenge" targetRef="Legal"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.challenged == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Challenge_Award" sourceRef="Challenge" targetRef="Award"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Legal_Upheld" sourceRef="Legal" targetRef="Upheld"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Upheld_Split" sourceRef="Upheld" targetRef="Split"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.upheld == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Upheld_Split" sourceRef="Upheld" targetRef="Merge"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.upheld == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Upheld_Award" sourceRef="Upheld" targetRef="Award"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Award_Awarded" sourceRef="Award" targetRef="Awarded"></bpmn:sequenceFlow>
   </bpmn:process>
@@ -64,6 +66,7 @@
       <bpmndi:BPMNShape id="Retry_di" bpmnElement="Retry"><dc:Bounds x="775" y="165" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Again_di" bpmnElement="Again" isMarkerVisible="true"><dc:Bounds x="950" y="180" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Failed_di" bpmnElement="Failed"><dc:Bounds x="1107" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="725" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="800" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Technical_di" bpmnElement="Technical"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Price_di" bpmnElement="Price"><dc:Bounds x="1225" y="165" width="100" height="80" /></bpmndi:BPMNShape>
@@ -81,11 +84,12 @@
       <bpmndi:BPMNEdge id="Flow_Closes_Open_di" bpmnElement="Flow_Closes_Open"><di:waypoint x="397" y="373" /><di:waypoint x="397" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Collect_Open_di" bpmnElement="Flow_Collect_Open"><di:waypoint x="425" y="315" /><di:waypoint x="450" y="315" /><di:waypoint x="450" y="95" /><di:waypoint x="475" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Open_AnyBids_di" bpmnElement="Flow_Open_AnyBids"><di:waypoint x="575" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_AnyBids_Split_di" bpmnElement="Flow_AnyBids_Split"><di:waypoint x="700" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AnyBids_Split_di" bpmnElement="Flow_AnyBids_Split"><di:waypoint x="700" y="95" /><di:waypoint x="725" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_AnyBids_Retry_di" bpmnElement="Flow_AnyBids_Retry"><di:waypoint x="700" y="95" /><di:waypoint x="738" y="95" /><di:waypoint x="738" y="205" /><di:waypoint x="775" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Retry_Again_di" bpmnElement="Flow_Retry_Again"><di:waypoint x="875" y="205" /><di:waypoint x="950" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Again_Failed_di" bpmnElement="Flow_Again_Failed"><di:waypoint x="1000" y="205" /><di:waypoint x="1107" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Again_Publish_di" bpmnElement="Flow_Again_Publish"><di:waypoint x="975" y="230" /><di:waypoint x="975" y="252" /><di:waypoint x="225" y="252" /><di:waypoint x="225" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Merge_Split_di" bpmnElement="Flow_Merge_Split"><di:waypoint x="775" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Technical_di" bpmnElement="Flow_Split_Technical"><di:waypoint x="850" y="95" /><di:waypoint x="888" y="95" /><di:waypoint x="888" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Price_di" bpmnElement="Flow_Split_Price"><di:waypoint x="850" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="205" /><di:waypoint x="1225" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Technical_Join_di" bpmnElement="Flow_Technical_Join"><di:waypoint x="1025" y="425" /><di:waypoint x="1100" y="425" /></bpmndi:BPMNEdge>
@@ -96,7 +100,7 @@
       <bpmndi:BPMNEdge id="Flow_Challenge_Legal_di" bpmnElement="Flow_Challenge_Legal"><di:waypoint x="1600" y="315" /><di:waypoint x="1638" y="315" /><di:waypoint x="1638" y="535" /><di:waypoint x="1675" y="535" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Challenge_Award_di" bpmnElement="Flow_Challenge_Award"><di:waypoint x="1600" y="315" /><di:waypoint x="1788" y="315" /><di:waypoint x="1788" y="95" /><di:waypoint x="1975" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Legal_Upheld_di" bpmnElement="Flow_Legal_Upheld"><di:waypoint x="1775" y="535" /><di:waypoint x="1850" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Upheld_Split_di" bpmnElement="Flow_Upheld_Split"><di:waypoint x="1875" y="560" /><di:waypoint x="1875" y="582" /><di:waypoint x="825" y="582" /><di:waypoint x="825" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Upheld_Split_di" bpmnElement="Flow_Upheld_Split"><di:waypoint x="1875" y="560" /><di:waypoint x="1875" y="582" /><di:waypoint x="750" y="582" /><di:waypoint x="750" y="120" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Upheld_Award_di" bpmnElement="Flow_Upheld_Award"><di:waypoint x="1900" y="535" /><di:waypoint x="1938" y="535" /><di:waypoint x="1938" y="95" /><di:waypoint x="1975" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Award_Awarded_di" bpmnElement="Flow_Award_Awarded"><di:waypoint x="2075" y="95" /><di:waypoint x="2157" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
