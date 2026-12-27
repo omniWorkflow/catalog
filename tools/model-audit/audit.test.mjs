@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readModel, auditModel, readPolicy, auditPolicy, comparison, acceptedOf } from './audit.mjs';
+
+/** A model from its elements and flows: [from, to, condition?] each; `default` names a gateway's default flow. */
+const bpmn = (elements, flows) => `<?xml version="1.0"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn">
+<bpmn:process id="P" isExecutable="true">
+${elements}
+${flows.map(([a, b, c], i) => `<bpmn:sequenceFlow id="F${i}_${a}_${b}" sourceRef="${a}" targetRef="${b}">${c ? `<bpmn:conditionExpression>${c}</bpmn:conditionExpression>` : ''}</bpmn:sequenceFlow>`).join('\n')}
+</bpmn:process></bpmn:definitions>`;
+const checks = (source, ctx = {}) => auditModel(readModel(source), { feature: 'Scenario: x', ...ctx }).map(f => f.check);
+
+test('M1: a choice with no default, conditions not covering every value', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" name="Dish?"/><bpmn:task id="A"/><bpmn:task id="B"/><bpmn:endEvent id="E"/>`,
+        [['S', 'G'], ['G', 'A', "data.meal == 'pasta'"], ['G', 'B', "data.meal == 'steak'"], ['A', 'E'], ['B', 'E']]);
+    assert.ok(checks(m).includes('M1'));
+    const yesNo = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G"/><bpmn:task id="A"/><bpmn:task id="B"/><bpmn:endEvent id="E"/>`,
+        [['S', 'G'], ['G', 'A', 'data.ok == true'], ['G', 'B', 'data.ok == false'], ['A', 'E'], ['B', 'E']]);
+    assert.ok(!checks(yesNo).includes('M1'), 'true and false cover a yes/no');
+    const ranges = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G"/><bpmn:task id="A"/><bpmn:task id="B"/><bpmn:endEvent id="E"/>`,
+        [['S', 'G'], ['G', 'A', 'data.amount &gt; 1000'], ['G', 'B', 'data.amount &lt;= 1000'], ['A', 'E'], ['B', 'E']]);
+    assert.ok(!checks(ranges).includes('M1'), '> 1000 and <= 1000 cover every amount');
+});
+
+test('M2: conditions that can both hold', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" default="F3_G_C"/><bpmn:task id="A"/><bpmn:task id="B"/><bpmn:task id="C"/>`,
+        [['S', 'G'], ['G', 'A', 'data.score &gt;= 80'], ['G', 'B', 'data.score &gt;= 60'], ['G', 'C']]);
+    assert.ok(checks(m).includes('M2'));
+    const apart = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" default="F3_G_C"/><bpmn:task id="A"/><bpmn:task id="B"/><bpmn:task id="C"/>`,
+        [['S', 'G'], ['G', 'A', 'data.score &gt;= 80'], ['G', 'B', 'data.score &lt; 60'], ['G', 'C']]);
+    assert.ok(!checks(apart).includes('M2'));
+});
+
+test("M3: != '' passes for a missing value", () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" default="F2_G_B"/><bpmn:task id="A"/><bpmn:task id="B"/>`,
+        [['S', 'G'], ['G', 'A', "data.duplicateOf != ''"], ['G', 'B']]);
+    assert.ok(checks(m).includes('M3'));
+    const guarded = m.replace("data.duplicateOf != ''", "data.duplicateOf != null &amp;&amp; data.duplicateOf != ''");
+    assert.ok(!checks(guarded).includes('M3'));
+});
+
+test('M4: an answer nothing reads', () => {
+    const form = `<bpmn:extensionElements><camunda:formData><camunda:formField id="paid" label="Paid" type="boolean"/></camunda:formData></bpmn:extensionElements>`;
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="T" name="Wait for prepayment">${form}</bpmn:userTask><bpmn:task id="R" name="Reserve"/>`, [['S', 'T'], ['T', 'R']]);
+    assert.ok(checks(m).includes('M4'));
+    const read = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="T">${form}</bpmn:userTask><bpmn:exclusiveGateway id="G" default="F3_G_X"/><bpmn:task id="R"/><bpmn:endEvent id="X"/>`,
+        [['S', 'T'], ['T', 'G'], ['G', 'R', 'data.paid == true'], ['G', 'X']]);
+    assert.ok(!checks(read).includes('M4'));
+});
+
+test('M5: a loop nothing counts; a counted loop passes', () => {
+    const loop = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="A" name="Attach the receipt"/><bpmn:exclusiveGateway id="G" default="F2_G_A"/><bpmn:endEvent id="E"/>`,
+        [['S', 'A'], ['A', 'G'], ['G', 'A'], ['G', 'E', 'data.receipt == true']]);
+    assert.ok(checks(loop).includes('M5'));
+    const counted = bpmn(`<bpmn:startEvent id="S"/><bpmn:scriptTask id="A"><bpmn:script>data.tries = (Number(data.tries) || 0) + 1;</bpmn:script></bpmn:scriptTask><bpmn:exclusiveGateway id="G" default="F2_G_A"/><bpmn:endEvent id="E"/>`,
+        [['S', 'A'], ['A', 'G'], ['G', 'A'], ['G', 'E', 'data.tries &gt; 2']]);
+    assert.ok(!checks(counted).includes('M5'));
+});
+
+test('M6: asking for the work back, then ending', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:serviceTask id="C" name="Check"/><bpmn:exclusiveGateway id="G" default="F3_G_D"/><bpmn:serviceTask id="Q" name="Request clarification"/><bpmn:endEvent id="W" name="Waiting for clarification"/><bpmn:userTask id="D" name="Draft"/><bpmn:endEvent id="E"/>`,
+        [['S', 'C'], ['C', 'G'], ['G', 'Q', 'data.complete == false'], ['G', 'D'], ['Q', 'W'], ['D', 'E']]);
+    assert.ok(checks(m).includes('M6'));
+});
+
+test('M8: a period the description names and no timer has; a rule figure is not a deadline', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="A"/><bpmn:endEvent id="E"/>`, [['S', 'A'], ['A', 'E']]);
+    assert.ok(checks(m, { page: 'Reported to the regulator within 72 hours.' }).includes('M8'));
+    const rule = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" default="F2_G_B"/><bpmn:task id="A"/><bpmn:task id="B"/>`,
+        [['S', 'G'], ['G', 'A', 'data.hours &gt; 40'], ['G', 'B']]);
+    assert.ok(!checks(rule, { page: 'Over 40 hours is overtime.' }).includes('M8'));
+});
+
+test('M11: a default way to success', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:exclusiveGateway id="G" default="F2_G_P"/><bpmn:task id="R" name="Reject the claim"/><bpmn:task id="P" name="Pay the claim"/>`,
+        [['S', 'G'], ['G', 'R', "data.decision == 'reject'"], ['G', 'P']]);
+    assert.ok(checks(m).includes('M11'));
+});
+
+test('a simple comparison is read both ways round', () => {
+    assert.deepEqual(comparison('data.amount > 100'), { v: 'amount', op: '>', value: 100 });
+    assert.deepEqual(comparison('100 < data.amount'), { v: 'amount', op: '>', value: 100 });
+    assert.deepEqual(comparison('${data.ok == true}'), { v: 'ok', op: '==', value: true });
+    assert.equal(comparison('data.a > 1 && data.b < 2'), null);
+});
+
+test('P1, P2, P3: a table with no catch-all, a row that never matches, no one to fall back on', () => {
+    const p = readPolicy(`Policy: T
+Rule: Due
+  on <task created>
+  then by the first row that matches:
+    | \${data.amount} | <set due date> |
+    | > 5000          | 2 working days |
+    | > 25000         | 1 working day  |
+Rule: Who
+  on <task created>
+  then <assign> to a 'checker'
+`, 'T');
+    const found = auditPolicy(p, { feature: 'Scenario: a\nScenario: b' }).map(f => f.check);
+    assert.ok(found.includes('P1'));
+    assert.ok(found.includes('P2'), '> 25000 below > 5000 never matches');
+    assert.ok(found.includes('P3'));
+});
+
+test('accepted findings are read from the page', () => {
+    assert.deepEqual(acceptedOf('---\ntitle: "X"\naudit-accepted: ["M5 Review: a person decides each round"]\n---\n# X'),
+        [{ check: 'M5', at: 'Review', why: 'a person decides each round' }]);
+});

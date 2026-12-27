@@ -32,7 +32,7 @@ For each applicable criterion: zero = absent or fundamentally incorrect; approxi
 
 ## Publication gates
 
-A score of 70 is necessary but insufficient. The following block publication regardless of score:
+A score of 70 is necessary but insufficient. The following block publication regardless of score (the [audit](AUDIT.md) finds them):
 - An invalid or untested BPMN model, failed scenarios, or unmet repository contribution requirements.
 - A critical business invariant violated on a reachable path (e.g. release without approval, payment without required authorization, or onboarding without required verification).
 - Missing business-critical information treated as approval or success.
