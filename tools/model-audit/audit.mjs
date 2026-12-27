@@ -6,7 +6,7 @@
 //   node tools/model-audit/audit.mjs [file-or-folder ...] [--json] [--policies <folder>] [--engine <bpmn-server>]
 //
 // With no file, the catalog's processes/ and policies/. A model is <name>.bpmn; its tests <name>.feature and its page
-// <name>.md beside it are read when they are there. --engine names a bpmn-server checkout (default: ../bpmn-server
+// <name>.md beside it are read when they are there. --engine names a bpmn-server checkout, or the installed package's folder (default: ../bpmn-server
 // beside the catalog, when built): its `verify` runs first, as the audit's structure layer (S-*).
 // Exits 1 when an error is found.
 import fs from 'node:fs';
@@ -466,8 +466,9 @@ export function auditPolicy(policy, ctx = {}) {
 // ---------------------------------------------------------------- the structure layer: the engine's verify
 
 function engineVerify(files, engine) {
-    const cli = path.join(engine, 'packages', 'bpmn-server', 'dist', 'cli.js');
-    if (!fs.existsSync(cli)) return null;
+    // a bpmn-server checkout (packages/bpmn-server), or the package installed (node_modules/bpmn-server: CI)
+    const cli = [path.join(engine, 'packages', 'bpmn-server', 'dist', 'cli.js'), path.join(engine, 'dist', 'cli.js')].find(f => fs.existsSync(f));
+    if (!cli) return null;
     const out = new Map();
     try {
         const json = execFileSync(process.execPath, [cli, 'verify', ...files, '--json'], { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] });

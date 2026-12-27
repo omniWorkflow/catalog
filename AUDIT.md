@@ -10,6 +10,9 @@ standard's publication gates, whatever its score.
 
 - Every new or changed model or policy, before it is merged.
 - The whole catalog after a change to the engine, the audit or a shared policy.
+- Automatically, on every pull request and push to `main` ([.github/workflows/audit.yml](.github/workflows/audit.yml)):
+  the validator, the tool's tests, and the structure and logic layers over the whole catalog. An error fails the check.
+- Before a release: the release bundle is made only from a catalog that passes (below, [Releasing](#releasing)).
 
 ## How
 
@@ -115,3 +118,28 @@ Each finding is one of:
 A model or policy passes the audit when the structure layer and the tool report no error, every warning is fixed or
 accepted, its scenarios pass and cover every end, and the reviewer checklist is done. Record the review in the pull
 request: the tool's output, the findings fixed, the ones accepted and why.
+
+## Releasing
+
+The catalog ships as a release bundle: the catalog at a commit, with each scenario's run as a test case (its steps,
+data and logs: the read-only catalog site shows these runs, and simulates from them, without running the engine), every
+policy's test results, and the audit's findings. The catalog site cannot make one; it is made with bpmn-internal's try
+app, which runs models:
+
+```bash
+cd bpmn-internal/apps/try
+npm run catalog-bundle -- --tar        # the catalog's last commit; --catalog <checkout>, --engine <bpmn-server>
+```
+
+It runs the audit (layers 1 and 2), every scenario and every policy test, and writes `bundles/catalog-<commit>/`:
+
+| | |
+|---|---|
+| `processes/<industry>/<name>/test-cases/<scenario>.json` | each scenario's run (bpmn-web's `owf-test-case` file) |
+| `test-results.json`, `TEST-RESULTS.md` | every scenario's and policy test's result, the totals, the engine's version |
+| `audit.json` | the audit's findings |
+
+It exits 1, and the bundle is not to be shipped, when a scenario or a policy test fails or the audit finds an error.
+A bundle is served by the catalog app (bpmn-server `apps/catalog`, `CATALOG_PATH=<bundle>`). A test case whose model
+has changed since it ran is not shown as that model's run: a changed model needs a new bundle. Test cases are not
+committed: they are made again from the scenarios at every release.
