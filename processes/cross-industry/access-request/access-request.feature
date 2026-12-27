@@ -15,7 +15,7 @@ Feature: Access Request
       return {};
       """
     When @start process:access-request as :c
-      | user | "ann" |
+      | accessFor | "ann" |
       | application | "crm" |
       | level | "read" |
       And @invoke element:Manager in :c
@@ -46,7 +46,7 @@ Feature: Access Request
       return {};
       """
     When @start process:access-request as :c
-      | user | "bob" |
+      | accessFor | "bob" |
       | application | "erp" |
       | level | "admin" |
       And @invoke element:Manager in :c
@@ -77,7 +77,7 @@ Feature: Access Request
       return {};
       """
     When @start process:access-request as :c
-      | user | "cy" |
+      | accessFor | "cy" |
       | application | "hr" |
       | level | "write" |
       And @invoke element:Manager in :c
@@ -101,7 +101,7 @@ Feature: Access Request
       return {};
       """
     When @start process:access-request as :c
-      | user | "di" |
+      | accessFor | "di" |
       | application | "erp" |
       | level | "admin" |
       And @invoke element:Manager in :c
@@ -127,7 +127,7 @@ Feature: Access Request
       return {};
       """
     When @start process:access-request as :c
-      | user | "ed" |
+      | accessFor | "ed" |
       | application | "erp" |
       And @invoke element:Manager in :c
         | decision | "approve" |

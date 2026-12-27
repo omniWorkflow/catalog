@@ -1,5 +1,7 @@
 # Who approves access to an application: its owner (the directory's @areas names the applications each one owns), else
-# the AppOwner role. Admin access is urgent and Security is told. The person the access is for never approves it.
+# the AppOwner role. Admin access is urgent and Security is told. Neither the person the access is for (accessFor) nor
+# the one who asked for it approves it. (The field is not named `user`: in a rule, ${user} would then read it, not the
+# person asking, and every approval would be denied.)
 # Attached to Access Request's owner approval.
 Policy: Application owner
 
@@ -21,5 +23,10 @@ Rule: Admin access
 
 Rule: Not for yourself
   on <completion requested>
-    if ${user} is ${data.user}
+    if ${user} is ${data.accessFor}
+      then <deny>
+
+Rule: Not the one who asked for it
+  on <completion requested>
+    if ${user} is ${actors.requestor}
       then <deny>
