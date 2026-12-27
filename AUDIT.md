@@ -54,6 +54,7 @@ Severity: **error** blocks the merge; **warning** is resolved or accepted with a
 | M11 | A decision whose default way, when no condition holds, leads to success (approve, pay, book) while its other ways are refusals | Missing information is treated as approval: a publication gate of the quality standard | Make the default the safe way, and test for success explicitly |
 | M12 | An end no scenario checks (info); a model with no tests (warning) | That outcome is untested | A scenario that ends there |
 | M13 | A policy the model attaches that does not exist | The policy is silently not applied | Add the policy, or fix the name |
+| M14 | No business request (`<name>.txt`), or an empty one | Nothing says what was asked for; the model can not be made again from it | Write it ([AGENTS.md](AGENTS.md), The business request) |
 
 ### Policies
 
@@ -92,6 +93,8 @@ The tool reads the model's structure and data. These need knowing what the busin
   (M7 lists the refusals; approvals and closures need the same).
 - **R12 The page matches the model.** The `.md`, the process documentation and the task descriptions describe what
   the model does: no feature the model lacks, no step it skips.
+- **R13 The model does what was asked.** The business request (`<name>.txt`) and the model agree: every rule
+  the request states is in the model, and a change to what the model does for the business is in the request too.
 
 For each policy: its thresholds and roles agree with the models that attach it; every rule, and every row of a
 table, has a scenario; a denial is tested.

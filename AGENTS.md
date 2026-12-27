@@ -51,7 +51,8 @@ When the right subject is unclear, or a merge would change a definition other in
 - `model/subjects/<subject>/<abe>/README.md`: `type: abe`; the ABE, named after its primary entity, and its entities.
 - `model/subjects/<subject>/<abe>/<entity>.md`: `type: entity`, `title`; then `Subject: … ABE: …`, optional `Specializes:` and `Also known as:` lines, and the sections *Definition and detail* (with `Logical attributes: …; …` and *In industries*), *Source terminology*, *Relationships*, and, where they apply, *Integrity rules*, *Operations*, *Lifecycle*.
 - Subject-owned requirements (capabilities, roles, rules, use cases, workflows) sit beside the ABE folders, registered in [requirements.json](model/requirements.json).
-- Executable process package: `processes/<industry>/<process>/<process>.md`, matching `.bpmn` and `.feature`; the Markdown declares canonical object references, industries and discovery metadata. Record unresolved concepts with `objects-missing` rather than inventing canonical entities.
+- Executable process package: `processes/<industry>/<process>/<process>.md`, matching `.bpmn`, `.feature` and `.txt`; the Markdown declares canonical object references, industries and discovery metadata. Record unresolved concepts with `objects-missing` rather than inventing canonical entities.
+- The business request, `<process>.txt`: what a business user would ask for, from which an AI should be able to make the model again. The process's name on the first line, then a short paragraph of who takes part and a short paragraph of the rules: in business terms, as the business would say it ("Invoices over 10,000 also need the finance director"). Never the steps, the gateways or the element names: working those out is the job the request tests. Every rule the model enforces (a limit, a deadline, who decides, who is told) is in it; when a change alters what the model does for the business, change the request with it.
 - Executable policies and their tests: `policies/`.
 - An industry's roles, lifecycles, events, and rules overview: `industry-patterns/behavior/<industry>.md`.
 
@@ -69,7 +70,7 @@ When the right subject is unclear, or a merge would change a definition other in
   Both must pass. Do not edit the validator to make a change pass.
 - A new or changed process model or policy is audited ([AUDIT.md](AUDIT.md)): `node tools/model-audit/audit.mjs <its folder>`
   reports no error, each warning is fixed or accepted with its reason, and the reviewer checklist is done. A changed model's
-  diagram is drawn again (`node tools/diagrams/diagrams.mjs <its folder>`), not edited. CI runs the audit and checks
-  the diagrams on every pull request. Do not commit `test-cases/` folders: they belong to a release bundle (AUDIT.md, Releasing).
+  diagram is drawn again (`node tools/diagrams/diagrams.mjs <its folder>`), not edited. Every model has its business request
+  (the audit's M14). CI runs the audit and checks the diagrams on every pull request. Do not commit `test-cases/` folders: they belong to a release bundle (AUDIT.md, Releasing).
 - `references/` holds upstream source snapshots (BIAN), with their license: inputs for analysis, never edited, never part of the model.
 - [docs/subject-reclassification.md](docs/subject-reclassification.md) records the move from domains to subjects; it is history, not a place to classify new concepts.

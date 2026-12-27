@@ -381,6 +381,10 @@ export function auditModel(model, ctx = {}) {
 
     // M13 a policy the model names and the catalog does not have
     for (const p of model.policies) if (ctx.policyNames && !ctx.policyNames.has(p)) add('M13', 'error', `the model attaches the policy '${p}', and there is no ${p}.rules`);
+
+    // M14 no business request (<name>.txt): what a user would ask for, from which an AI should make this model again
+    if ('request' in ctx && !String(ctx.request ?? '').trim())
+        add('M14', 'error', `there is no business request (${path.basename(model.file ?? 'the model', '.bpmn')}.txt): the model can not be checked against what was asked for, nor made again from it`);
     return findings;
 }
 
@@ -521,7 +525,7 @@ export function run(args) {
         const feature = read(`${base}.feature`) ?? '';
         model.featureInputs = new Set([...feature.matchAll(/^\s*\|\s*([A-Za-z_$][\w$]*)\s*\|/gm)].map(m => m[1]));
         readModels.push(model);
-        const findings = auditModel(model, { feature, page: read(`${base}.md`) ?? '', policyTexts: [...model.policies].map(policyText), policyNames });
+        const findings = auditModel(model, { feature, page: read(`${base}.md`) ?? '', request: read(`${base}.txt`), policyTexts: [...model.policies].map(policyText), policyNames });
         for (const issue of structure?.get(path.resolve(file)) ?? [])
             findings.unshift({ check: `S:${issue.code}`, severity: issue.severity, message: `${issue.elementName ? `'${String(issue.elementName).replace(/\s+/g, ' ')}' (${issue.elementId})` : issue.elementId ?? ''}: ${issue.message}`, at: issue.elementId ?? null });
         // what a reviewer accepted (the page's front matter: audit-accepted: ["M5 Review: why"]): shown as accepted, not counted

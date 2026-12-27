@@ -137,3 +137,11 @@ test('M7: an escalation end hands off to the parent, it is not an untold refusal
     const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="T"/><bpmn:endEvent id="E" name="No venue"><bpmn:escalationEventDefinition escalationRef="X"/></bpmn:endEvent>`, [['S', 'T'], ['T', 'E']]);
     assert.ok(!checks(m).includes('M7'));
 });
+
+test('M14: a model with no business request (<name>.txt), or an empty one', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:endEvent id="E"/>`, [['S', 'E']]);
+    assert.ok(checks(m, { request: null }).includes('M14'));
+    assert.ok(checks(m, { request: '  \n' }).includes('M14'));
+    assert.ok(!checks(m, { request: 'Hello\n\nWe need a process for greeting visitors.' }).includes('M14'));
+    assert.ok(!checks(m).includes('M14'), 'not asked: a file audited on its own');
+});
