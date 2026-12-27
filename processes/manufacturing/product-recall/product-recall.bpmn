@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ProductRecall_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:signal id="Sig_Recall" name="Product recall" />
-  <bpmn:process id="ProductRecall" name="Product Recall" isExecutable="true"><bpmn:documentation>A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it broadcasts the signal &quot;Product recall&quot;, and the shipping waiting for it stops and the shipments are held.</bpmn:documentation>
+  <bpmn:process id="ProductRecall" name="Product Recall" isExecutable="true"><bpmn:documentation>A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it throws the signal &quot;Product recall&quot; for that batch only (its matching key is the product and batch), so the shipping of that batch stops, and every unshipped order of the batch is held, whether or not the shipping had finished.</bpmn:documentation>
     <bpmn:startEvent id="Reported" name="Defect reported"><bpmn:documentation>A defect is reported in a product batch.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="product" label="Product" type="string" /><camunda:formField id="batch" label="Batch" type="string" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Reported_Split</bpmn:outgoing></bpmn:startEvent>
     <bpmn:parallelGateway id="Split"><bpmn:documentation>Quality investigates while the warehouse goes on shipping the pending orders.</bpmn:documentation><bpmn:incoming>Flow_Reported_Split</bpmn:incoming><bpmn:outgoing>Flow_Split_Investigate</bpmn:outgoing><bpmn:outgoing>Flow_Split_Ship</bpmn:outgoing></bpmn:parallelGateway>
     <bpmn:userTask id="Investigate" name="Quality investigates" camunda:candidateGroups="Quality"><bpmn:documentation>Quality tests samples of the batch and decides whether it must be recalled.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="recall" label="Recall the batch" type="boolean" /><camunda:formField id="finding" label="Finding" type="string" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_Split_Investigate</bpmn:incoming><bpmn:outgoing>Flow_Investigate_Recall</bpmn:outgoing></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Recall" name="Recall needed?" default="Flow_Recall_Cleared"><bpmn:documentation>A recall is broadcast as a signal: everything waiting for it reacts.</bpmn:documentation><bpmn:incoming>Flow_Investigate_Recall</bpmn:incoming><bpmn:outgoing>Flow_Recall_Cleared</bpmn:outgoing><bpmn:outgoing>Flow_Recall_Announce</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:intermediateThrowEvent id="Announce" name="Announce the recall"><bpmn:documentation>Throws the signal &quot;Product recall&quot;: shipping the batch stops at once.</bpmn:documentation><bpmn:incoming>Flow_Recall_Announce</bpmn:incoming><bpmn:outgoing>Flow_Announce_Recalled</bpmn:outgoing><bpmn:signalEventDefinition signalRef="Sig_Recall" /></bpmn:intermediateThrowEvent>
-    <bpmn:endEvent id="Recalled" name="Recall announced"><bpmn:documentation>The recall is announced.</bpmn:documentation><bpmn:incoming>Flow_Announce_Recalled</bpmn:incoming></bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Recall" name="Recall needed?" default="Flow_Recall_Cleared"><bpmn:documentation>Quality's decision: a recall stops the batch's shipping and holds it; else the batch is cleared.</bpmn:documentation><bpmn:incoming>Flow_Investigate_Recall</bpmn:incoming><bpmn:outgoing>Flow_Recall_Cleared</bpmn:outgoing><bpmn:outgoing>Flow_Recall_Announce</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:intermediateThrowEvent id="Announce" name="Announce the recall"><bpmn:documentation>Throws the signal &quot;Product recall&quot; for this product and batch only: the shipping of the batch stops at once; other batches go on shipping.</bpmn:documentation><bpmn:extensionElements><camunda:executionListener event="start"><camunda:script scriptFormat="JavaScript">this.context.messageMatchingKey = { 'data.product': this.token.data.product, 'data.batch': this.token.data.batch };</camunda:script></camunda:executionListener></bpmn:extensionElements><bpmn:incoming>Flow_Recall_Announce</bpmn:incoming><bpmn:outgoing>Flow_Announce_Hold</bpmn:outgoing><bpmn:signalEventDefinition signalRef="Sig_Recall" /></bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="Recalled" name="Shipping stopped"><bpmn:documentation>The recall stopped the shipping of the batch before it finished.</bpmn:documentation><bpmn:incoming>Flow_Stop_Recalled</bpmn:incoming></bpmn:endEvent>
     <bpmn:endEvent id="Cleared" name="Batch cleared"><bpmn:documentation>The batch is safe: no recall.</bpmn:documentation><bpmn:incoming>Flow_Recall_Cleared</bpmn:incoming></bpmn:endEvent>
     <bpmn:userTask id="Ship" name="Ship the pending orders" camunda:candidateGroups="Warehouse"><bpmn:documentation>The warehouse ships the orders of the batch that are waiting.</bpmn:documentation><bpmn:incoming>Flow_Split_Ship</bpmn:incoming><bpmn:outgoing>Flow_Ship_Shipped</bpmn:outgoing></bpmn:userTask>
-    <bpmn:boundaryEvent id="Stop" name="Recall announced" attachedToRef="Ship"><bpmn:documentation>Catches the signal &quot;Product recall&quot;: shipping stops (interrupting).</bpmn:documentation><bpmn:outgoing>Flow_Stop_Hold</bpmn:outgoing><bpmn:signalEventDefinition signalRef="Sig_Recall" /></bpmn:boundaryEvent>
-    <bpmn:serviceTask id="Hold" name="Hold the shipments" camunda:delegateExpression="warehouse.holdShipments"><bpmn:documentation>Puts every unshipped order of the batch on hold.</bpmn:documentation><bpmn:incoming>Flow_Stop_Hold</bpmn:incoming><bpmn:outgoing>Flow_Hold_Held</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Stop" name="Recall announced" attachedToRef="Ship"><bpmn:documentation>Catches the signal &quot;Product recall&quot; for this batch: shipping stops (interrupting).</bpmn:documentation><bpmn:outgoing>Flow_Stop_Recalled</bpmn:outgoing><bpmn:signalEventDefinition signalRef="Sig_Recall" /></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Hold" name="Hold the shipments" camunda:delegateExpression="warehouse.holdShipments"><bpmn:documentation>Puts every unshipped order of the recalled batch on hold, whether the shipping was stopped or had already finished.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="product">${data.product}</camunda:inputParameter><camunda:inputParameter name="batch">${data.batch}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements><bpmn:incoming>Flow_Announce_Hold</bpmn:incoming><bpmn:outgoing>Flow_Hold_Held</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:endEvent id="Shipped" name="Orders shipped"><bpmn:documentation>The pending orders are shipped.</bpmn:documentation><bpmn:incoming>Flow_Ship_Shipped</bpmn:incoming></bpmn:endEvent>
     <bpmn:endEvent id="Held" name="Shipments held"><bpmn:documentation>The batch is held in the warehouse.</bpmn:documentation><bpmn:incoming>Flow_Hold_Held</bpmn:incoming></bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_Reported_Split" sourceRef="Reported" targetRef="Split"></bpmn:sequenceFlow>
@@ -20,9 +20,9 @@
     <bpmn:sequenceFlow id="Flow_Investigate_Recall" sourceRef="Investigate" targetRef="Recall"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Recall_Cleared" name="No" sourceRef="Recall" targetRef="Cleared"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Recall_Announce" name="Yes" sourceRef="Recall" targetRef="Announce"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.recall == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Announce_Recalled" sourceRef="Announce" targetRef="Recalled"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Announce_Hold" sourceRef="Announce" targetRef="Hold"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Ship_Shipped" sourceRef="Ship" targetRef="Shipped"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Stop_Hold" sourceRef="Stop" targetRef="Hold"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Stop_Recalled" sourceRef="Stop" targetRef="Recalled"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Hold_Held" sourceRef="Hold" targetRef="Held"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ProductRecall">
@@ -55,13 +55,13 @@
         <dc:Bounds x="807" y="192" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Recalled_di" bpmnElement="Recalled">
-        <dc:Bounds x="957" y="192" width="36" height="36" />
+        <dc:Bounds x="507" y="332" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold">
-        <dc:Bounds x="475" y="310" width="100" height="80" />
+        <dc:Bounds x="900" y="170" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Held_di" bpmnElement="Held">
-        <dc:Bounds x="657" y="332" width="36" height="36" />
+        <dc:Bounds x="1057" y="192" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Reported_Split_di" bpmnElement="Flow_Reported_Split">
         <di:waypoint x="93" y="70" />
@@ -96,18 +96,18 @@
         <di:waypoint x="425" y="210" />
         <di:waypoint x="507" y="210" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Stop_Hold_di" bpmnElement="Flow_Stop_Hold">
+      <bpmndi:BPMNEdge id="Flow_Stop_Recalled_di" bpmnElement="Flow_Stop_Recalled">
         <di:waypoint x="375" y="268" />
         <di:waypoint x="375" y="350" />
-        <di:waypoint x="475" y="350" />
+        <di:waypoint x="507" y="350" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Announce_Recalled_di" bpmnElement="Flow_Announce_Recalled">
+      <bpmndi:BPMNEdge id="Flow_Announce_Hold_di" bpmnElement="Flow_Announce_Hold">
         <di:waypoint x="843" y="210" />
-        <di:waypoint x="957" y="210" />
+        <di:waypoint x="900" y="210" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Hold_Held_di" bpmnElement="Flow_Hold_Held">
-        <di:waypoint x="575" y="350" />
-        <di:waypoint x="657" y="350" />
+        <di:waypoint x="1000" y="210" />
+        <di:waypoint x="1057" y="210" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -15,7 +15,7 @@ tests: product-recall.feature
 
 ## Purpose
 
-A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it broadcasts the signal "Product recall", and the shipping waiting for it stops and the shipments are held.
+A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it throws the signal "Product recall" for that product and batch only, so the shipping of that batch stops (the shipping of other batches goes on), and every unshipped order of the batch is held, also when the shipping had already finished.
 
 ## Business objects
 
@@ -53,3 +53,5 @@ In the model ([product-recall.bpmn](product-recall.bpmn)), each with its descrip
 
 - No recall: the orders are shipped
 - A recall: the signal stops the shipping and the batch is held
+- Shipping finished before the recall: the batch is still held
+- A recall stops the shipping of its own batch only

@@ -16,6 +16,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -47,6 +55,14 @@ Feature: Controlled engineering design
     And @stub service:engineering.publishDesign with
       """javascript
       return {"published":true};
+      """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
       """
     When @start process:design as :c
       | project | "P-01" |
@@ -81,6 +97,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -104,6 +128,14 @@ Feature: Controlled engineering design
     And @stub service:engineering.publishDesign with
       """javascript
       return {"published":true};
+      """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
       """
     When @start process:design as :c
       | project | "P-01" |
@@ -144,6 +176,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -156,7 +196,8 @@ Feature: Controlled engineering design
       | reviewedArtifactId | "DWG-1" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Reviewed" |
-    Then @check :c passed element:Rejected
+    Then @check :c passed element:NotifyRejection
+    And @check :c passed element:Rejected
     And @check :c passed element:VerifyRelease 0 times
     And @check :c passed element:Publish 0 times
     And @check :c status is "end"
@@ -174,6 +215,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -186,7 +235,8 @@ Feature: Controlled engineering design
       | reviewedArtifactId | "DWG-1" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Reviewed" |
-    Then @check :c passed element:Hold
+    Then @check :c passed element:ReportHold
+    And @check :c passed element:Hold
     And @check :c passed element:VerifyRelease 0 times
     And @check :c passed element:Publish 0 times
     And @check :c status is "end"
@@ -204,6 +254,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -216,7 +274,8 @@ Feature: Controlled engineering design
       | reviewedArtifactId | "DWG-2" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Reviewed" |
-    Then @check :c passed element:Hold
+    Then @check :c passed element:ReportHold
+    And @check :c passed element:Hold
     And @check :c passed element:Publish 0 times
     And @check :c status is "end"
 
@@ -232,6 +291,14 @@ Feature: Controlled engineering design
     And @stub service:engineering.publishDesign with
       """javascript
       return {"published":true};
+      """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
       """
     When @start process:design as :c
       | project | "P-01" |
@@ -266,6 +333,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":true};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -278,7 +353,8 @@ Feature: Controlled engineering design
       | reviewedArtifactId | "DWG-1" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Reviewed" |
-    Then @check :c passed element:Hold
+    Then @check :c passed element:ReportHold
+    And @check :c passed element:Hold
     And @check :c passed element:VerifyRelease
     And @check :c passed element:Publish 0 times
     And @check :c status is "end"
@@ -296,6 +372,14 @@ Feature: Controlled engineering design
       """javascript
       return {"published":false};
       """
+    And @stub service:engineering.notifyRejection with
+      """javascript
+      return {};
+      """
+    And @stub service:engineering.reportReleaseHold with
+      """javascript
+      return {};
+      """
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
@@ -308,7 +392,8 @@ Feature: Controlled engineering design
       | reviewedArtifactId | "DWG-1" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Reviewed" |
-    Then @check :c passed element:Hold
+    Then @check :c passed element:ReportHold
+    And @check :c passed element:Hold
     And @check :c passed element:Publish
     And @check :c passed element:Designed 0 times
     And @check :c data.published is false

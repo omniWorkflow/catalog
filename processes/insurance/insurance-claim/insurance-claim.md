@@ -14,7 +14,7 @@ tests: insurance-claim.feature
 
 ## Purpose
 
-A claim is checked against the policy (cover and excess); a small clean claim is paid at once; a larger one is assessed by an adjuster, a fraud flag goes to investigation first; the payment is the loss less the excess, and the customer may appeal a refusal once.
+A claim is checked against the policy (cover and excess); a small clean claim is paid at once; a larger one is assessed by an adjuster, a fraud flag goes to investigation first; the payment is the loss less the excess, and the customer may appeal a refusal once, within 30 days (with no appeal by then the claim is closed unpaid). An appeal the claims manager upholds overrules the refusal, a fraud finding included: the claim goes on to payment without being investigated again.
 
 ## Business objects
 
@@ -50,6 +50,7 @@ In the model ([insurance-claim.bpmn](insurance-claim.bpmn)), each with its descr
 | Customer may appeal | `Appeal` |
 | Count the appeal | `Count` |
 | Claims manager reviews | `Review` |
+| Clear an overturned fraud finding | `ClearFraud` |
 | Investigate | `Investigate` |
 | Adjuster assesses | `Adjust` |
 | Less the excess | `Settle` |
@@ -63,3 +64,5 @@ In the model ([insurance-claim.bpmn](insurance-claim.bpmn)), each with its descr
 - Large, flagged but genuine, adjusted down
 - Not covered; the appeal succeeds
 - Fraud found; appeal refused; a second appeal is not heard
+- Refused as fraud; the appeal is upheld and the claim is paid without a second investigation
+- No appeal within the appeal window: closed unpaid

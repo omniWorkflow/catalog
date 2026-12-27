@@ -64,3 +64,24 @@ Feature: Production Order
         | cancel | true |
     Then @check :c passed element:Cancelled
       And @check :c status is "end"
+
+  Scenario: No good output recorded: the run is investigated, not closed as a good yield
+    Given @stub service:mrp.materialsAvailable with
+      """javascript
+      return {"available":true};
+      """
+      And @stub service:erp.closeProductionOrder with
+      """javascript
+      return {};
+      """
+    When @start process:production-order as :c
+      | product | "Widget" |
+      | planned | 400 |
+      And @invoke element:Setup in :c
+      And @invoke element:Run in :c
+    Then @check :c passed element:Investigate
+      And @check :c passed element:Closed 0 times
+    When @invoke element:Investigate in :c
+        | cause | "Output not recorded" |
+    Then @check :c passed element:Closed
+      And @check :c status is "end"

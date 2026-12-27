@@ -8,13 +8,14 @@ objects: [model/subjects/quality/quality-plan/inspection.md, model/subjects/qual
 industries: [manufacturing]
 model: quality-inspection.bpmn
 tests: quality-inspection.feature
+audit-accepted: ["M5 Disposition: the batch comes back to the quality manager only when no decision was recorded; the quality manager decides each round and ends it by scrapping the batch or releasing it under a concession"]
 ---
 
 # Quality Inspection
 
 ## Purpose
 
-A finished batch is inspected against its specification; a pass is released; a minor defect can be reworked once and re-inspected; a major one, or a second failure, goes to the quality manager to scrap or release under a concession, and a scrap opens a corrective action.
+A finished batch is inspected against its specification; a pass is released; a minor defect can be reworked once and re-inspected; a major one, or a second failure, goes to the quality manager to scrap or release under a concession (with no decision recorded, nothing is released: the quality manager is asked again), and a scrap opens a corrective action.
 
 ## Business objects
 
@@ -60,3 +61,4 @@ In the model ([quality-inspection.bpmn](quality-inspection.bpmn)), each with its
 - Minor, reworked, passes
 - Minor twice: released under a concession
 - Major: scrapped, a corrective action
+- A major defect with no decision recorded is not released: the quality manager is asked again

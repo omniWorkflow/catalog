@@ -14,7 +14,7 @@ tests: design-change.feature
 
 ## Purpose
 
-An engineering design change is assessed for impact; high-impact changes require approval while low-impact changes are applied directly, and rejected changes are recorded.
+An engineering design change is assessed for impact; high-impact changes require approval while low-impact changes are applied directly. A change whose impact the assessment does not report goes to approval like a high-impact one. A rejected change is recorded in the change log and the requester is told.
 
 ## Business objects
 
@@ -31,6 +31,7 @@ What it acts on (the first, the one it is about):
 ## Performers
 
 - EngineeringLead
+- System
 
 ## Steps
 
@@ -41,6 +42,7 @@ In the model ([design-change.bpmn](design-change.bpmn)), each with its descripti
 | Assess change impact | `Impact` |
 | Approve design change | `Approve` |
 | Update design baseline | `Update` |
+| Record the rejection | `RecordRejection` |
 
 ## Scenarios
 
@@ -49,3 +51,4 @@ In the model ([design-change.bpmn](design-change.bpmn)), each with its descripti
 - High-impact change approved
 - High-impact change rejected
 - Low-impact change
+- Impact not assessed: the change is not applied without approval

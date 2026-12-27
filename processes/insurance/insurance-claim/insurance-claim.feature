@@ -101,3 +101,53 @@ Feature: Insurance Claim
       And @check :c passed element:Pay 0 times
       And @check :c data.appeals is 1
       And @check :c status is "end"
+
+  Scenario: Refused as fraud; the appeal is upheld and the claim is paid without a second investigation
+    Given @stub service:policy.cover with
+      """javascript
+      return {"covered":true,"excess":100,"fraudFlag":true};
+      """
+      And @stub service:notify.claimRefused with
+      """javascript
+      return {};
+      """
+      And @stub service:payments.payClaim with
+      """javascript
+      return {};
+      """
+    When @start process:insurance-claim as :c
+      | policy | "P-5" |
+      | loss | 1500 |
+      And @invoke element:Investigate in :c
+        | genuine | false |
+      And @invoke element:Appeal in :c
+        | appeal | true |
+      And @invoke element:Review in :c
+        | covered | true |
+    Then @check :c passed element:Investigate 1 times
+      And @check :c passed element:Paid
+      And @check :c data.fraudFlag is false
+      And @check :c data.payment is 1400
+      And @check :c status is "end"
+
+  Scenario: No appeal within the appeal window: closed unpaid
+    Given @stub service:policy.cover with
+      """javascript
+      return {"covered":false,"excess":0,"fraudFlag":false};
+      """
+      And @stub service:notify.claimRefused with
+      """javascript
+      return {};
+      """
+      And @stub service:payments.payClaim with
+      """javascript
+      return {};
+      """
+    When @start process:insurance-claim as :c
+      | policy | "P-6" |
+      | loss | 900 |
+      And @invoke element:AppealWindow in :c
+    Then @check :c passed element:Closed
+      And @check :c passed element:Review 0 times
+      And @check :c passed element:Pay 0 times
+      And @check :c status is "end"

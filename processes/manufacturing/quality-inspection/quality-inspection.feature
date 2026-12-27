@@ -83,3 +83,28 @@ Feature: Quality Inspection
       And @check :c passed element:Scrapped
       And @check :c passed element:Rework 0 times
       And @check :c status is "end"
+
+  Scenario: A major defect with no decision recorded is not released: the quality manager is asked again
+    Given @stub service:mes.scrap with
+      """javascript
+      return {};
+      """
+      And @stub service:mes.release with
+      """javascript
+      return {};
+      """
+    When @start process:quality-inspection as :c
+      | batch | "B-5" |
+      And @invoke element:Inspect in :c
+        | result | "major" |
+      And @invoke element:Manager in :c
+    Then @check :c passed element:Release 0 times
+      And @check :c passed element:Scrap 0 times
+    When @invoke element:Manager in :c
+        | disposition | "scrap" |
+      And @invoke element:Capa in :c
+        | rootCause | "Contaminated resin" |
+    Then @check :c passed element:Manager 2 times
+      And @check :c passed element:Scrapped
+      And @check :c passed element:Release 0 times
+      And @check :c status is "end"

@@ -11,8 +11,8 @@
     <bpmn:exclusiveGateway id="Result" name="Result?" default="Flow_Result_Manager" />
     <bpmn:exclusiveGateway id="Again" name="First failure?" default="Flow_Again_Manager" />
     <bpmn:userTask id="Rework" name="Rework" camunda:candidateGroups="Production"><bpmn:documentation>Production reworks a batch with a minor defect.</bpmn:documentation></bpmn:userTask>
-    <bpmn:userTask id="Manager" name="Quality manager decides" camunda:candidateGroups="QualityManager"><bpmn:documentation>The quality manager decides what happens to a batch with a major defect.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="disposition" label="Decision" type="enum"><camunda:value id="scrap" name="scrap" /><camunda:value id="concession" name="concession" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Disposition" name="Scrap?" default="Flow_Disposition_Release" />
+    <bpmn:userTask id="Manager" name="Quality manager decides" camunda:candidateGroups="QualityManager"><bpmn:documentation>The quality manager decides whether a batch with a major defect, or one that failed again after its rework, is scrapped or released under a concession.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="disposition" label="Decision" type="enum"><camunda:value id="scrap" name="scrap" /><camunda:value id="concession" name="concession" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Disposition" name="Scrap or concession?" default="Flow_Disposition_Manager"><bpmn:documentation>A batch is scrapped or released under a concession only on the quality manager's decision; with no decision recorded it goes back to the quality manager.</bpmn:documentation></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Scrap" name="Scrap the batch" camunda:delegateExpression="mes.scrap"><bpmn:documentation>Scraps the batch.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="batch">${data.batch}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:userTask id="Capa" name="Corrective action" camunda:candidateGroups="QualityEngineer"><bpmn:documentation>A quality engineer finds the root cause and starts a corrective action.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="rootCause" label="Root cause" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:endEvent id="Scrapped" name="Scrapped" />
@@ -29,7 +29,8 @@
     <bpmn:sequenceFlow id="Flow_Rework_Inspect" sourceRef="Rework" targetRef="Inspect"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Manager_Disposition" sourceRef="Manager" targetRef="Disposition"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Disposition_Scrap" sourceRef="Disposition" targetRef="Scrap"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.disposition == 'scrap'</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Disposition_Release" sourceRef="Disposition" targetRef="Release"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Disposition_Release" sourceRef="Disposition" targetRef="Release"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.disposition == 'concession'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Disposition_Manager" name="No decision" sourceRef="Disposition" targetRef="Manager"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Scrap_Capa" sourceRef="Scrap" targetRef="Capa"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Capa_Scrapped" sourceRef="Capa" targetRef="Scrapped"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Release_Released" sourceRef="Release" targetRef="Released"></bpmn:sequenceFlow>
@@ -67,6 +68,7 @@
       <bpmndi:BPMNEdge id="Flow_Manager_Disposition_di" bpmnElement="Flow_Manager_Disposition"><di:waypoint x="1175" y="425" /><di:waypoint x="1250" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Disposition_Scrap_di" bpmnElement="Flow_Disposition_Scrap"><di:waypoint x="1300" y="425" /><di:waypoint x="1338" y="425" /><di:waypoint x="1338" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Disposition_Release_di" bpmnElement="Flow_Disposition_Release"><di:waypoint x="1275" y="450" /><di:waypoint x="1275" y="472" /><di:waypoint x="675" y="472" /><di:waypoint x="675" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Disposition_Manager_di" bpmnElement="Flow_Disposition_Manager"><di:waypoint x="1275" y="400" /><di:waypoint x="1275" y="378" /><di:waypoint x="1150" y="378" /><di:waypoint x="1150" y="385" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Scrap_Capa_di" bpmnElement="Flow_Scrap_Capa"><di:waypoint x="1475" y="205" /><di:waypoint x="1500" y="205" /><di:waypoint x="1500" y="535" /><di:waypoint x="1525" y="535" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Capa_Scrapped_di" bpmnElement="Flow_Capa_Scrapped"><di:waypoint x="1625" y="535" /><di:waypoint x="1707" y="535" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Release_Released_di" bpmnElement="Flow_Release_Released"><di:waypoint x="725" y="205" /><di:waypoint x="807" y="205" /></bpmndi:BPMNEdge>

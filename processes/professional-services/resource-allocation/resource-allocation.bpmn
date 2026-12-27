@@ -2,14 +2,14 @@
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ResourceAllocation_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:process id="ResourceAllocation" name="Resource Allocation" isExecutable="true">
     <bpmn:documentation>Project resource allocation checks capacity, confirms available assignments, or escalates a shortage for resolution.</bpmn:documentation>
-    <bpmn:startEvent id="Start" name="Resource request"></bpmn:startEvent>
-    <bpmn:serviceTask id="Find" name="Find available resources" camunda:delegateExpression="project.findResources"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Available" name="Resources available?" default="Flow_Available_Escalate" />
-    <bpmn:userTask id="Confirm" name="Confirm allocation" camunda:candidateGroups="ProjectManager"></bpmn:userTask>
-    <bpmn:serviceTask id="Reserve" name="Reserve resources" camunda:delegateExpression="project.reserveResources"></bpmn:serviceTask>
-    <bpmn:endEvent id="Allocated" name="Resources allocated" />
-    <bpmn:userTask id="Escalate" name="Escalate resource shortage" camunda:candidateGroups="PortfolioManager"></bpmn:userTask>
-    <bpmn:endEvent id="Shortage" name="Shortage escalated" />
+    <bpmn:startEvent id="Start" name="Resource request"><bpmn:documentation>A project requests people or other resources.</bpmn:documentation></bpmn:startEvent>
+    <bpmn:serviceTask id="Find" name="Find available resources" camunda:delegateExpression="project.findResources"><bpmn:documentation>The project system checks whether the requested capacity is available.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Available" name="Resources available?" default="Flow_Available_Escalate"><bpmn:documentation>Only capacity the check found available is allocated; anything else is escalated as a shortage.</bpmn:documentation></bpmn:exclusiveGateway>
+    <bpmn:userTask id="Confirm" name="Confirm allocation" camunda:candidateGroups="ProjectManager"><bpmn:documentation>The project manager confirms the allocation of the available resources to the project.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Reserve" name="Reserve resources" camunda:delegateExpression="project.reserveResources"><bpmn:documentation>The project system reserves the confirmed resources for the project.</bpmn:documentation></bpmn:serviceTask>
+    <bpmn:endEvent id="Allocated" name="Resources allocated"><bpmn:documentation>The resources are reserved for the project.</bpmn:documentation></bpmn:endEvent>
+    <bpmn:userTask id="Escalate" name="Escalate resource shortage" camunda:candidateGroups="PortfolioManager"><bpmn:documentation>The portfolio manager takes over the shortage to resolve it outside this request.</bpmn:documentation></bpmn:userTask>
+    <bpmn:endEvent id="Shortage" name="Shortage escalated"><bpmn:documentation>The request ends as an escalated shortage, not an allocation.</bpmn:documentation></bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_Start_Find" sourceRef="Start" targetRef="Find"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Find_Available" sourceRef="Find" targetRef="Available"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Available_Confirm" sourceRef="Available" targetRef="Confirm"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.available == true</bpmn:conditionExpression></bpmn:sequenceFlow>

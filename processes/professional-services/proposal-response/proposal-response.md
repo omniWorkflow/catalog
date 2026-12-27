@@ -15,7 +15,7 @@ tests: proposal-response.feature
 
 ## Purpose
 
-A request for proposal is assessed for go or no-go; on go, the solution, the pricing and the legal review are written in parallel, the bid manager assembles them, an executive signs off before the deadline, and the outcome is recorded when the buyer decides.
+A request for proposal is assessed for go or no-go; on go, the solution, the pricing and the legal review are written in parallel and the bid manager assembles them. Nothing is submitted without executive sign-off: a rejected draft is reworked by the bid manager and goes back to the executive. The executive has 3 days in all from the first draft, reworks included, to sign it off, or the bid is lost as a missed deadline. The proposal goes to the buyer with the bid manager's estimated win chance recorded in the CRM for the forecast, and the outcome is recorded when the buyer decides.
 
 ## Business objects
 
@@ -52,7 +52,9 @@ In the model ([proposal-response.bpmn](proposal-response.bpmn)), each with its d
 | Price it | `Pricing` |
 | Review the terms | `Terms` |
 | Assemble the proposal | `Assemble` |
+| Start the sign-off clock | `StartClock` |
 | Executive signs off | `SignOff` |
+| Rework the proposal | `Rework` |
 | Submit | `Submit` |
 | Record the buyer's decision | `Outcome` |
 | Start the contract | `Contract` |
@@ -65,3 +67,4 @@ In the model ([proposal-response.bpmn](proposal-response.bpmn)), each with its d
 - Go; submitted; lost
 - No-go
 - The deadline passes before sign-off
+- The deadline passes while a rejected draft is reworked

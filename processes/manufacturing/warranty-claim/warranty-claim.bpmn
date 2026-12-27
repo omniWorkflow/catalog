@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Warranty Claim" processRef="WarrantyClaim" /></bpmn:collaboration>
   <bpmn:process id="WarrantyClaim" name="Warranty Claim" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Claimed</bpmn:flowNodeRef><bpmn:flowNodeRef>Lookup</bpmn:flowNodeRef><bpmn:flowNodeRef>Covered</bpmn:flowNodeRef><bpmn:flowNodeRef>Quote</bpmn:flowNodeRef><bpmn:flowNodeRef>Replace</bpmn:flowNodeRef><bpmn:flowNodeRef>Replaced</bpmn:flowNodeRef><bpmn:flowNodeRef>ReturnUnit</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>CustomerAccepts</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepts</bpmn:flowNodeRef><bpmn:flowNodeRef>NoRepair</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Technician" name="Technician"><bpmn:flowNodeRef>Diagnose</bpmn:flowNodeRef><bpmn:flowNodeRef>Diagnosis</bpmn:flowNodeRef><bpmn:flowNodeRef>Repair</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>A customer reports a fault: in warranty it is diagnosed and repaired, replaced, or returned as no fault found; out of warranty the customer gets a repair quote to accept or decline.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Claimed</bpmn:flowNodeRef><bpmn:flowNodeRef>Lookup</bpmn:flowNodeRef><bpmn:flowNodeRef>Covered</bpmn:flowNodeRef><bpmn:flowNodeRef>Quote</bpmn:flowNodeRef><bpmn:flowNodeRef>Replace</bpmn:flowNodeRef><bpmn:flowNodeRef>Replaced</bpmn:flowNodeRef><bpmn:flowNodeRef>ReturnUnit</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef><bpmn:flowNodeRef>RepairPaid</bpmn:flowNodeRef><bpmn:flowNodeRef>ChargeRepair</bpmn:flowNodeRef><bpmn:flowNodeRef>ReplacePaid</bpmn:flowNodeRef><bpmn:flowNodeRef>ChargeReplacement</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>CustomerAccepts</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepts</bpmn:flowNodeRef><bpmn:flowNodeRef>NoRepair</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Technician" name="Technician"><bpmn:flowNodeRef>Diagnose</bpmn:flowNodeRef><bpmn:flowNodeRef>Diagnosis</bpmn:flowNodeRef><bpmn:flowNodeRef>Repair</bpmn:flowNodeRef><bpmn:flowNodeRef>RepairOk</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A customer reports a fault: in warranty it is diagnosed and repaired, replaced, or returned as no fault found; out of warranty the customer gets a repair quote to accept or decline, and is charged the accepted quote when the product is repaired or replaced (not when no fault is found). A repair that fails ends in a replacement, never in the unit being returned as fixed.</bpmn:documentation>
     <bpmn:startEvent id="Claimed" name="Claim made"><bpmn:extensionElements><camunda:formData><camunda:formField id="serial" label="Serial number" type="string" /><camunda:formField id="fault" label="Fault" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Lookup" name="Look up the warranty" camunda:delegateExpression="warranty.lookup"><bpmn:documentation>Looks up the product's warranty.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="serial">${data.serial}</camunda:inputParameter><camunda:outputParameter name="inWarranty">${output.inWarranty}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Covered" name="In warranty?" default="Flow_Covered_Quote" />
@@ -14,8 +14,13 @@
     <bpmn:endEvent id="NoRepair" name="Not repaired" />
     <bpmn:userTask id="Diagnose" name="Diagnose" camunda:candidateGroups="Technician"><bpmn:documentation>A technician diagnoses the fault.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="diagnosis" label="Diagnosis" type="enum"><camunda:value id="repair" name="repair" /><camunda:value id="replace" name="replace" /><camunda:value id="no-fault" name="no-fault" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Diagnosis" name="What?" default="Flow_Diagnosis_ReturnUnit" />
-    <bpmn:userTask id="Repair" name="Repair it" camunda:candidateGroups="Technician"><bpmn:documentation>A technician repairs the product.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="repaired" label="Repaired" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Repair" name="Repair it" camunda:candidateGroups="Technician"><bpmn:documentation>A technician repairs the product and records whether the repair worked; a product that cannot be repaired is replaced.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="repaired" label="Repaired" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:serviceTask id="Replace" name="Send a replacement" camunda:delegateExpression="logistics.sendReplacement"><bpmn:documentation>Sends a replacement for a product that cannot be repaired.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="serial">${data.serial}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="RepairOk" name="Repaired?" default="Flow_RepairOk_Replace" />
+    <bpmn:exclusiveGateway id="RepairPaid" name="In warranty?" default="Flow_RepairPaid_ChargeRepair" />
+    <bpmn:serviceTask id="ChargeRepair" name="Charge the repair" camunda:delegateExpression="billing.chargeQuote"><bpmn:documentation>Charges the customer the accepted quote for a product repaired out of warranty.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="serial">${data.serial}</camunda:inputParameter><camunda:inputParameter name="amount">${data.quote}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="ReplacePaid" name="In warranty?" default="Flow_ReplacePaid_ChargeReplacement" />
+    <bpmn:serviceTask id="ChargeReplacement" name="Charge the replacement" camunda:delegateExpression="billing.chargeQuote"><bpmn:documentation>Charges the customer the accepted quote for a product replaced out of warranty.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="serial">${data.serial}</camunda:inputParameter><camunda:inputParameter name="amount">${data.quote}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Replaced" name="Replaced" />
     <bpmn:serviceTask id="ReturnUnit" name="Return the unit" camunda:delegateExpression="logistics.returnUnit"><bpmn:documentation>Returns the unit to the customer.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="serial">${data.serial}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Returned" name="Unit returned" />
@@ -31,16 +36,24 @@
     <bpmn:sequenceFlow id="Flow_Diagnosis_Repair" sourceRef="Diagnosis" targetRef="Repair"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.diagnosis == 'repair'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Diagnosis_Replace" sourceRef="Diagnosis" targetRef="Replace"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.diagnosis == 'replace'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Diagnosis_ReturnUnit" sourceRef="Diagnosis" targetRef="ReturnUnit"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Repair_ReturnUnit" sourceRef="Repair" targetRef="ReturnUnit"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Replace_Replaced" sourceRef="Replace" targetRef="Replaced"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Repair_RepairOk" sourceRef="Repair" targetRef="RepairOk"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RepairOk_RepairPaid" sourceRef="RepairOk" targetRef="RepairPaid"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.repaired == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RepairOk_Replace" sourceRef="RepairOk" targetRef="Replace"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RepairPaid_ReturnUnit" sourceRef="RepairPaid" targetRef="ReturnUnit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.inWarranty == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RepairPaid_ChargeRepair" sourceRef="RepairPaid" targetRef="ChargeRepair"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ChargeRepair_ReturnUnit" sourceRef="ChargeRepair" targetRef="ReturnUnit"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Replace_ReplacePaid" sourceRef="Replace" targetRef="ReplacePaid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReplacePaid_Replaced" sourceRef="ReplacePaid" targetRef="Replaced"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.inWarranty == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReplacePaid_ChargeReplacement" sourceRef="ReplacePaid" targetRef="ChargeReplacement"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ChargeReplacement_Replaced" sourceRef="ChargeReplacement" targetRef="Replaced"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_ReturnUnit_Returned" sourceRef="ReturnUnit" targetRef="Returned"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_WarrantyClaim">
     <bpmndi:BPMNPlane id="BPMNPlane_WarrantyClaim" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1546" height="440" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1516" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1516" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Technician_di" bpmnElement="Lane_Technician" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1516" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1746" height="460" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1716" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1716" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Technician_di" bpmnElement="Lane_Technician" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1716" height="130" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Claimed_di" bpmnElement="Claimed"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lookup_di" bpmnElement="Lookup"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Covered_di" bpmnElement="Covered" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
@@ -52,9 +65,14 @@
       <bpmndi:BPMNShape id="Diagnosis_di" bpmnElement="Diagnosis" isMarkerVisible="true"><dc:Bounds x="650" y="400" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Repair_di" bpmnElement="Repair"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Replace_di" bpmnElement="Replace"><dc:Bounds x="1225" y="165" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Replaced_di" bpmnElement="Replaced"><dc:Bounds x="1407" y="187" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ReturnUnit_di" bpmnElement="ReturnUnit"><dc:Bounds x="925" y="55" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Returned_di" bpmnElement="Returned"><dc:Bounds x="1107" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Replaced_di" bpmnElement="Replaced"><dc:Bounds x="1607" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReturnUnit_di" bpmnElement="ReturnUnit"><dc:Bounds x="1225" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Returned_di" bpmnElement="Returned"><dc:Bounds x="1407" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RepairOk_di" bpmnElement="RepairOk" isMarkerVisible="true"><dc:Bounds x="925" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RepairPaid_di" bpmnElement="RepairPaid" isMarkerVisible="true"><dc:Bounds x="925" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChargeRepair_di" bpmnElement="ChargeRepair"><dc:Bounds x="1050" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReplacePaid_di" bpmnElement="ReplacePaid" isMarkerVisible="true"><dc:Bounds x="1375" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ChargeReplacement_di" bpmnElement="ChargeReplacement"><dc:Bounds x="1460" y="165" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Claimed_Lookup_di" bpmnElement="Flow_Claimed_Lookup"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Lookup_Covered_di" bpmnElement="Flow_Lookup_Covered"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Covered_Diagnose_di" bpmnElement="Flow_Covered_Diagnose"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="425" /><di:waypoint x="475" y="425" /></bpmndi:BPMNEdge>
@@ -65,11 +83,19 @@
       <bpmndi:BPMNEdge id="Flow_Accepts_NoRepair_di" bpmnElement="Flow_Accepts_NoRepair"><di:waypoint x="850" y="315" /><di:waypoint x="957" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Diagnose_Diagnosis_di" bpmnElement="Flow_Diagnose_Diagnosis"><di:waypoint x="575" y="425" /><di:waypoint x="650" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Diagnosis_Repair_di" bpmnElement="Flow_Diagnosis_Repair"><di:waypoint x="700" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Diagnosis_Replace_di" bpmnElement="Flow_Diagnosis_Replace"><di:waypoint x="700" y="425" /><di:waypoint x="963" y="425" /><di:waypoint x="963" y="205" /><di:waypoint x="1225" y="205" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Diagnosis_ReturnUnit_di" bpmnElement="Flow_Diagnosis_ReturnUnit"><di:waypoint x="700" y="425" /><di:waypoint x="813" y="425" /><di:waypoint x="813" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Repair_ReturnUnit_di" bpmnElement="Flow_Repair_ReturnUnit"><di:waypoint x="875" y="425" /><di:waypoint x="900" y="425" /><di:waypoint x="900" y="95" /><di:waypoint x="925" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Replace_Replaced_di" bpmnElement="Flow_Replace_Replaced"><di:waypoint x="1325" y="205" /><di:waypoint x="1407" y="205" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ReturnUnit_Returned_di" bpmnElement="Flow_ReturnUnit_Returned"><di:waypoint x="1025" y="95" /><di:waypoint x="1107" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Diagnosis_Replace_di" bpmnElement="Flow_Diagnosis_Replace"><di:waypoint x="700" y="425" /><di:waypoint x="745" y="425" /><di:waypoint x="745" y="255" /><di:waypoint x="1250" y="255" /><di:waypoint x="1250" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Diagnosis_ReturnUnit_di" bpmnElement="Flow_Diagnosis_ReturnUnit"><di:waypoint x="675" y="450" /><di:waypoint x="675" y="490" /><di:waypoint x="1200" y="490" /><di:waypoint x="1200" y="115" /><di:waypoint x="1225" y="115" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Repair_RepairOk_di" bpmnElement="Flow_Repair_RepairOk"><di:waypoint x="875" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RepairOk_RepairPaid_di" bpmnElement="Flow_RepairOk_RepairPaid"><di:waypoint x="950" y="400" /><di:waypoint x="950" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RepairOk_Replace_di" bpmnElement="Flow_RepairOk_Replace"><di:waypoint x="975" y="425" /><di:waypoint x="1290" y="425" /><di:waypoint x="1290" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RepairPaid_ReturnUnit_di" bpmnElement="Flow_RepairPaid_ReturnUnit"><di:waypoint x="950" y="70" /><di:waypoint x="950" y="48" /><di:waypoint x="1275" y="48" /><di:waypoint x="1275" y="55" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RepairPaid_ChargeRepair_di" bpmnElement="Flow_RepairPaid_ChargeRepair"><di:waypoint x="975" y="95" /><di:waypoint x="1050" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ChargeRepair_ReturnUnit_di" bpmnElement="Flow_ChargeRepair_ReturnUnit"><di:waypoint x="1150" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Replace_ReplacePaid_di" bpmnElement="Flow_Replace_ReplacePaid"><di:waypoint x="1325" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReplacePaid_Replaced_di" bpmnElement="Flow_ReplacePaid_Replaced"><di:waypoint x="1400" y="230" /><di:waypoint x="1400" y="252" /><di:waypoint x="1625" y="252" /><di:waypoint x="1625" y="223" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReplacePaid_ChargeReplacement_di" bpmnElement="Flow_ReplacePaid_ChargeReplacement"><di:waypoint x="1425" y="205" /><di:waypoint x="1460" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ChargeReplacement_Replaced_di" bpmnElement="Flow_ChargeReplacement_Replaced"><di:waypoint x="1560" y="205" /><di:waypoint x="1607" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReturnUnit_Returned_di" bpmnElement="Flow_ReturnUnit_Returned"><di:waypoint x="1325" y="95" /><di:waypoint x="1407" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

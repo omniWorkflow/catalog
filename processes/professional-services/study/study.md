@@ -9,13 +9,14 @@ objects-missing: ["study"]
 industries: [professional-services]
 model: study.bpmn
 tests: study.feature
+audit-accepted: ["M5 Resubmit: the engineer decides each round, resubmitting the revised plan for validation or withdrawing it, which ends the case"]
 ---
 
 # Study
 
 ## Purpose
 
-An engineering study validates its plan before execution, then evaluates findings; an invalid plan is returned for revision.
+An engineering study validates its plan before execution, then evaluates findings. No study is carried out on a plan that has not passed validation: an invalid plan goes back to the engineer, who revises it and resubmits it, and it is validated again, or withdraws it, and the study does not go ahead.
 
 ## Business objects
 
@@ -46,10 +47,12 @@ In the model ([study.bpmn](study.bpmn)), each with its description there:
 | Execute study | `Execute` |
 | Evaluate findings | `Evaluate` |
 | Revise study plan | `Revise` |
+| Resubmit? | `Resubmit` |
 
 ## Scenarios
 
 [study.feature](study.feature):
 
 - Study plan valid
-- Study plan needs revision
+- Study plan revised, validated again and carried out
+- Study plan needs revision and is withdrawn

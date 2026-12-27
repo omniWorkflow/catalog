@@ -16,7 +16,7 @@ Feature: Resource Allocation
       And @check :c status is "end"
 
   Scenario: Capacity unavailable
-    And @stub service:project.findResources with
+    Given @stub service:project.findResources with
       """javascript
       return {"available":false};
       """
@@ -27,4 +27,5 @@ Feature: Resource Allocation
     When @start process:resource-allocation as :c
     And @invoke element:Escalate in :c
     Then @check :c passed element:Shortage
+      And @check :c passed element:Reserve 0 times
       And @check :c status is "end"
