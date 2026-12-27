@@ -1,5 +1,5 @@
 Feature: Hiring Pipeline
-  Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created.
+  Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again, until the recruiter closes the vacancy), the hiring manager interviews, an offer is made and lapses after a week without an answer (declined or lapsed: the hiring manager chooses again or stops), and the new hire is created.
 
   Scenario: Approved, shortlisted, offered, accepted
     Given @stub service:ats.publishVacancy with
@@ -13,6 +13,10 @@ Feature: Hiring Pipeline
       And @stub service:hr.createEmployee with
       """javascript
       return {"employeeId":"EMP-100"};
+      """
+      And @stub service:hr.notifyHiringManager with
+      """javascript
+      return {};
       """
     When @start process:hiring-pipeline as :c
       | role | "Analyst" |
@@ -41,12 +45,17 @@ Feature: Hiring Pipeline
       """javascript
       return {};
       """
+      And @stub service:hr.notifyHiringManager with
+      """javascript
+      return {};
+      """
     When @start process:hiring-pipeline as :c
       | role | "Designer" |
       | headcountApproved | false |
       And @invoke element:GetHeadcount in :c
         | headcountApproved | false |
-    Then @check :c passed element:Cancelled
+    Then @check :c passed element:TellCancelled
+      And @check :c passed element:Cancelled
       And @check :c passed element:Advertise 0 times
       And @check :c status is "end"
 
@@ -60,6 +69,10 @@ Feature: Hiring Pipeline
       return {"offerId":"O-2"};
       """
       And @stub service:hr.createEmployee with
+      """javascript
+      return {};
+      """
+      And @stub service:hr.notifyHiringManager with
       """javascript
       return {};
       """
@@ -85,4 +98,34 @@ Feature: Hiring Pipeline
       And @check :c passed element:Lapsed
       And @check :c passed element:NoHire
       And @check :c passed element:CreateEmployee 0 times
+      And @check :c status is "end"
+
+  Scenario: Nobody suitable after advertising again: the recruiter closes the vacancy
+    Given @stub service:ats.publishVacancy with
+      """javascript
+      return {"postingId":"J-3"};
+      """
+      And @stub service:ats.sendOffer with
+      """javascript
+      return {};
+      """
+      And @stub service:hr.createEmployee with
+      """javascript
+      return {};
+      """
+      And @stub service:hr.notifyHiringManager with
+      """javascript
+      return {};
+      """
+    When @start process:hiring-pipeline as :c
+      | role | "Actuary" |
+      | headcountApproved | true |
+      And @invoke element:Screen in :c
+        | shortlisted | 0 |
+      And @invoke element:Screen in :c
+        | shortlisted | 0 |
+        | closeVacancy | true |
+    Then @check :c passed element:Advertise 2 times
+      And @check :c passed element:NoCandidates
+      And @check :c passed element:Interview 0 times
       And @check :c status is "end"

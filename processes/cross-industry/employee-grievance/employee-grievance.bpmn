@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Employee Grievance" processRef="EmployeeGrievance" /></bpmn:collaboration>
   <bpmn:process id="EmployeeGrievance" name="Employee Grievance" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_HR" name="HR"><bpmn:flowNodeRef>Raised</bpmn:flowNodeRef><bpmn:flowNodeRef>Triage</bpmn:flowNodeRef><bpmn:flowNodeRef>Serious</bpmn:flowNodeRef><bpmn:flowNodeRef>TakeAction</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Informal</bpmn:flowNodeRef><bpmn:flowNodeRef>Resolved</bpmn:flowNodeRef><bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Investigator" name="Investigator"><bpmn:flowNodeRef>Investigate</bpmn:flowNodeRef><bpmn:flowNodeRef>Finding</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Employee" name="Employee"><bpmn:flowNodeRef>AppealWindow</bpmn:flowNodeRef><bpmn:flowNodeRef>WindowClosed</bpmn:flowNodeRef><bpmn:flowNodeRef>NoAppeal</bpmn:flowNodeRef><bpmn:flowNodeRef>Appealed</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AppealPanel" name="Appeal Panel"><bpmn:flowNodeRef>Panel</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_HR" name="HR"><bpmn:flowNodeRef>Raised</bpmn:flowNodeRef><bpmn:flowNodeRef>Triage</bpmn:flowNodeRef><bpmn:flowNodeRef>Serious</bpmn:flowNodeRef><bpmn:flowNodeRef>TakeAction</bpmn:flowNodeRef><bpmn:flowNodeRef>ActOnAppeal</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Informal</bpmn:flowNodeRef><bpmn:flowNodeRef>Resolved</bpmn:flowNodeRef><bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Investigator" name="Investigator"><bpmn:flowNodeRef>Investigate</bpmn:flowNodeRef><bpmn:flowNodeRef>Finding</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef><bpmn:flowNodeRef>TellAppeal</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Employee" name="Employee"><bpmn:flowNodeRef>AppealWindow</bpmn:flowNodeRef><bpmn:flowNodeRef>WindowClosed</bpmn:flowNodeRef><bpmn:flowNodeRef>NoAppeal</bpmn:flowNodeRef><bpmn:flowNodeRef>Appealed</bpmn:flowNodeRef><bpmn:flowNodeRef>Closed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AppealPanel" name="Appeal Panel"><bpmn:flowNodeRef>Panel</bpmn:flowNodeRef><bpmn:flowNodeRef>Overturned</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel. When the panel overturns the outcome, HR acts on the new outcome; either way the employee is told the appeal decision.</bpmn:documentation>
     <bpmn:startEvent id="Raised" name="Grievance raised"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="category" label="About" type="enum"><camunda:value id="conduct" name="conduct" /><camunda:value id="pay" name="pay" /><camunda:value id="safety" name="safety" /><camunda:value id="other" name="other" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:userTask id="Triage" name="Triage" camunda:candidateGroups="HR"><bpmn:documentation>HR rates the grievance's severity.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="severity" label="Severity" type="enum"><camunda:value id="minor" name="minor" /><camunda:value id="serious" name="serious" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Serious" name="Serious?" default="Flow_Serious_Informal" />
@@ -19,7 +19,10 @@
     <bpmn:boundaryEvent id="WindowClosed" name="Ten days" attachedToRef="AppealWindow"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P10D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
     <bpmn:endEvent id="NoAppeal" name="Closed, no appeal" />
     <bpmn:exclusiveGateway id="Appealed" name="Appealed?" default="Flow_Appealed_Closed" />
-    <bpmn:userTask id="Panel" name="Appeal panel decides" camunda:candidateGroups="AppealPanel"><bpmn:documentation>An appeal panel decides the appeal.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="panelDecision" label="Decision" type="enum"><camunda:value id="outcome-stands" name="outcome-stands" /><camunda:value id="overturned" name="overturned" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Panel" name="Appeal panel decides" camunda:candidateGroups="AppealPanel"><bpmn:documentation>An appeal panel decides the appeal: the outcome stands, or it is overturned.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="panelDecision" label="Decision" type="enum"><camunda:value id="outcome-stands" name="outcome-stands" /><camunda:value id="overturned" name="overturned" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Overturned" name="Overturned?" default="Flow_Overturned_TellAppeal" />
+    <bpmn:userTask id="ActOnAppeal" name="Act on the appeal decision" camunda:candidateGroups="HR"><bpmn:documentation>HR acts on the outcome the panel substituted: takes the action an overturned finding now calls for, or reverses the action taken.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="appealAction" label="Action taken" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:serviceTask id="TellAppeal" name="Tell the employee the appeal decision" camunda:delegateExpression="hr.notifyEmployee"><bpmn:documentation>Tells the employee the panel's decision on their appeal.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="appealDecision">${data.panelDecision}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Closed" name="Closed" />
     <bpmn:sequenceFlow id="Flow_Raised_Triage" sourceRef="Raised" targetRef="Triage"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Triage_Serious" sourceRef="Triage" targetRef="Serious"></bpmn:sequenceFlow>
@@ -38,17 +41,21 @@
     <bpmn:sequenceFlow id="Flow_AppealWindow_Appealed" sourceRef="AppealWindow" targetRef="Appealed"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Appealed_Panel" sourceRef="Appealed" targetRef="Panel"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.appeal == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Appealed_Closed" sourceRef="Appealed" targetRef="Closed"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Panel_Closed" sourceRef="Panel" targetRef="Closed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Panel_Overturned" sourceRef="Panel" targetRef="Overturned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Overturned_ActOnAppeal" sourceRef="Overturned" targetRef="ActOnAppeal"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.panelDecision == 'overturned'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Overturned_TellAppeal" sourceRef="Overturned" targetRef="TellAppeal"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ActOnAppeal_TellAppeal" sourceRef="ActOnAppeal" targetRef="TellAppeal"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellAppeal_Closed" sourceRef="TellAppeal" targetRef="Closed"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_EmployeeGrievance">
     <bpmndi:BPMNPlane id="BPMNPlane_EmployeeGrievance" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1846" height="880" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1816" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1816" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Investigator_di" bpmnElement="Lane_Investigator" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1816" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1816" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Employee_di" bpmnElement="Lane_Employee" isHorizontal="true"><dc:Bounds x="-23" y="590" width="1816" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_AppealPanel_di" bpmnElement="Lane_AppealPanel" isHorizontal="true"><dc:Bounds x="-23" y="810" width="1816" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="2246" height="880" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true"><dc:Bounds x="-23" y="40" width="2216" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="2216" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Investigator_di" bpmnElement="Lane_Investigator" isHorizontal="true"><dc:Bounds x="-23" y="370" width="2216" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="480" width="2216" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Employee_di" bpmnElement="Lane_Employee" isHorizontal="true"><dc:Bounds x="-23" y="590" width="2216" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AppealPanel_di" bpmnElement="Lane_AppealPanel" isHorizontal="true"><dc:Bounds x="-23" y="810" width="2216" height="110" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Raised_di" bpmnElement="Raised"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Triage_di" bpmnElement="Triage"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Serious_di" bpmnElement="Serious" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
@@ -63,7 +70,7 @@
       <bpmndi:BPMNShape id="NoAppeal_di" bpmnElement="NoAppeal"><dc:Bounds x="1407" y="737" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Appealed_di" bpmnElement="Appealed" isMarkerVisible="true"><dc:Bounds x="1400" y="620" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Panel_di" bpmnElement="Panel"><dc:Bounds x="1525" y="825" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="1707" y="627" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Closed_di" bpmnElement="Closed"><dc:Bounds x="2107" y="627" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="WindowClosed_di" bpmnElement="WindowClosed"><dc:Bounds x="1279" y="667" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Raised_Triage_di" bpmnElement="Flow_Raised_Triage"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Triage_Serious_di" bpmnElement="Flow_Triage_Serious"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
@@ -81,8 +88,15 @@
       <bpmndi:BPMNEdge id="Flow_WindowClosed_NoAppeal_di" bpmnElement="Flow_WindowClosed_NoAppeal"><di:waypoint x="1297" y="703" /><di:waypoint x="1297" y="755" /><di:waypoint x="1407" y="755" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_AppealWindow_Appealed_di" bpmnElement="Flow_AppealWindow_Appealed"><di:waypoint x="1325" y="645" /><di:waypoint x="1400" y="645" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Appealed_Panel_di" bpmnElement="Flow_Appealed_Panel"><di:waypoint x="1450" y="645" /><di:waypoint x="1488" y="645" /><di:waypoint x="1488" y="865" /><di:waypoint x="1525" y="865" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Appealed_Closed_di" bpmnElement="Flow_Appealed_Closed"><di:waypoint x="1450" y="645" /><di:waypoint x="1707" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Panel_Closed_di" bpmnElement="Flow_Panel_Closed"><di:waypoint x="1625" y="865" /><di:waypoint x="1666" y="865" /><di:waypoint x="1666" y="645" /><di:waypoint x="1707" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Appealed_Closed_di" bpmnElement="Flow_Appealed_Closed"><di:waypoint x="1450" y="645" /><di:waypoint x="2107" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Overturned_di" bpmnElement="Overturned" isMarkerVisible="true"><dc:Bounds x="1700" y="840" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ActOnAppeal_di" bpmnElement="ActOnAppeal"><dc:Bounds x="1825" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellAppeal_di" bpmnElement="TellAppeal"><dc:Bounds x="1975" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Panel_Overturned_di" bpmnElement="Flow_Panel_Overturned"><di:waypoint x="1625" y="865" /><di:waypoint x="1700" y="865" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Overturned_ActOnAppeal_di" bpmnElement="Flow_Overturned_ActOnAppeal"><di:waypoint x="1725" y="840" /><di:waypoint x="1725" y="95" /><di:waypoint x="1825" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Overturned_TellAppeal_di" bpmnElement="Flow_Overturned_TellAppeal"><di:waypoint x="1750" y="865" /><di:waypoint x="2025" y="865" /><di:waypoint x="2025" y="575" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ActOnAppeal_TellAppeal_di" bpmnElement="Flow_ActOnAppeal_TellAppeal"><di:waypoint x="1925" y="95" /><di:waypoint x="2025" y="95" /><di:waypoint x="2025" y="495" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellAppeal_Closed_di" bpmnElement="Flow_TellAppeal_Closed"><di:waypoint x="2075" y="535" /><di:waypoint x="2125" y="535" /><di:waypoint x="2125" y="627" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -14,7 +14,7 @@ tests: it-helpdesk-agent.feature
 
 ## Purpose
 
-An AI agent works a helpdesk chat step by step: each turn it chooses to search the knowledge base, reset a password, answer, or hand over; it is given at most five turns, then a person takes the chat.
+An AI agent works a helpdesk chat step by step: each turn it chooses to search the knowledge base, reset a password, answer, or hand over; it is given at most five turns, then a person takes the chat. A step it does not have, or an answer with nothing in it, also goes to a person; nothing is sent to the user unless the agent answers.
 
 ## Business objects
 
@@ -53,3 +53,5 @@ In the model ([it-helpdesk-agent.bpmn](it-helpdesk-agent.bpmn)), each with its d
 - Search, reset, answer
 - Going round in circles: a person takes over after five turns
 - The agent hands over at once
+- After a reset the agent still has what the knowledge base found
+- The agent returns a step it does not have: a person takes the chat, nothing is sent

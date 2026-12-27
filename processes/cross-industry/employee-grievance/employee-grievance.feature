@@ -1,5 +1,5 @@
 Feature: Employee Grievance
-  An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel.
+  An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel; an overturned outcome is acted on by HR, and the employee is told the appeal decision.
 
   Scenario: Minor, resolved informally, no appeal in ten days
     Given @stub service:hr.notifyEmployee with
@@ -39,6 +39,8 @@ Feature: Employee Grievance
         | panelDecision | "outcome-stands" |
     Then @check :c passed element:TakeAction
       And @check :c passed element:Panel
+      And @check :c passed element:ActOnAppeal 0 times
+      And @check :c passed element:TellAppeal
       And @check :c passed element:Closed
       And @check :c status is "end"
 
@@ -62,4 +64,28 @@ Feature: Employee Grievance
       And @check :c passed element:Closed
       And @check :c passed element:TakeAction 0 times
       And @check :c passed element:Panel 0 times
+      And @check :c status is "end"
+
+  Scenario: Not upheld, appealed, and the panel overturns it: HR acts on the new outcome and the employee is told
+    Given @stub service:hr.notifyEmployee with
+      """javascript
+      return {};
+      """
+    When @start process:employee-grievance as :c
+      | employee | "sam.ito" |
+      | category | "safety" |
+      And @invoke element:Triage in :c
+        | severity | "serious" |
+      And @invoke element:Investigate in :c
+        | finding | "not-upheld" |
+      And @invoke element:AppealWindow in :c
+        | appeal | true |
+      And @invoke element:Panel in :c
+        | panelDecision | "overturned" |
+      And @invoke element:ActOnAppeal in :c
+        | appealAction | "Safety procedure changed" |
+    Then @check :c passed element:TakeAction 0 times
+      And @check :c passed element:ActOnAppeal
+      And @check :c passed element:TellAppeal
+      And @check :c passed element:Closed
       And @check :c status is "end"

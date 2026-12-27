@@ -12,7 +12,7 @@ Feature: IT Helpdesk Agent
       """
       And @stub service:iam.resetPassword with
       """javascript
-      return {"found":"reset"};
+      return {"reset":true};
       """
       And @stub service:chat.reply with
       """javascript
@@ -77,4 +77,55 @@ Feature: IT Helpdesk Agent
       And @invoke element:Human in :c
     Then @check :c passed element:Handled
       And @check :c data.turns is 1
+      And @check :c status is "end"
+
+  Scenario: After a reset the agent still has what the knowledge base found
+    Given @stub service:ai.nextStep with
+      """javascript
+      return [{ action: 'search' }, { action: 'reset' }, { action: 'answer', answer: data.passwordReset === true ? data.found : 'nothing' }][data.turns || 0];
+      """
+      And @stub service:kb.search with
+      """javascript
+      return {"found":"VPN uses SSO"};
+      """
+      And @stub service:iam.resetPassword with
+      """javascript
+      return {"reset":true};
+      """
+      And @stub service:chat.reply with
+      """javascript
+      return {};
+      """
+    When @start process:it-helpdesk-agent as :c
+      | user | "di" |
+      | question | "VPN password expired" |
+    Then @check :c passed element:Reset
+      And @check :c data.found is "VPN uses SSO"
+      And @check :c data.answer is "VPN uses SSO"
+      And @check :c passed element:Solved
+      And @check :c status is "end"
+
+  Scenario: The agent returns a step it does not have: a person takes the chat, nothing is sent
+    Given @stub service:ai.nextStep with
+      """javascript
+      return {"action":"escalate-to-manager"};
+      """
+      And @stub service:kb.search with
+      """javascript
+      return {};
+      """
+      And @stub service:iam.resetPassword with
+      """javascript
+      return {};
+      """
+      And @stub service:chat.reply with
+      """javascript
+      return {};
+      """
+    When @start process:it-helpdesk-agent as :c
+      | user | "ed" |
+      | question | "Who approves software?" |
+    Then @check :c passed element:Reply 0 times
+    When @invoke element:Human in :c
+    Then @check :c passed element:Handled
       And @check :c status is "end"

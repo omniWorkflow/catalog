@@ -2,4 +2,4 @@ Event Planning
 
 We need a process for preparing an event, from the moment it is planned with a name, date and budget until the guests are invited. The organiser books the venue and the catering, and the event's sponsor deals with budget problems.
 
-The venue is booked first, then the catering. If the venue costs more than the budget, the sponsor is asked to review the budget, but preparation carries on without waiting for them. If no venue is free on the date, preparation stops and the organiser picks a new date so the event can be planned again. Once the venue and catering are booked, the guests are invited and the event is ready.
+The venue is booked first, then the catering. If the venue costs more than the budget, the sponsor is asked to review the budget, but preparation carries on without waiting for them. If no venue is free on the date, preparation stops and the organiser picks a new date so the event can be planned again, or cancels the event if no date will do. Once the venue and catering are booked, the guests are invited and the event is ready.

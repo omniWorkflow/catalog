@@ -14,7 +14,7 @@ tests: expense-claim.feature
 
 ## Purpose
 
-An employee claims expenses; each claim is checked against the category limit (meals 60, hotel 200 a night, travel at cost); a claim over 25 without a receipt goes back to the employee; the manager approves; one over 1,000 or over the limit is audited by finance; it is repaid with the next payroll.
+An employee claims expenses; each claim is checked against the category limit (meals 60, hotel 200 a night, travel at cost); a claim over 25 without a receipt goes back to the employee, and is not repaid if they have none; the manager approves, and the employee is told of a refusal; one over 1,000 or over the limit is audited by finance, who set the amount allowed (never more than claimed); it is repaid with the next payroll.
 
 ## Business objects
 
@@ -46,7 +46,9 @@ In the model ([expense-claim.bpmn](expense-claim.bpmn)), each with its descripti
 | Attach the receipt | `AddReceipt` |
 | Manager approves | `Manager` |
 | Finance audits | `Finance` |
+| Work out the amount to repay | `RepayAmount` |
 | Add to the next payroll | `Payroll` |
+| Tell the employee | `TellRejected` |
 
 ## Policies
 
@@ -60,3 +62,5 @@ In the model ([expense-claim.bpmn](expense-claim.bpmn)), each with its descripti
 - A lunch with a receipt
 - A hotel over the limit, receipt added, audited down
 - The manager refuses
+- The employee has no receipt to attach: the claim is not repaid
+- Finance cannot allow more than was claimed

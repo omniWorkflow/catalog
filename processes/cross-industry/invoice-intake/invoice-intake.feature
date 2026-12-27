@@ -105,3 +105,29 @@ Feature: Invoice Intake
     Then @check :c passed element:Disputed
       And @check :c passed element:Post 0 times
       And @check :c status is "end"
+
+  Scenario: The reading returns no PO at all: the budget holder codes it
+    Given @stub service:capture.readInvoice with
+      """javascript
+      return {"supplier":"Print Ltd","total":240,"confidence":0.96};
+      """
+      And @stub service:erp.matchInvoice with
+      """javascript
+      return {"matched":true};
+      """
+      And @stub service:notify.supplierDispute with
+      """javascript
+      return {};
+      """
+      And @stub service:erp.postInvoice with
+      """javascript
+      return {};
+      """
+    When @start process:invoice-intake as :c
+      | file | "inv5.pdf" |
+    Then @check :c passed element:Match 0 times
+    When @invoke element:Code in :c
+        | costCentre | "CC2" |
+    Then @check :c passed element:Code
+      And @check :c passed element:Posted
+      And @check :c status is "end"

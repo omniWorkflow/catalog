@@ -3,14 +3,15 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Equipment Request" processRef="EquipmentRequest" /></bpmn:collaboration>
   <bpmn:process id="EquipmentRequest" name="Equipment Request" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Requested</bpmn:flowNodeRef><bpmn:flowNodeRef>Stock</bpmn:flowNodeRef><bpmn:flowNodeRef>InStock</bpmn:flowNodeRef><bpmn:flowNodeRef>Costly</bpmn:flowNodeRef><bpmn:flowNodeRef>Buy</bpmn:flowNodeRef><bpmn:flowNodeRef>Record</bpmn:flowNodeRef><bpmn:flowNodeRef>Delivered</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>Declined</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ITSupport" name="ITSupport"><bpmn:flowNodeRef>Arrive</bpmn:flowNodeRef><bpmn:flowNodeRef>Setup</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Requested</bpmn:flowNodeRef><bpmn:flowNodeRef>Stock</bpmn:flowNodeRef><bpmn:flowNodeRef>InStock</bpmn:flowNodeRef><bpmn:flowNodeRef>Costly</bpmn:flowNodeRef><bpmn:flowNodeRef>Buy</bpmn:flowNodeRef><bpmn:flowNodeRef>Record</bpmn:flowNodeRef><bpmn:flowNodeRef>TellDeclined</bpmn:flowNodeRef><bpmn:flowNodeRef>Delivered</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>Declined</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ITSupport" name="ITSupport"><bpmn:flowNodeRef>Arrive</bpmn:flowNodeRef><bpmn:flowNodeRef>Setup</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>An employee asks for a laptop, monitor or phone: one in stock is issued from stock, otherwise bought (a manager approves anything over 1,500); it is set up, delivered, and recorded against the employee.</bpmn:documentation>
     <bpmn:startEvent id="Requested" name="Equipment requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="item" label="Item" type="enum"><camunda:value id="laptop" name="laptop" /><camunda:value id="monitor" name="monitor" /><camunda:value id="phone" name="phone" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Stock" name="Check stock" camunda:delegateExpression="assets.checkStock"><bpmn:documentation>Checks whether the item is in stock.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="item">${data.item}</camunda:inputParameter><camunda:outputParameter name="inStock">${output.inStock}</camunda:outputParameter><camunda:outputParameter name="price">${output.price}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="InStock" name="In stock?" default="Flow_InStock_Costly" />
-    <bpmn:exclusiveGateway id="Costly" name="Over 1,500?" default="Flow_Costly_Buy" />
-    <bpmn:userTask id="Manager" name="Manager approves the purchase" camunda:candidateGroups="Manager"><bpmn:documentation>The manager approves a purchase over 1,500.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_Declined" />
+    <bpmn:exclusiveGateway id="Costly" name="Over 1,500?" default="Flow_Costly_Manager" />
+    <bpmn:userTask id="Manager" name="Manager approves the purchase" camunda:candidateGroups="Manager"><bpmn:documentation>The manager approves a purchase over 1,500, or one whose price is not known.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_TellDeclined" />
+    <bpmn:serviceTask id="TellDeclined" name="Tell the employee" camunda:delegateExpression="assets.notifyEmployee"><bpmn:documentation>Tells the employee their request was declined by the manager.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="item">${data.item}</camunda:inputParameter><camunda:inputParameter name="outcome">declined</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Declined" name="Declined" />
     <bpmn:serviceTask id="Buy" name="Order it" camunda:delegateExpression="procurement.order"><bpmn:documentation>Orders the item from the supplier.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="item">${data.item}</camunda:inputParameter><camunda:inputParameter name="price">${data.price}</camunda:inputParameter><camunda:outputParameter name="orderNumber">${output.orderNumber}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:userTask id="Arrive" name="Receive it" camunda:candidateGroups="ITSupport"><bpmn:documentation>IT support receives the item ordered.</bpmn:documentation></bpmn:userTask>
@@ -21,11 +22,12 @@
     <bpmn:sequenceFlow id="Flow_Stock_InStock" sourceRef="Stock" targetRef="InStock"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_InStock_Setup" sourceRef="InStock" targetRef="Setup"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.inStock == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_InStock_Costly" sourceRef="InStock" targetRef="Costly"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Costly_Manager" sourceRef="Costly" targetRef="Manager"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.price &gt; 1500</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Costly_Buy" sourceRef="Costly" targetRef="Buy"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Costly_Manager" sourceRef="Costly" targetRef="Manager"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Costly_Buy" sourceRef="Costly" targetRef="Buy"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.price != null &amp;&amp; data.price &lt;= 1500</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Manager_Approved" sourceRef="Manager" targetRef="Approved"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Approved_Buy" sourceRef="Approved" targetRef="Buy"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Approved_Declined" sourceRef="Approved" targetRef="Declined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_TellDeclined" sourceRef="Approved" targetRef="TellDeclined"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellDeclined_Declined" sourceRef="TellDeclined" targetRef="Declined"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Buy_Arrive" sourceRef="Buy" targetRef="Arrive"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Arrive_Setup" sourceRef="Arrive" targetRef="Setup"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Setup_Record" sourceRef="Setup" targetRef="Record"></bpmn:sequenceFlow>
@@ -33,17 +35,17 @@
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_EquipmentRequest">
     <bpmndi:BPMNPlane id="BPMNPlane_EquipmentRequest" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1728" height="440" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1698" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1698" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_ITSupport_di" bpmnElement="Lane_ITSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1698" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1928" height="440" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1898" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1898" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ITSupport_di" bpmnElement="Lane_ITSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1898" height="110" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Requested_di" bpmnElement="Requested"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Stock_di" bpmnElement="Stock"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="InStock_di" bpmnElement="InStock" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Costly_di" bpmnElement="Costly" isMarkerVisible="true"><dc:Bounds x="950" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager"><dc:Bounds x="1075" y="165" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="1250" y="180" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined"><dc:Bounds x="1407" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Declined_di" bpmnElement="Declined"><dc:Bounds x="1707" y="297" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Buy_di" bpmnElement="Buy"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Arrive_di" bpmnElement="Arrive"><dc:Bounds x="1525" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Setup_di" bpmnElement="Setup"><dc:Bounds x="475" y="385" width="100" height="80" /></bpmndi:BPMNShape>
@@ -57,7 +59,9 @@
       <bpmndi:BPMNEdge id="Flow_Costly_Buy_di" bpmnElement="Flow_Costly_Buy"><di:waypoint x="1000" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Manager_Approved_di" bpmnElement="Flow_Manager_Approved"><di:waypoint x="1175" y="205" /><di:waypoint x="1250" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Approved_Buy_di" bpmnElement="Flow_Approved_Buy"><di:waypoint x="1300" y="205" /><di:waypoint x="1338" y="205" /><di:waypoint x="1338" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approved_Declined_di" bpmnElement="Flow_Approved_Declined"><di:waypoint x="1300" y="205" /><di:waypoint x="1354" y="205" /><di:waypoint x="1354" y="315" /><di:waypoint x="1407" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TellDeclined_di" bpmnElement="TellDeclined"><dc:Bounds x="1675" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Approved_TellDeclined_di" bpmnElement="Flow_Approved_TellDeclined"><di:waypoint x="1300" y="205" /><di:waypoint x="1650" y="205" /><di:waypoint x="1650" y="95" /><di:waypoint x="1675" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellDeclined_Declined_di" bpmnElement="Flow_TellDeclined_Declined"><di:waypoint x="1725" y="135" /><di:waypoint x="1725" y="297" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Buy_Arrive_di" bpmnElement="Flow_Buy_Arrive"><di:waypoint x="1475" y="95" /><di:waypoint x="1500" y="95" /><di:waypoint x="1500" y="425" /><di:waypoint x="1525" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Arrive_Setup_di" bpmnElement="Flow_Arrive_Setup"><di:waypoint x="1575" y="465" /><di:waypoint x="1575" y="487" /><di:waypoint x="525" y="487" /><di:waypoint x="525" y="465" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Setup_Record_di" bpmnElement="Flow_Setup_Record"><di:waypoint x="575" y="425" /><di:waypoint x="600" y="425" /><di:waypoint x="600" y="95" /><di:waypoint x="625" y="95" /></bpmndi:BPMNEdge>

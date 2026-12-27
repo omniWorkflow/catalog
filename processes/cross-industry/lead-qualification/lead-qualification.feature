@@ -1,5 +1,5 @@
 Feature: Lead Qualification
-  A new lead is enriched with company data and scored on fit and interest; a hot lead goes to a sales rep to call within a day (else to the team lead), a warm one to nurturing emails, a cold one is archived; a rep who qualifies it opens an opportunity.
+  A new lead is enriched with company data and scored on fit and interest; a hot lead goes to a sales rep to call within a day (else to the team lead), a warm one to nurturing emails, a cold one is archived; a lead qualified on the call becomes a sales opportunity, one that is not goes back to nurturing.
 
   Scenario: A large referral, called and qualified
     Given @stub service:crm.enrichLead with
@@ -108,4 +108,31 @@ Feature: Lead Qualification
       | pagesViewed | 1 |
     Then @check :c passed element:Archived
       And @check :c data.score is 5
+      And @check :c status is "end"
+
+  Scenario: A large referral whose page views are not known is still scored and called
+    Given @stub service:crm.enrichLead with
+      """javascript
+      return {"company":"Huge","employees":5000};
+      """
+      And @stub service:crm.createOpportunity with
+      """javascript
+      return {"opportunityId":"OP-5"};
+      """
+      And @stub service:marketing.nurture with
+      """javascript
+      return {};
+      """
+      And @stub service:crm.archiveLead with
+      """javascript
+      return {};
+      """
+    When @start process:lead-qualification as :c
+      | email | "ceo@huge.example" |
+      | source | "referral" |
+    Then @check :c data.score is 60
+      And @check :c passed element:Archive 0 times
+    When @invoke element:Call in :c
+        | qualified | true |
+    Then @check :c passed element:Opened
       And @check :c status is "end"

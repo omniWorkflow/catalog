@@ -18,7 +18,7 @@
     <bpmn:serviceTask id="Dispute" name="Dispute with the supplier" camunda:delegateExpression="notify.supplierDispute"><bpmn:documentation>Disputes the invoice with the supplier.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="supplier">${data.supplier}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Disputed" name="Disputed" />
     <bpmn:userTask id="Code" name="Budget holder codes it" camunda:candidateGroups="BudgetHolder"><bpmn:documentation>The budget holder codes an invoice without a purchase order to a cost centre.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="costCentre" label="Cost centre" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:serviceTask id="Post" name="Post for payment" camunda:delegateExpression="erp.postInvoice"><bpmn:documentation>Posts the invoice for payment.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="supplier">${data.supplier}</camunda:inputParameter><camunda:inputParameter name="total">${data.total}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="Post" name="Post for payment" camunda:delegateExpression="erp.postInvoice"><bpmn:documentation>Posts the invoice for payment, against its purchase order or the cost centre the budget holder coded it to.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="supplier">${data.supplier}</camunda:inputParameter><camunda:inputParameter name="total">${data.total}</camunda:inputParameter><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter><camunda:inputParameter name="costCentre">${data.costCentre}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Posted" name="Posted" />
     <bpmn:sequenceFlow id="Flow_Emailed_Read" sourceRef="Emailed" targetRef="Read"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Read_Sure" sourceRef="Read" targetRef="Sure"></bpmn:sequenceFlow>
@@ -26,7 +26,7 @@
     <bpmn:sequenceFlow id="Flow_Sure_Confirm" sourceRef="Sure" targetRef="Confirm"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Confirm_Merge" sourceRef="Confirm" targetRef="Merge"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Merge_HasPo" sourceRef="Merge" targetRef="HasPo"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_HasPo_Match" sourceRef="HasPo" targetRef="Match"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.poNumber != ''</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HasPo_Match" sourceRef="HasPo" targetRef="Match"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.poNumber != null &amp;&amp; data.poNumber != ''</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_HasPo_Code" sourceRef="HasPo" targetRef="Code"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Match_Matched" sourceRef="Match" targetRef="Matched"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Matched_Post" sourceRef="Matched" targetRef="Post"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.matched == true</bpmn:conditionExpression></bpmn:sequenceFlow>

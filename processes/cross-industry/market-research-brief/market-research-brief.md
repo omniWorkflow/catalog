@@ -9,13 +9,14 @@ objects-missing: ["research brief"]
 industries: [cross-industry]
 model: market-research-brief.bpmn
 tests: market-research-brief.feature
+audit-accepted: ["M5 Regulation: (the loop through Review and Approved) the analyst decides each round to send the brief back for another pass, and can approve or abandon it instead"]
 ---
 
 # Market Research Brief
 
 ## Purpose
 
-An AI plans a research brief and three AI researchers work side by side on competitors, pricing and regulation; a fourth pass writes the brief from their notes; an analyst approves it or sends it back with comments for another pass.
+An AI plans a research brief and three AI researchers work side by side on competitors, pricing and regulation; a fourth pass writes the brief from their notes; an analyst approves it, sends it back with comments for another pass, or abandons it; only an approved brief is published.
 
 ## Business objects
 
@@ -54,3 +55,4 @@ In the model ([market-research-brief.bpmn](market-research-brief.bpmn)), each wi
 [market-research-brief.feature](market-research-brief.feature):
 
 - Sent back once, then approved
+- The analyst gives up on a brief that keeps missing the mark: nothing is published

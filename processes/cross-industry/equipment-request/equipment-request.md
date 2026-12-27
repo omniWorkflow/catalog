@@ -14,7 +14,7 @@ tests: equipment-request.feature
 
 ## Purpose
 
-An employee asks for a laptop, monitor or phone: one in stock is issued from stock, otherwise bought (a manager approves anything over 1,500); it is set up, delivered, and recorded against the employee.
+An employee asks for a laptop, monitor or phone: one in stock is issued from stock, otherwise bought (a manager approves anything over 1,500); it is set up, delivered, and recorded against the employee. A purchase whose price is not known also goes to the manager, and an employee whose request the manager declines is told.
 
 ## Business objects
 
@@ -47,6 +47,7 @@ In the model ([equipment-request.bpmn](equipment-request.bpmn)), each with its d
 | Receive it | `Arrive` |
 | Set it up | `Setup` |
 | Record the asset | `Record` |
+| Tell the employee | `TellDeclined` |
 
 ## Scenarios
 
@@ -56,3 +57,4 @@ In the model ([equipment-request.bpmn](equipment-request.bpmn)), each with its d
 - A cheap phone, bought without approval
 - An expensive laptop, approved
 - An expensive laptop, declined
+- Stock check returns no price: the manager approves before anything is bought

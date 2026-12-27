@@ -3,7 +3,7 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Goods Receipt" processRef="GoodsReceipt" /></bpmn:collaboration>
   <bpmn:process id="GoodsReceipt" name="Goods Receipt" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Arrived</bpmn:flowNodeRef><bpmn:flowNodeRef>Match</bpmn:flowNodeRef><bpmn:flowNodeRef>Diff</bpmn:flowNodeRef><bpmn:flowNodeRef>Within</bpmn:flowNodeRef><bpmn:flowNodeRef>Inspect</bpmn:flowNodeRef><bpmn:flowNodeRef>ReturnLot</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef><bpmn:flowNodeRef>PutAway</bpmn:flowNodeRef><bpmn:flowNodeRef>Stocked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Buyer" name="Buyer"><bpmn:flowNodeRef>Buyer</bpmn:flowNodeRef><bpmn:flowNodeRef>BuyerOk</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Quality" name="Quality"><bpmn:flowNodeRef>Sample</bpmn:flowNodeRef><bpmn:flowNodeRef>LotOk</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Arrived</bpmn:flowNodeRef><bpmn:flowNodeRef>Match</bpmn:flowNodeRef><bpmn:flowNodeRef>Diff</bpmn:flowNodeRef><bpmn:flowNodeRef>Within</bpmn:flowNodeRef><bpmn:flowNodeRef>AcceptedJoin</bpmn:flowNodeRef><bpmn:flowNodeRef>Inspect</bpmn:flowNodeRef><bpmn:flowNodeRef>ReturnLot</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef><bpmn:flowNodeRef>PutAway</bpmn:flowNodeRef><bpmn:flowNodeRef>Stocked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Buyer" name="Buyer"><bpmn:flowNodeRef>Buyer</bpmn:flowNodeRef><bpmn:flowNodeRef>BuyerOk</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Quality" name="Quality"><bpmn:flowNodeRef>Sample</bpmn:flowNodeRef><bpmn:flowNodeRef>LotOk</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:documentation>A delivery is matched to its purchase order; quantities within 2% are accepted, larger differences go to the buyer; items needing inspection are sampled by quality before they are put away; a rejected lot is returned to the supplier.</bpmn:documentation>
     <bpmn:startEvent id="Arrived" name="Delivery arrived"><bpmn:extensionElements><camunda:formData><camunda:formField id="poNumber" label="PO" type="string" /><camunda:formField id="received" label="Quantity received" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Match" name="Match to the order" camunda:delegateExpression="erp.poLine"><bpmn:documentation>Finds the purchase order line the delivery is for.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="poNumber">${data.poNumber}</camunda:inputParameter><camunda:outputParameter name="ordered">${output.ordered}</camunda:outputParameter><camunda:outputParameter name="inspect">${output.inspect}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -11,6 +11,7 @@
     <bpmn:exclusiveGateway id="Within" name="Within 2%?" default="Flow_Within_Buyer" />
     <bpmn:userTask id="Buyer" name="Buyer accepts the difference" camunda:candidateGroups="Buyer"><bpmn:documentation>The buyer accepts or refuses a difference over 2%.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="acceptDiff" label="Accept" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="BuyerOk" name="Accepted?" default="Flow_BuyerOk_ReturnLot" />
+    <bpmn:exclusiveGateway id="AcceptedJoin" name="Quantity accepted" />
     <bpmn:exclusiveGateway id="Inspect" name="Inspection?" default="Flow_Inspect_PutAway" />
     <bpmn:userTask id="Sample" name="Sample the lot" camunda:candidateGroups="Quality"><bpmn:documentation>Quality samples a lot that needs inspection.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="lotOk" label="Lot passes" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="LotOk" name="Passes?" default="Flow_LotOk_ReturnLot" />
@@ -21,11 +22,12 @@
     <bpmn:sequenceFlow id="Flow_Arrived_Match" sourceRef="Arrived" targetRef="Match"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Match_Diff" sourceRef="Match" targetRef="Diff"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Diff_Within" sourceRef="Diff" targetRef="Within"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Within_Inspect" sourceRef="Within" targetRef="Inspect"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.diffPct &lt;= 2</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Within_AcceptedJoin" sourceRef="Within" targetRef="AcceptedJoin"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.diffPct &lt;= 2</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Within_Buyer" sourceRef="Within" targetRef="Buyer"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Buyer_BuyerOk" sourceRef="Buyer" targetRef="BuyerOk"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_BuyerOk_Inspect" sourceRef="BuyerOk" targetRef="Inspect"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.acceptDiff == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_BuyerOk_AcceptedJoin" sourceRef="BuyerOk" targetRef="AcceptedJoin"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.acceptDiff == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_BuyerOk_ReturnLot" sourceRef="BuyerOk" targetRef="ReturnLot"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AcceptedJoin_Inspect" sourceRef="AcceptedJoin" targetRef="Inspect"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Inspect_Sample" sourceRef="Inspect" targetRef="Sample"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.inspect == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Inspect_PutAway" sourceRef="Inspect" targetRef="PutAway"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Sample_LotOk" sourceRef="Sample" targetRef="LotOk"></bpmn:sequenceFlow>
@@ -56,10 +58,12 @@
       <bpmndi:BPMNEdge id="Flow_Arrived_Match_di" bpmnElement="Flow_Arrived_Match"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Match_Diff_di" bpmnElement="Flow_Match_Diff"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Diff_Within_di" bpmnElement="Flow_Diff_Within"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Within_Inspect_di" bpmnElement="Flow_Within_Inspect"><di:waypoint x="550" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="AcceptedJoin_di" bpmnElement="AcceptedJoin" isMarkerVisible="true"><dc:Bounds x="850" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Within_AcceptedJoin_di" bpmnElement="Flow_Within_AcceptedJoin"><di:waypoint x="550" y="95" /><di:waypoint x="850" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AcceptedJoin_Inspect_di" bpmnElement="Flow_AcceptedJoin_Inspect"><di:waypoint x="900" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Within_Buyer_di" bpmnElement="Flow_Within_Buyer"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Buyer_BuyerOk_di" bpmnElement="Flow_Buyer_BuyerOk"><di:waypoint x="725" y="315" /><di:waypoint x="800" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_BuyerOk_Inspect_di" bpmnElement="Flow_BuyerOk_Inspect"><di:waypoint x="850" y="315" /><di:waypoint x="900" y="315" /><di:waypoint x="900" y="95" /><di:waypoint x="950" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BuyerOk_AcceptedJoin_di" bpmnElement="Flow_BuyerOk_AcceptedJoin"><di:waypoint x="825" y="290" /><di:waypoint x="825" y="200" /><di:waypoint x="875" y="200" /><di:waypoint x="875" y="120" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_BuyerOk_ReturnLot_di" bpmnElement="Flow_BuyerOk_ReturnLot"><di:waypoint x="850" y="315" /><di:waypoint x="1113" y="315" /><di:waypoint x="1113" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Inspect_Sample_di" bpmnElement="Flow_Inspect_Sample"><di:waypoint x="1000" y="95" /><di:waypoint x="1038" y="95" /><di:waypoint x="1038" y="425" /><di:waypoint x="1075" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Inspect_PutAway_di" bpmnElement="Flow_Inspect_PutAway"><di:waypoint x="1000" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>

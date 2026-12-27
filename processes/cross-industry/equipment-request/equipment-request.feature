@@ -14,6 +14,10 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+      And @stub service:assets.notifyEmployee with
+      """javascript
+      return {};
+      """
     When @start process:equipment-request as :c
       | employee | "ann" |
       | item | "monitor" |
@@ -33,6 +37,10 @@ Feature: Equipment Request
       return {"orderNumber":"PO-1"};
       """
       And @stub service:assets.assign with
+      """javascript
+      return {};
+      """
+      And @stub service:assets.notifyEmployee with
       """javascript
       return {};
       """
@@ -57,6 +65,10 @@ Feature: Equipment Request
       return {"orderNumber":"PO-2"};
       """
       And @stub service:assets.assign with
+      """javascript
+      return {};
+      """
+      And @stub service:assets.notifyEmployee with
       """javascript
       return {};
       """
@@ -85,10 +97,47 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+      And @stub service:assets.notifyEmployee with
+      """javascript
+      return {};
+      """
     When @start process:equipment-request as :c
       | employee | "di" |
       | item | "laptop" |
       And @invoke element:Manager in :c
         | decision | "reject" |
-    Then @check :c passed element:Declined
+    Then @check :c passed element:TellDeclined
+      And @check :c passed element:Declined
+      And @check :c passed element:Buy 0 times
+      And @check :c status is "end"
+
+  Scenario: Stock check returns no price: the manager approves before anything is bought
+    Given @stub service:assets.checkStock with
+      """javascript
+      return {"inStock":false};
+      """
+      And @stub service:procurement.order with
+      """javascript
+      return {"orderNumber":"PO-3"};
+      """
+      And @stub service:assets.assign with
+      """javascript
+      return {};
+      """
+      And @stub service:assets.notifyEmployee with
+      """javascript
+      return {};
+      """
+    When @start process:equipment-request as :c
+      | employee | "ed" |
+      | item | "laptop" |
+    Then @check :c passed element:Buy 0 times
+    When @invoke element:Manager in :c
+        | decision | "approve" |
+      And @invoke element:Arrive in :c
+      And @invoke element:Setup in :c
+        | assetTag | "L-10" |
+    Then @check :c passed element:Manager
+      And @check :c passed element:Buy
+      And @check :c passed element:Delivered
       And @check :c status is "end"

@@ -15,7 +15,7 @@ tests: lead-qualification.feature
 
 ## Purpose
 
-A new lead is enriched with company data and scored on fit and interest; a hot lead goes to a sales rep to call within a day (else to the team lead), a warm one to nurturing emails, a cold one is archived; a rep who qualifies it opens an opportunity.
+A new lead is enriched with company data and scored on fit and interest; a hot lead goes to a sales rep to call within a day (else to the team lead), a warm one to nurturing emails, a cold one is archived; a lead qualified on the call becomes a sales opportunity, one that is not goes back to nurturing.
 
 ## Business objects
 
@@ -59,3 +59,4 @@ In the model ([lead-qualification.bpmn](lead-qualification.bpmn)), each with its
 - Hot, the rep is slow, the lead finds it is not a fit
 - Warm: nurtured
 - Cold: archived
+- A large referral whose page views are not known is still scored and called

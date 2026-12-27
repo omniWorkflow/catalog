@@ -57,3 +57,4 @@ In the model ([invoice-intake.bpmn](invoice-intake.bpmn)), each with its descrip
 - Unsure reading confirmed; no PO, coded
 - Mismatch accepted by the buyer
 - Mismatch disputed
+- The reading returns no PO at all: the budget holder codes it

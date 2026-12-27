@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Employee Grievance"
-description: "An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel."
+description: "An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel; an overturned outcome is acted on by HR, and the employee is told the appeal decision."
 tags: ["grievance", "complaint", "investigation", "HR", "appeal", "employee relations"]
 category: "HR"
 objects: [model/subjects/case/case/case.md, model/subjects/workforce/worker/employment.md, model/subjects/case/decision/decision.md]
@@ -15,7 +15,7 @@ tests: employee-grievance.feature
 
 ## Purpose
 
-An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel.
+An employee raises a grievance: HR triages it, a minor one is first tried informally by the manager, a serious or unresolved one is investigated, an upheld one is acted on, the employee is told and has ten days to appeal to a panel; an overturned outcome is acted on by HR, and the employee is told the appeal decision.
 
 ## Business objects
 
@@ -53,6 +53,8 @@ In the model ([employee-grievance.bpmn](employee-grievance.bpmn)), each with its
 | Tell the employee | `Tell` |
 | Appeal? | `AppealWindow` |
 | Appeal panel decides | `Panel` |
+| Act on the appeal decision | `ActOnAppeal` |
+| Tell the employee the appeal decision | `TellAppeal` |
 
 ## Scenarios
 
@@ -61,3 +63,4 @@ In the model ([employee-grievance.bpmn](employee-grievance.bpmn)), each with its
 - Minor, resolved informally, no appeal in ten days
 - Serious, upheld and acted on; appealed to the panel
 - Minor but unresolved: investigated, not upheld, accepted
+- Not upheld, appealed, and the panel overturns it: HR acts on the new outcome and the employee is told

@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Hiring Pipeline"
-description: "Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created."
+description: "Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again, until the recruiter closes the vacancy), the hiring manager interviews, an offer is made and lapses after a week without an answer (declined or lapsed: the hiring manager chooses again or stops), and the new hire is created."
 tags: ["recruitment", "hiring", "interviews", "job offer", "candidates", "HR"]
 category: "HR"
 objects: [model/subjects/workforce/position/position.md, model/subjects/workforce/position/job.md, model/subjects/party/party/person.md, model/subjects/workforce/worker/employment.md]
@@ -9,13 +9,14 @@ objects-missing: ["job requisition", "offer"]
 industries: [cross-industry]
 model: hiring-pipeline.bpmn
 tests: hiring-pipeline.feature
+audit-accepted: ["M5 Lapsed: after a declined or lapsed offer the hiring manager decides each round, offering to another candidate or stopping with no hire", "M5 AnyShortlisted: the recruiter decides each round to advertise again or to close the vacancy"]
 ---
 
 # Hiring Pipeline
 
 ## Purpose
 
-Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again), the hiring manager interviews, an offer is made and lapses after a week without an answer, and the new hire is created.
+Filling a vacancy: headcount is approved first, the role is advertised, candidates are screened (no one suitable: advertised again, until the recruiter closes the vacancy), the hiring manager interviews, an offer is made and lapses after a week without an answer (declined or lapsed: the hiring manager chooses again or stops), and the new hire is created.
 
 ## Business objects
 
@@ -46,6 +47,7 @@ In the model ([hiring-pipeline.bpmn](hiring-pipeline.bpmn)), each with its descr
 | Step | Element |
 |---|---|
 | Approve the headcount | `GetHeadcount` |
+| Tell the hiring manager | `TellCancelled` |
 | Advertise the role | `Advertise` |
 | Screen candidates | `Screen` |
 | Interview | `Interview` |
@@ -60,3 +62,4 @@ In the model ([hiring-pipeline.bpmn](hiring-pipeline.bpmn)), each with its descr
 - Approved, shortlisted, offered, accepted
 - Headcount refused
 - Granted, advertised twice; the offer lapses, the next is declined, then no hire
+- Nobody suitable after advertising again: the recruiter closes the vacancy
