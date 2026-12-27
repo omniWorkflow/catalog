@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="EmergencyResponse_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:process id="EmergencyResponse" name="Emergency Response" isExecutable="true">
-    <bpmn:documentation>An emergency is classified, critical incidents page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing.</bpmn:documentation>
-    <bpmn:startEvent id="Start" name="Incident reported"></bpmn:startEvent>
-    <bpmn:serviceTask id="Classify" name="Classify incident" camunda:delegateExpression="field.classifyIncident"><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="critical">${output.critical}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Critical" name="Critical incident?" default="Flow_Critical_Standard" />
-    <bpmn:serviceTask id="Page" name="Page on-call team" camunda:delegateExpression="field.pageOnCall"></bpmn:serviceTask>
-    <bpmn:userTask id="Coordinate" name="Coordinate emergency response" camunda:candidateGroups="IncidentCommander"></bpmn:userTask>
-    <bpmn:userTask id="Recover" name="Confirm recovery" camunda:candidateGroups="IncidentCommander"></bpmn:userTask>
-    <bpmn:serviceTask id="Close" name="Close emergency incident" camunda:delegateExpression="field.closeIncident"></bpmn:serviceTask>
+    <bpmn:documentation>An emergency is classified, critical incidents (and any the classification cannot decide) page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Incident reported"><bpmn:extensionElements><camunda:formData><camunda:formField id="incidentId" label="Incident" type="string" /><camunda:formField id="site" label="Site" type="string" /><camunda:formField id="description" label="What happened" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
+    <bpmn:serviceTask id="Classify" name="Classify incident" camunda:delegateExpression="field.classifyIncident"><bpmn:documentation>Assesses the reported incident and says whether it is critical; an incident it cannot classify is handled as critical.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="incidentId">${data.incidentId}</camunda:inputParameter><camunda:inputParameter name="site">${data.site}</camunda:inputParameter><camunda:inputParameter name="description">${data.description}</camunda:inputParameter><camunda:outputParameter name="critical">${output.critical}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Critical" name="Critical incident?" default="Flow_Critical_Page" />
+    <bpmn:serviceTask id="Page" name="Page on-call team" camunda:delegateExpression="field.pageOnCall"><bpmn:documentation>Pages the on-call team at once with the incident and its site.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="incidentId">${data.incidentId}</camunda:inputParameter><camunda:inputParameter name="site">${data.site}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:userTask id="Coordinate" name="Coordinate emergency response" camunda:candidateGroups="IncidentCommander"><bpmn:documentation>The incident commander leads the on-call team's response to the emergency.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Recover" name="Confirm recovery" camunda:candidateGroups="IncidentCommander"><bpmn:documentation>The incident commander confirms that service has been recovered.</bpmn:documentation></bpmn:userTask>
+    <bpmn:serviceTask id="Close" name="Close emergency incident" camunda:delegateExpression="field.closeIncident"><bpmn:documentation>Closes the emergency incident once service is recovered.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="incidentId">${data.incidentId}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Resolved" name="Emergency resolved" />
-    <bpmn:userTask id="Standard" name="Route to standard support" camunda:candidateGroups="ServiceDesk"></bpmn:userTask>
+    <bpmn:userTask id="Standard" name="Route to standard support" camunda:candidateGroups="ServiceDesk"><bpmn:documentation>The service desk routes an incident that is not critical through standard support.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Routed" name="Routed to standard support" />
     <bpmn:sequenceFlow id="Flow_Start_Classify" sourceRef="Start" targetRef="Classify"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Classify_Critical" sourceRef="Classify" targetRef="Critical"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Critical_Page" sourceRef="Critical" targetRef="Page"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.critical == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Critical_Standard" sourceRef="Critical" targetRef="Standard"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Critical_Page" sourceRef="Critical" targetRef="Page"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Critical_Standard" sourceRef="Critical" targetRef="Standard"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.critical == false</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Page_Coordinate" sourceRef="Page" targetRef="Coordinate"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Coordinate_Recover" sourceRef="Coordinate" targetRef="Recover"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Recover_Close" sourceRef="Recover" targetRef="Close"></bpmn:sequenceFlow>

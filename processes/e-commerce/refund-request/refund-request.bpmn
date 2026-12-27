@@ -3,17 +3,20 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Refund Request" processRef="RefundRequest" /></bpmn:collaboration>
   <bpmn:process id="RefundRequest" name="Refund Request" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Score</bpmn:flowNodeRef><bpmn:flowNodeRef>Risky</bpmn:flowNodeRef><bpmn:flowNodeRef>Large</bpmn:flowNodeRef><bpmn:flowNodeRef>Method</bpmn:flowNodeRef><bpmn:flowNodeRef>ToCard</bpmn:flowNodeRef><bpmn:flowNodeRef>ToCredit</bpmn:flowNodeRef><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef><bpmn:flowNodeRef>Refunded</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_FraudTeam" name="Fraud Team"><bpmn:flowNodeRef>FraudReview</bpmn:flowNodeRef><bpmn:flowNodeRef>Legit</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Supervisor" name="Supervisor"><bpmn:flowNodeRef>Supervisor</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>A customer asks for money back: a risky request is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Asked</bpmn:flowNodeRef><bpmn:flowNodeRef>Score</bpmn:flowNodeRef><bpmn:flowNodeRef>Risky</bpmn:flowNodeRef><bpmn:flowNodeRef>Cleared</bpmn:flowNodeRef><bpmn:flowNodeRef>Large</bpmn:flowNodeRef><bpmn:flowNodeRef>ToRefund</bpmn:flowNodeRef><bpmn:flowNodeRef>Method</bpmn:flowNodeRef><bpmn:flowNodeRef>ToCard</bpmn:flowNodeRef><bpmn:flowNodeRef>ToCredit</bpmn:flowNodeRef><bpmn:flowNodeRef>Tell</bpmn:flowNodeRef><bpmn:flowNodeRef>Refunded</bpmn:flowNodeRef><bpmn:flowNodeRef>TellRefused</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_FraudTeam" name="Fraud Team"><bpmn:flowNodeRef>FraudReview</bpmn:flowNodeRef><bpmn:flowNodeRef>Legit</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Supervisor" name="Supervisor"><bpmn:flowNodeRef>Supervisor</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A customer asks for money back: a risky request (or one the risk check could not score) is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told; a refused request is explained to the customer.</bpmn:documentation>
     <bpmn:startEvent id="Asked" name="Refund requested"><bpmn:extensionElements><camunda:formData><camunda:formField id="orderNumber" label="Order" type="string" /><camunda:formField id="amount" label="Amount" type="long" /><camunda:formField id="method" label="Refund to" type="enum"><camunda:value id="card" name="card" /><camunda:value id="store-credit" name="store-credit" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Score" name="Score the risk" camunda:delegateExpression="risk.scoreRefund"><bpmn:documentation>Scores the refund's fraud risk.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter><camunda:outputParameter name="riskScore">${output.riskScore}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Risky" name="Risk over 70?" default="Flow_Risky_Large" />
-    <bpmn:userTask id="FraudReview" name="Review for fraud" camunda:candidateGroups="FraudTeam"><bpmn:documentation>The fraud team reviews a risky refund.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="legitimate" label="Legitimate" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Legit" name="Legitimate?" default="Flow_Legit_Rejected" />
+    <bpmn:exclusiveGateway id="Risky" name="Risk over 70?" default="Flow_Risky_FraudReview" />
+    <bpmn:userTask id="FraudReview" name="Review for fraud" camunda:candidateGroups="FraudTeam"><bpmn:documentation>The fraud team reviews a risky refund (a risk score over 70, or no score at all).</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="legitimate" label="Legitimate" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Legit" name="Legitimate?" default="Flow_Legit_TellRefused" />
+    <bpmn:serviceTask id="TellRefused" name="Tell the customer it is refused" camunda:delegateExpression="crm.notifyRefusal"><bpmn:documentation>Tells the customer the refund is refused, by the fraud team or by the supervisor.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Rejected" name="Refund refused" />
-    <bpmn:exclusiveGateway id="Large" name="Over 500?" default="Flow_Large_Method" />
+    <bpmn:exclusiveGateway id="Cleared" name="Cleared of fraud" />
+    <bpmn:exclusiveGateway id="Large" name="Over 500?" default="Flow_Large_ToRefund" />
     <bpmn:userTask id="Supervisor" name="Approve the refund" camunda:candidateGroups="Supervisor"><bpmn:documentation>A supervisor approves a large refund.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_Rejected" />
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_TellRefused" />
+    <bpmn:exclusiveGateway id="ToRefund" name="Cleared to refund" />
     <bpmn:exclusiveGateway id="Method" name="To the card?" default="Flow_Method_ToCredit" />
     <bpmn:serviceTask id="ToCard" name="Refund the card" camunda:delegateExpression="payments.refundCard"><bpmn:documentation>Refunds the money to the customer's card.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter><camunda:outputParameter name="refundId">${output.refundId}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:serviceTask id="ToCredit" name="Issue store credit" camunda:delegateExpression="billing.storeCredit"><bpmn:documentation>Issues the refund as store credit.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="orderNumber">${data.orderNumber}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter><camunda:outputParameter name="refundId">${output.refundId}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -21,16 +24,19 @@
     <bpmn:endEvent id="Refunded" name="Refunded" />
     <bpmn:sequenceFlow id="Flow_Asked_Score" sourceRef="Asked" targetRef="Score"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Score_Risky" sourceRef="Score" targetRef="Risky"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Risky_FraudReview" sourceRef="Risky" targetRef="FraudReview"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.riskScore &gt; 70</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Risky_Large" sourceRef="Risky" targetRef="Large"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Risky_FraudReview" sourceRef="Risky" targetRef="FraudReview"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Risky_Cleared" sourceRef="Risky" targetRef="Cleared"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.riskScore != null &amp;&amp; data.riskScore &lt;= 70</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cleared_Large" sourceRef="Cleared" targetRef="Large"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_FraudReview_Legit" sourceRef="FraudReview" targetRef="Legit"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Legit_Large" sourceRef="Legit" targetRef="Large"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.legitimate == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Legit_Rejected" sourceRef="Legit" targetRef="Rejected"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Legit_Cleared" sourceRef="Legit" targetRef="Cleared"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.legitimate == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Legit_TellRefused" sourceRef="Legit" targetRef="TellRefused"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellRefused_Rejected" sourceRef="TellRefused" targetRef="Rejected"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Large_Supervisor" sourceRef="Large" targetRef="Supervisor"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.amount &gt; 500</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Large_Method" sourceRef="Large" targetRef="Method"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Large_ToRefund" sourceRef="Large" targetRef="ToRefund"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ToRefund_Method" sourceRef="ToRefund" targetRef="Method"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Supervisor_Approved" sourceRef="Supervisor" targetRef="Approved"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Approved_Method" sourceRef="Approved" targetRef="Method"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Approved_Rejected" sourceRef="Approved" targetRef="Rejected"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_ToRefund" sourceRef="Approved" targetRef="ToRefund"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_TellRefused" sourceRef="Approved" targetRef="TellRefused"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Method_ToCard" sourceRef="Method" targetRef="ToCard"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.method == 'card'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Method_ToCredit" sourceRef="Method" targetRef="ToCredit"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_ToCard_Tell" sourceRef="ToCard" targetRef="Tell"></bpmn:sequenceFlow>
@@ -48,7 +54,10 @@
       <bpmndi:BPMNShape id="Risky_di" bpmnElement="Risky" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="FraudReview_di" bpmnElement="FraudReview"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Legit_di" bpmnElement="Legit" isMarkerVisible="true"><dc:Bounds x="650" y="290" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1257" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellRefused_di" bpmnElement="TellRefused"><dc:Bounds x="1000" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1132" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cleared_di" bpmnElement="Cleared" isMarkerVisible="true"><dc:Bounds x="725" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ToRefund_di" bpmnElement="ToRefund" isMarkerVisible="true"><dc:Bounds x="1175" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Large_di" bpmnElement="Large" isMarkerVisible="true"><dc:Bounds x="800" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Supervisor_di" bpmnElement="Supervisor"><dc:Bounds x="925" y="495" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="1100" y="510" width="50" height="50" /></bpmndi:BPMNShape>
@@ -60,15 +69,18 @@
       <bpmndi:BPMNEdge id="Flow_Asked_Score_di" bpmnElement="Flow_Asked_Score"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Score_Risky_di" bpmnElement="Flow_Score_Risky"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Risky_FraudReview_di" bpmnElement="Flow_Risky_FraudReview"><di:waypoint x="400" y="95" /><di:waypoint x="438" y="95" /><di:waypoint x="438" y="315" /><di:waypoint x="475" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Risky_Large_di" bpmnElement="Flow_Risky_Large"><di:waypoint x="400" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Risky_Cleared_di" bpmnElement="Flow_Risky_Cleared"><di:waypoint x="400" y="95" /><di:waypoint x="725" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cleared_Large_di" bpmnElement="Flow_Cleared_Large"><di:waypoint x="775" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_FraudReview_Legit_di" bpmnElement="Flow_FraudReview_Legit"><di:waypoint x="575" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Legit_Large_di" bpmnElement="Flow_Legit_Large"><di:waypoint x="700" y="315" /><di:waypoint x="750" y="315" /><di:waypoint x="750" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Legit_Rejected_di" bpmnElement="Flow_Legit_Rejected"><di:waypoint x="700" y="315" /><di:waypoint x="979" y="315" /><di:waypoint x="979" y="425" /><di:waypoint x="1257" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Legit_Cleared_di" bpmnElement="Flow_Legit_Cleared"><di:waypoint x="675" y="290" /><di:waypoint x="675" y="270" /><di:waypoint x="750" y="270" /><di:waypoint x="750" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Legit_TellRefused_di" bpmnElement="Flow_Legit_TellRefused"><di:waypoint x="700" y="315" /><di:waypoint x="1025" y="315" /><di:waypoint x="1025" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellRefused_Rejected_di" bpmnElement="Flow_TellRefused_Rejected"><di:waypoint x="1100" y="205" /><di:waypoint x="1132" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Large_Supervisor_di" bpmnElement="Flow_Large_Supervisor"><di:waypoint x="850" y="95" /><di:waypoint x="888" y="95" /><di:waypoint x="888" y="535" /><di:waypoint x="925" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Large_Method_di" bpmnElement="Flow_Large_Method"><di:waypoint x="850" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Large_ToRefund_di" bpmnElement="Flow_Large_ToRefund"><di:waypoint x="850" y="95" /><di:waypoint x="1175" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToRefund_Method_di" bpmnElement="Flow_ToRefund_Method"><di:waypoint x="1225" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Supervisor_Approved_di" bpmnElement="Flow_Supervisor_Approved"><di:waypoint x="1025" y="535" /><di:waypoint x="1100" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approved_Method_di" bpmnElement="Flow_Approved_Method"><di:waypoint x="1150" y="535" /><di:waypoint x="1200" y="535" /><di:waypoint x="1200" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approved_Rejected_di" bpmnElement="Flow_Approved_Rejected"><di:waypoint x="1150" y="535" /><di:waypoint x="1204" y="535" /><di:waypoint x="1204" y="425" /><di:waypoint x="1257" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_ToRefund_di" bpmnElement="Flow_Approved_ToRefund"><di:waypoint x="1150" y="535" /><di:waypoint x="1200" y="535" /><di:waypoint x="1200" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_TellRefused_di" bpmnElement="Flow_Approved_TellRefused"><di:waypoint x="1125" y="510" /><di:waypoint x="1125" y="280" /><di:waypoint x="1075" y="280" /><di:waypoint x="1075" y="245" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Method_ToCard_di" bpmnElement="Flow_Method_ToCard"><di:waypoint x="1300" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Method_ToCredit_di" bpmnElement="Flow_Method_ToCredit"><di:waypoint x="1300" y="95" /><di:waypoint x="1338" y="95" /><di:waypoint x="1338" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ToCard_Tell_di" bpmnElement="Flow_ToCard_Tell"><di:waypoint x="1475" y="95" /><di:waypoint x="1525" y="95" /></bpmndi:BPMNEdge>

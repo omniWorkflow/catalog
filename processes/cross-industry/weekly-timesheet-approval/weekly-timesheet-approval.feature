@@ -1,5 +1,5 @@
 Feature: Weekly Timesheet Approval
-  A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects.
+  A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll.
 
   Scenario: A normal week: posted
     Given @stub service:timesheets.post with

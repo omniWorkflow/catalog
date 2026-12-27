@@ -14,7 +14,7 @@ tests: ai-refund-assistant.feature
 
 ## Purpose
 
-An AI reads a refund request and proposes what to do and how much; it acts on its own only for small refunds it is sure of; anything over 100 or under 90% confidence waits for a supervisor, who approves, changes the amount, or refuses.
+An AI reads a refund request and proposes what to do and how much; it acts on its own only for small refunds it is sure of; a proposed refusal, anything over 100 or under 90% confidence waits for a supervisor, who approves, changes the amount, or refuses.
 
 ## Business objects
 
@@ -52,3 +52,4 @@ In the model ([ai-refund-assistant.bpmn](ai-refund-assistant.bpmn)), each with i
 - Small and sure: refunded by the AI
 - Large: the supervisor lowers it
 - Unsure: the supervisor refuses
+- The AI proposes a refusal: the supervisor decides, not the AI

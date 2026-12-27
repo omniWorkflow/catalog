@@ -1,5 +1,5 @@
 Feature: Order Fulfilment
-  A paid order is allocated to the nearest warehouse with stock (split across two when none has it all), picked, packed and handed to the carrier; a pick that finds an item missing or damaged goes back to allocation.
+  A paid order is allocated to the nearest warehouse with stock (split into one shipment per warehouse when none has it all), picked, packed and handed to the carrier; a pick that finds an item missing or damaged goes back to allocation, and after the third failed pick the order is referred to customer service.
 
   Scenario: One warehouse, picked first time
     Given @stub service:wms.allocate with
@@ -15,6 +15,10 @@ Feature: Order Fulfilment
       return {"trackingNumber":"TRK-1"};
       """
       And @stub service:notify.tracking with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.customerService with
       """javascript
       return {};
       """
@@ -48,6 +52,10 @@ Feature: Order Fulfilment
       """javascript
       return {};
       """
+      And @stub service:notify.customerService with
+      """javascript
+      return {};
+      """
     When @start process:order-fulfilment as :c
       | orderNumber | "SO-2" |
       | postcode | "B2" |
@@ -61,4 +69,41 @@ Feature: Order Fulfilment
       And @check :c passed element:Release
       And @check :c passed element:Shipped
       And @check :c data.shipments is 2
+      And @check :c status is "end"
+
+  Scenario: Three failed picks: referred to customer service
+    Given @stub service:wms.allocate with
+      """javascript
+      return {"warehouses":"MAN"};
+      """
+      And @stub service:wms.release with
+      """javascript
+      return {};
+      """
+      And @stub service:carrier.book with
+      """javascript
+      return {"trackingNumber":"TRK-3"};
+      """
+      And @stub service:notify.tracking with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.customerService with
+      """javascript
+      return {};
+      """
+    When @start process:order-fulfilment as :c
+      | orderNumber | "SO-3" |
+      | postcode | "M4" |
+      And @invoke element:Pick in :c
+        | pickOk | false |
+      And @invoke element:Pick in :c
+        | pickOk | false |
+      And @invoke element:Pick in :c
+        | pickOk | false |
+    Then @check :c passed element:Release 3 times
+      And @check :c passed element:Allocate 3 times
+      And @check :c passed element:Refer
+      And @check :c passed element:Unfulfilled
+      And @check :c passed element:Pack 0 times
       And @check :c status is "end"

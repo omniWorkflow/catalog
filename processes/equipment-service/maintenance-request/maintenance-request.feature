@@ -1,5 +1,5 @@
 Feature: Maintenance Request
-  A fault on equipment is reported and prioritised: a safety fault takes the machine out of service at once; a technician is assigned, orders parts when needed, repairs it, and the requester confirms; an urgent one not started in four hours is escalated.
+  A fault on equipment is reported and prioritised: a safety fault takes the machine out of service at once; a technician is assigned and diagnoses it, parts are ordered when needed and Stores confirms they are in, the technician repairs it until the requester confirms it works, and it is returned to service; a safety or urgent fault not diagnosed within four hours is escalated to the maintenance supervisor while the work carries on.
 
   Scenario: Routine, no parts, fixed
     Given @stub service:eam.lockout with
@@ -71,6 +71,7 @@ Feature: Maintenance Request
         | working | true |
     Then @check :c passed element:Lockout
       And @check :c passed element:Escalate
+      And @check :c passed element:Escalated
       And @check :c passed element:OrderParts
       And @check :c passed element:Fixed
       And @check :c status is "end"
@@ -108,4 +109,40 @@ Feature: Maintenance Request
     Then @check :c passed element:Routine
       And @check :c passed element:Fixed
       And @check :c passed element:Escalate 0 times
+      And @check :c status is "end"
+
+  Scenario: Urgent and slow: the supervisor alerted, the work carries on
+    Given @stub service:eam.lockout with
+      """javascript
+      return {};
+      """
+      And @stub service:eam.assign with
+      """javascript
+      return {"technician":"di"};
+      """
+      And @stub service:notify.maintenanceSupervisor with
+      """javascript
+      return {};
+      """
+      And @stub service:erp.orderParts with
+      """javascript
+      return {};
+      """
+      And @stub service:eam.release with
+      """javascript
+      return {};
+      """
+    When @start process:maintenance-request as :c
+      | asset | "Lift 2" |
+      | priority | "urgent" |
+      And @invoke element:Slow in :c
+    Then @check :c passed element:Escalate
+      And @check :c passed element:Escalated
+    When @invoke element:Diagnose in :c
+        | needsParts | false |
+      And @invoke element:Repair in :c
+      And @invoke element:Confirm in :c
+        | working | true |
+    Then @check :c passed element:Lockout 0 times
+      And @check :c passed element:Fixed
       And @check :c status is "end"

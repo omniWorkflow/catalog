@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Refund Request"
-description: "A customer asks for money back: a risky request is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told."
+description: "A customer asks for money back: a risky request (or one the risk check could not score) is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told; a refused request is explained to the customer."
 tags: ["refunds", "fraud check", "approval", "store credit", "payments", "customer service"]
 category: "Customer service"
 objects: [model/subjects/finance/payment/refund.md, model/subjects/request/order/order.md, model/subjects/finance/payment/payment.md]
@@ -14,7 +14,7 @@ tests: refund-request.feature
 
 ## Purpose
 
-A customer asks for money back: a risky request is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told.
+A customer asks for money back: a risky request (or one the risk check could not score) is reviewed for fraud, a large one needs a supervisor, and the refund goes back to the card or as store credit before the customer is told; a refused request is explained to the customer.
 
 ## Business objects
 
@@ -46,6 +46,7 @@ In the model ([refund-request.bpmn](refund-request.bpmn)), each with its descrip
 | Refund the card | `ToCard` |
 | Issue store credit | `ToCredit` |
 | Tell the customer | `Tell` |
+| Tell the customer it is refused | `TellRefused` |
 
 ## Scenarios
 
@@ -53,5 +54,6 @@ In the model ([refund-request.bpmn](refund-request.bpmn)), each with its descrip
 
 - Low risk, small: back to the card
 - Risky but legitimate, large and approved: store credit
-- Fraudulent: refused
-- Large, the supervisor refuses
+- Fraudulent: refused, and the customer told
+- Large, the supervisor refuses, and the customer told
+- No risk score: the fraud team reviews it

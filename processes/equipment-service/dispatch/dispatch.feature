@@ -4,7 +4,7 @@ Feature: Dispatch
   Scenario: Technician assigned
     Given @stub service:field.findTechnician with
       """javascript
-      return {"available":true};
+      return {"available":true,"technician":"tech.ravi"};
       """
     And @stub service:field.notifyCustomer with
       """javascript
@@ -15,12 +15,19 @@ Feature: Dispatch
       return {};
       """
     When @start process:dispatch as :c
+      | requestId | "SR-1" |
+      | customer | "Acme Foods" |
+      | site | "Leeds depot" |
+      | skill | "refrigeration" |
     And @invoke element:Confirm in :c
-    Then @check :c passed element:Dispatched
+    Then @check :c passed element:Notify
+      And @check :c passed element:Dispatched
+      And @check :c passed element:Queue 0 times
+      And @check :c data.technician is "tech.ravi"
       And @check :c status is "end"
 
   Scenario: No technician available
-    And @stub service:field.findTechnician with
+    Given @stub service:field.findTechnician with
       """javascript
       return {"available":false};
       """
@@ -33,5 +40,10 @@ Feature: Dispatch
       return {};
       """
     When @start process:dispatch as :c
+      | requestId | "SR-2" |
+      | customer | "Acme Foods" |
+      | site | "Hull depot" |
+      | skill | "refrigeration" |
     Then @check :c passed element:Queued
+      And @check :c passed element:Confirm 0 times
       And @check :c status is "end"

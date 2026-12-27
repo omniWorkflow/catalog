@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Product Listing Generation" processRef="ProductListingGeneration" /></bpmn:collaboration>
   <bpmn:process id="ProductListingGeneration" name="Product Listing Generation" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>SheetIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Extract</bpmn:flowNodeRef><bpmn:flowNodeRef>Complete</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Write</bpmn:flowNodeRef><bpmn:flowNodeRef>Claims</bpmn:flowNodeRef><bpmn:flowNodeRef>Count</bpmn:flowNodeRef><bpmn:flowNodeRef>Clean</bpmn:flowNodeRef><bpmn:flowNodeRef>Live</bpmn:flowNodeRef><bpmn:flowNodeRef>Listed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Merchandiser" name="Merchandiser"><bpmn:flowNodeRef>Fill</bpmn:flowNodeRef><bpmn:flowNodeRef>Approve</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>A product's supplier sheet goes through AI steps one after another: pull out the specifications (a merchandiser fills any that are missing), write the listing, check it for claims the shop may not make (rewritten once, then left to the merchandiser), and the merchandiser approves it before it goes live.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>SheetIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Extract</bpmn:flowNodeRef><bpmn:flowNodeRef>Complete</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Write</bpmn:flowNodeRef><bpmn:flowNodeRef>Claims</bpmn:flowNodeRef><bpmn:flowNodeRef>Count</bpmn:flowNodeRef><bpmn:flowNodeRef>Clean</bpmn:flowNodeRef><bpmn:flowNodeRef>Live</bpmn:flowNodeRef><bpmn:flowNodeRef>Listed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Merchandiser" name="Merchandiser"><bpmn:flowNodeRef>Fill</bpmn:flowNodeRef><bpmn:flowNodeRef>Approve</bpmn:flowNodeRef><bpmn:flowNodeRef>Approved</bpmn:flowNodeRef><bpmn:flowNodeRef>NotListed</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A product's supplier sheet goes through AI steps one after another: pull out the specifications (a merchandiser fills any that are missing), write the listing, check it for claims the specifications do not back up (rewritten once, then left to the merchandiser), and the merchandiser approves it before it goes live, or rejects it.</bpmn:documentation>
     <bpmn:startEvent id="SheetIn" name="Supplier sheet received"><bpmn:extensionElements><camunda:formData><camunda:formField id="sku" label="Product" type="string" /><camunda:formField id="sheet" label="Supplier sheet" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Extract" name="Pull out the specifications" camunda:delegateExpression="ai.extractSpecs"><bpmn:documentation>An AI pulls the product's specifications out of the supplier sheet.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="sheet">${data.sheet}</camunda:inputParameter><camunda:outputParameter name="specs">${output.specs}</camunda:outputParameter><camunda:outputParameter name="missing">${output.missing}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Anything missing?" default="Flow_Complete_Merge" />
@@ -14,9 +14,11 @@
     <bpmn:serviceTask id="Claims" name="Check the claims" camunda:delegateExpression="ai.checkClaims"><bpmn:documentation>An AI checks the listing makes no claim the specifications do not support.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="listing">${data.listing}</camunda:inputParameter><camunda:outputParameter name="claims">${output.claims}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:scriptTask id="Count" name="Count the passes" scriptFormat="JavaScript"><bpmn:documentation>Counts the writing passes, to stop after too many.</bpmn:documentation><bpmn:script>data.passes = (Number(data.passes) || 0) + 1;</bpmn:script></bpmn:scriptTask>
     <bpmn:exclusiveGateway id="Clean" name="Claims clean?" default="Flow_Clean_Write" />
-    <bpmn:userTask id="Approve" name="Merchandiser approves" camunda:candidateGroups="Merchandiser"><bpmn:documentation>A merchandiser approves the listing or edits it.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="listing" label="Listing" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="Approve" name="Merchandiser approves" camunda:candidateGroups="Merchandiser"><bpmn:documentation>A merchandiser reads the listing (and any claims still flagged), may edit it, and approves it or rejects it.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="listing" label="Listing" type="string" /><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Approved" name="Approved?" default="Flow_Approved_NotListed" />
     <bpmn:serviceTask id="Live" name="Put it live" camunda:delegateExpression="shop.publishListing"><bpmn:documentation>Puts the listing live in the shop.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="sku">${data.sku}</camunda:inputParameter><camunda:inputParameter name="listing">${data.listing}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Listed" name="Listed" />
+    <bpmn:endEvent id="NotListed" name="Listing rejected" />
     <bpmn:sequenceFlow id="Flow_SheetIn_Extract" sourceRef="SheetIn" targetRef="Extract"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Extract_Complete" sourceRef="Extract" targetRef="Complete"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Complete_Fill" sourceRef="Complete" targetRef="Fill"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.missing &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
@@ -28,7 +30,9 @@
     <bpmn:sequenceFlow id="Flow_Count_Clean" sourceRef="Count" targetRef="Clean"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Clean_Approve" sourceRef="Clean" targetRef="Approve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.claims == '' || data.passes &gt;= 2</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Clean_Write" sourceRef="Clean" targetRef="Write"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Approve_Live" sourceRef="Approve" targetRef="Live"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approve_Approved" sourceRef="Approve" targetRef="Approved"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_Live" sourceRef="Approved" targetRef="Live"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Approved_NotListed" sourceRef="Approved" targetRef="NotListed"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Live_Listed" sourceRef="Live" targetRef="Listed"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ProductListingGeneration">
@@ -46,6 +50,8 @@
       <bpmndi:BPMNShape id="Count_di" bpmnElement="Count"><dc:Bounds x="1075" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Clean_di" bpmnElement="Clean" isMarkerVisible="true"><dc:Bounds x="1250" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve"><dc:Bounds x="1375" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true"><dc:Bounds x="1500" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotListed_di" bpmnElement="NotListed"><dc:Bounds x="1707" y="187" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Live_di" bpmnElement="Live"><dc:Bounds x="1525" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Listed_di" bpmnElement="Listed"><dc:Bounds x="1707" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_SheetIn_Extract_di" bpmnElement="Flow_SheetIn_Extract"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
@@ -59,7 +65,9 @@
       <bpmndi:BPMNEdge id="Flow_Count_Clean_di" bpmnElement="Flow_Count_Clean"><di:waypoint x="1175" y="95" /><di:waypoint x="1250" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Clean_Approve_di" bpmnElement="Flow_Clean_Approve"><di:waypoint x="1300" y="95" /><di:waypoint x="1338" y="95" /><di:waypoint x="1338" y="205" /><di:waypoint x="1375" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Clean_Write_di" bpmnElement="Flow_Clean_Write"><di:waypoint x="1275" y="120" /><di:waypoint x="1275" y="157" /><di:waypoint x="825" y="157" /><di:waypoint x="825" y="135" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approve_Live_di" bpmnElement="Flow_Approve_Live"><di:waypoint x="1475" y="205" /><di:waypoint x="1500" y="205" /><di:waypoint x="1500" y="95" /><di:waypoint x="1525" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve_Approved_di" bpmnElement="Flow_Approve_Approved"><di:waypoint x="1475" y="205" /><di:waypoint x="1500" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_Live_di" bpmnElement="Flow_Approved_Live"><di:waypoint x="1525" y="180" /><di:waypoint x="1525" y="158" /><di:waypoint x="1575" y="158" /><di:waypoint x="1575" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_NotListed_di" bpmnElement="Flow_Approved_NotListed"><di:waypoint x="1550" y="205" /><di:waypoint x="1707" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Live_Listed_di" bpmnElement="Flow_Live_Listed"><di:waypoint x="1625" y="95" /><di:waypoint x="1707" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

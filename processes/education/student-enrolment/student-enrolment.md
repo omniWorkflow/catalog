@@ -15,7 +15,7 @@ tests: student-enrolment.feature
 
 ## Purpose
 
-An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days, the fee is paid or a scholarship applied, and the student is enrolled and given an ID.
+An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days (or withdrawn, and the applicant told), the fee is paid or a scholarship applied, and the student is enrolled and given an ID.
 
 ## Business objects
 
@@ -48,6 +48,7 @@ In the model ([student-enrolment.bpmn](student-enrolment.bpmn)), each with its d
 | Admissions tutor decides | `Tutor` |
 | Send the rejection | `Reject` |
 | Applicant accepts the offer | `Accept` |
+| Tell the applicant the offer is withdrawn | `TellWithdrawn` |
 | Pay the fee | `Fee` |
 | Apply the scholarship | `Scholar` |
 | Enrol and issue an ID | `Enrol` |
@@ -60,4 +61,5 @@ In the model ([student-enrolment.bpmn](student-enrolment.bpmn)), each with its d
 - A near miss, offered by the tutor, on a scholarship
 - A near miss the tutor rejects
 - Far below: rejected
-- Never accepts
+- Never accepts: the offer is withdrawn and the applicant told
+- Exactly at the requirement: an offer, not the tutor

@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Student Enrolment" processRef="StudentEnrolment" /></bpmn:collaboration>
   <bpmn:process id="StudentEnrolment" name="Student Enrolment" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Applied</bpmn:flowNodeRef><bpmn:flowNodeRef>Requirement</bpmn:flowNodeRef><bpmn:flowNodeRef>Meets</bpmn:flowNodeRef><bpmn:flowNodeRef>Reject</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef><bpmn:flowNodeRef>Scholar</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrol</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrolled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AdmissionsTutor" name="Admissions Tutor"><bpmn:flowNodeRef>Tutor</bpmn:flowNodeRef><bpmn:flowNodeRef>TutorSays</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Applicant" name="Applicant"><bpmn:flowNodeRef>Accept</bpmn:flowNodeRef><bpmn:flowNodeRef>Expire</bpmn:flowNodeRef><bpmn:flowNodeRef>Withdrawn</bpmn:flowNodeRef><bpmn:flowNodeRef>Funded</bpmn:flowNodeRef><bpmn:flowNodeRef>Fee</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days, the fee is paid or a scholarship applied, and the student is enrolled and given an ID.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Applied</bpmn:flowNodeRef><bpmn:flowNodeRef>Requirement</bpmn:flowNodeRef><bpmn:flowNodeRef>Meets</bpmn:flowNodeRef><bpmn:flowNodeRef>Reject</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef><bpmn:flowNodeRef>Scholar</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrol</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrolled</bpmn:flowNodeRef><bpmn:flowNodeRef>TellWithdrawn</bpmn:flowNodeRef><bpmn:flowNodeRef>Withdrawn</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AdmissionsTutor" name="Admissions Tutor"><bpmn:flowNodeRef>Tutor</bpmn:flowNodeRef><bpmn:flowNodeRef>TutorSays</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Applicant" name="Applicant"><bpmn:flowNodeRef>Accept</bpmn:flowNodeRef><bpmn:flowNodeRef>Expire</bpmn:flowNodeRef><bpmn:flowNodeRef>Funded</bpmn:flowNodeRef><bpmn:flowNodeRef>Fee</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days (or withdrawn, and the applicant told), the fee is paid or a scholarship applied, and the student is enrolled and given an ID.</bpmn:documentation>
     <bpmn:startEvent id="Applied" name="Application received"><bpmn:extensionElements><camunda:formData><camunda:formField id="applicant" label="Applicant" type="string" /><camunda:formField id="course" label="Course" type="string" /><camunda:formField id="points" label="Entry points" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Requirement" name="Course requirement" camunda:delegateExpression="sis.requirement"><bpmn:documentation>Reads the course's entry requirement.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="course">${data.course}</camunda:inputParameter><camunda:outputParameter name="required">${output.required}</camunda:outputParameter><camunda:outputParameter name="fee">${output.fee}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Meets" name="Meets it?" default="Flow_Meets_Reject" />
@@ -14,6 +14,7 @@
     <bpmn:endEvent id="Rejected" name="Rejected" />
     <bpmn:userTask id="Accept" name="Applicant accepts the offer" camunda:candidateGroups="Applicant"><bpmn:documentation>The applicant accepts the offer and says whether they hold a scholarship.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="scholarship" label="Has a scholarship" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:boundaryEvent id="Expire" name="21 days" attachedToRef="Accept"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P21D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:serviceTask id="TellWithdrawn" name="Tell the applicant the offer is withdrawn" camunda:delegateExpression="notify.offerWithdrawn"><bpmn:documentation>Tells the applicant the offer is withdrawn because they did not accept it within 21 days.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="applicant">${data.applicant}</camunda:inputParameter><camunda:inputParameter name="course">${data.course}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Withdrawn" name="Offer withdrawn" />
     <bpmn:exclusiveGateway id="Funded" name="Scholarship?" default="Flow_Funded_Fee" />
     <bpmn:userTask id="Fee" name="Pay the fee" camunda:candidateGroups="Applicant"><bpmn:documentation>The applicant pays the fee.</bpmn:documentation></bpmn:userTask>
@@ -24,13 +25,14 @@
     <bpmn:sequenceFlow id="Flow_Applied_Requirement" sourceRef="Applied" targetRef="Requirement"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Requirement_Meets" sourceRef="Requirement" targetRef="Meets"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Meets_Accept" sourceRef="Meets" targetRef="Accept"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.points &gt;= data.required</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Meets_Tutor" sourceRef="Meets" targetRef="Tutor"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.points &gt;= data.required - 8</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Meets_Tutor" sourceRef="Meets" targetRef="Tutor"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.points &gt;= data.required - 8 &amp;&amp; data.points &lt; data.required</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Meets_Reject" sourceRef="Meets" targetRef="Reject"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Tutor_TutorSays" sourceRef="Tutor" targetRef="TutorSays"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_TutorSays_Accept" sourceRef="TutorSays" targetRef="Accept"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'offer'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_TutorSays_Reject" sourceRef="TutorSays" targetRef="Reject"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Reject_Rejected" sourceRef="Reject" targetRef="Rejected"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Expire_Withdrawn" sourceRef="Expire" targetRef="Withdrawn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Expire_TellWithdrawn" sourceRef="Expire" targetRef="TellWithdrawn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellWithdrawn_Withdrawn" sourceRef="TellWithdrawn" targetRef="Withdrawn"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Accept_Funded" sourceRef="Accept" targetRef="Funded"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Funded_Scholar" sourceRef="Funded" targetRef="Scholar"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.scholarship == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Funded_Fee" sourceRef="Funded" targetRef="Fee"></bpmn:sequenceFlow>
@@ -53,7 +55,8 @@
       <bpmndi:BPMNShape id="Reject_di" bpmnElement="Reject"><dc:Bounds x="1525" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1707" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Accept_di" bpmnElement="Accept"><dc:Bounds x="475" y="275" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Withdrawn_di" bpmnElement="Withdrawn"><dc:Bounds x="657" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellWithdrawn_di" bpmnElement="TellWithdrawn"><dc:Bounds x="1310" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Withdrawn_di" bpmnElement="Withdrawn"><dc:Bounds x="1440" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Funded_di" bpmnElement="Funded" isMarkerVisible="true"><dc:Bounds x="650" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Fee_di" bpmnElement="Fee"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Scholar_di" bpmnElement="Scholar"><dc:Bounds x="775" y="55" width="100" height="80" /></bpmndi:BPMNShape>
@@ -70,7 +73,8 @@
       <bpmndi:BPMNEdge id="Flow_TutorSays_Accept_di" bpmnElement="Flow_TutorSays_Accept"><di:waypoint x="1425" y="230" /><di:waypoint x="1425" y="377" /><di:waypoint x="525" y="377" /><di:waypoint x="525" y="355" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_TutorSays_Reject_di" bpmnElement="Flow_TutorSays_Reject"><di:waypoint x="1450" y="205" /><di:waypoint x="1488" y="205" /><di:waypoint x="1488" y="95" /><di:waypoint x="1525" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Reject_Rejected_di" bpmnElement="Flow_Reject_Rejected"><di:waypoint x="1625" y="95" /><di:waypoint x="1707" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Expire_Withdrawn_di" bpmnElement="Flow_Expire_Withdrawn"><di:waypoint x="547" y="373" /><di:waypoint x="547" y="425" /><di:waypoint x="657" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Expire_TellWithdrawn_di" bpmnElement="Flow_Expire_TellWithdrawn"><di:waypoint x="547" y="373" /><di:waypoint x="547" y="472" /><di:waypoint x="1360" y="472" /><di:waypoint x="1360" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellWithdrawn_Withdrawn_di" bpmnElement="Flow_TellWithdrawn_Withdrawn"><di:waypoint x="1410" y="95" /><di:waypoint x="1440" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Accept_Funded_di" bpmnElement="Flow_Accept_Funded"><di:waypoint x="575" y="315" /><di:waypoint x="650" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Funded_Scholar_di" bpmnElement="Flow_Funded_Scholar"><di:waypoint x="700" y="315" /><di:waypoint x="738" y="315" /><di:waypoint x="738" y="95" /><di:waypoint x="775" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Funded_Fee_di" bpmnElement="Flow_Funded_Fee"><di:waypoint x="700" y="315" /><di:waypoint x="738" y="315" /><di:waypoint x="738" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>

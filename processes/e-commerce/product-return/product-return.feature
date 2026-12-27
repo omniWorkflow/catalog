@@ -1,5 +1,5 @@
 Feature: Product Return
-  A customer returns a product: faulty or wrong items are always taken back, a change of mind within 30 days; a label is sent, the parcel is expected within 21 days, inspected, restocked or written off, and the customer refunded.
+  A customer returns a product: faulty or wrong items are always taken back, a change of mind within 30 days; a label is sent, the parcel is expected within 21 days (or the return expires and the customer is told), inspected, restocked or written off, and the customer refunded.
 
   Scenario: Changed mind in time: restocked and refunded
     Given @stub service:crm.declineReturn with
@@ -21,6 +21,10 @@ Feature: Product Return
       And @stub service:payments.refund with
       """javascript
       return {"refundId":"R-1"};
+      """
+      And @stub service:crm.tellReturnExpired with
+      """javascript
+      return {};
       """
     When @start process:product-return as :c
       | orderNumber | "SO-1" |
@@ -57,6 +61,10 @@ Feature: Product Return
       """javascript
       return {"refundId":"R-2"};
       """
+      And @stub service:crm.tellReturnExpired with
+      """javascript
+      return {};
+      """
     When @start process:product-return as :c
       | orderNumber | "SO-2" |
       | reason | "faulty" |
@@ -90,6 +98,10 @@ Feature: Product Return
       """javascript
       return {};
       """
+      And @stub service:crm.tellReturnExpired with
+      """javascript
+      return {};
+      """
     When @start process:product-return as :c
       | orderNumber | "SO-3" |
       | reason | "changed-mind" |
@@ -99,7 +111,7 @@ Feature: Product Return
       And @check :c passed element:Label 0 times
       And @check :c status is "end"
 
-  Scenario: The parcel never comes
+  Scenario: The parcel never comes: the return expires and the customer is told
     Given @stub service:crm.declineReturn with
       """javascript
       return {};
@@ -120,12 +132,17 @@ Feature: Product Return
       """javascript
       return {};
       """
+      And @stub service:crm.tellReturnExpired with
+      """javascript
+      return {};
+      """
     When @start process:product-return as :c
       | orderNumber | "SO-4" |
       | reason | "wrong-item" |
       | daysSincePurchase | 3 |
       | price | 60 |
       And @invoke element:Expired in :c
-    Then @check :c passed element:ReturnExpired
+    Then @check :c passed element:TellExpired
+      And @check :c passed element:ReturnExpired
       And @check :c passed element:Refund 0 times
       And @check :c status is "end"

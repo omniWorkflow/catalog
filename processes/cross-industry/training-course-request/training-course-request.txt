@@ -2,4 +2,4 @@ Training Course Request
 
 We need a process for employees to ask to go on a training course, from the request through to recording that they completed it. The employee's line manager approves courses, HR also has a say on expensive ones, and the employee confirms afterwards that they attended.
 
-Mandatory training is booked straight away without anyone needing to approve it. Any other course needs the line manager's approval, and a course costing more than 2,000 needs HR's approval as well; if either says no, the request is declined. Once a course is approved it is booked. After the course, if the employee attended, we record the completion against their record; if they did not turn up, we note it as a no-show.
+Mandatory training is booked straight away without anyone needing to approve it. Any other course needs the line manager's approval, and a course costing more than 2,000 needs HR's approval as well; if either says no, the request is declined and the employee is told. Once a course is approved it is booked. After the course, if the employee attended, we record the completion against their record; if they did not turn up, we note it as a no-show.

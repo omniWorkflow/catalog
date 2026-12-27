@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Emergency Response"
-description: "An emergency is classified, critical incidents page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing."
+description: "An emergency is classified, critical incidents (and any the classification cannot decide) page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing."
 tags: ["emergency response", "incident", "field service", "critical", "recovery"]
 category: "Field Services"
 objects: [model/subjects/case/case/incident.md, model/subjects/work/work-effort/work-order.md, model/subjects/work/work-effort/assignment.md, model/subjects/location/site/site.md]
@@ -14,7 +14,7 @@ tests: emergency-response.feature
 
 ## Purpose
 
-An emergency is classified, critical incidents page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing.
+An emergency is classified, critical incidents (and any the classification cannot decide) page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing.
 
 ## Business objects
 
@@ -31,8 +31,9 @@ What it acts on (the first, the one it is about):
 
 ## Performers
 
-- IncidentCommander
-- ServiceDesk
+- System
+- Incident Commander
+- Service Desk
 
 ## Steps
 
@@ -53,3 +54,4 @@ In the model ([emergency-response.bpmn](emergency-response.bpmn)), each with its
 
 - Critical incident resolved
 - Noncritical incident routed
+- The classification gives no answer: handled as critical

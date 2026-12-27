@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Order Fulfilment"
-description: "A paid order is allocated to the nearest warehouse with stock (split across two when none has it all), picked, packed and handed to the carrier"
+description: "A paid order is allocated to the nearest warehouse with stock (split into one shipment per warehouse when none has it all), picked, packed and handed to the carrier"
 tags: ["fulfilment", "picking", "packing", "shipping", "warehouse", "e-commerce"]
 category: "Operations"
 objects: [model/subjects/fulfillment/fulfillment/fulfillment-order.md, model/subjects/fulfillment/fulfillment/shipment.md, model/subjects/fulfillment/fulfillment/package.md, model/subjects/request/order/order.md, model/subjects/resource/inventory-item/inventory-item.md]
@@ -14,7 +14,7 @@ tests: order-fulfilment.feature
 
 ## Purpose
 
-A paid order is allocated to the nearest warehouse with stock (split across two when none has it all), picked, packed and handed to the carrier; a pick that finds an item missing or damaged goes back to allocation.
+A paid order is allocated to the nearest warehouse with stock (split into one shipment per warehouse when none has it all), picked, packed and handed to the carrier; a pick that finds an item missing or damaged goes back to allocation, and after the third failed pick the order is referred to customer service.
 
 ## Business objects
 
@@ -45,7 +45,9 @@ In the model ([order-fulfilment.bpmn](order-fulfilment.bpmn)), each with its des
 | Allocate to a warehouse | `Allocate` |
 | Split the shipment | `SplitShip` |
 | Pick | `Pick` |
+| Count the failed pick | `CountFailed` |
 | Release the allocation | `Release` |
+| Refer to customer service | `Refer` |
 | Pack | `Pack` |
 | Book the carrier | `Carrier` |
 | Send tracking | `Tell` |
@@ -56,3 +58,4 @@ In the model ([order-fulfilment.bpmn](order-fulfilment.bpmn)), each with its des
 
 - One warehouse, picked first time
 - Split across two; a damaged item sends it back to allocation
+- Three failed picks: referred to customer service

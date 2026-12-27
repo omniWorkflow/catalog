@@ -14,7 +14,7 @@ tests: service-execution.feature
 
 ## Purpose
 
-A technician checks in, authorization is verified, the service is performed and captured, and the work order is closed; unauthorized work is stopped.
+A technician checks in, authorization is verified, the service is performed and captured, and the work order is closed; unauthorized work is stopped and the technician told.
 
 ## Business objects
 
@@ -31,6 +31,7 @@ What it acts on (the first, the one it is about):
 
 ## Performers
 
+- System
 - Technician
 
 ## Steps
@@ -44,10 +45,11 @@ In the model ([service-execution.bpmn](service-execution.bpmn)), each with its d
 | Perform service | `Perform` |
 | Capture completion | `Capture` |
 | Close work order | `Close` |
+| Tell the technician to stop | `TellStopped` |
 
 ## Scenarios
 
 [service-execution.feature](service-execution.feature):
 
 - Authorized work completed
-- Unauthorized work stopped
+- Unauthorized work stopped, and the technician told

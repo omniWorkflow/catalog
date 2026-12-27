@@ -1,5 +1,5 @@
 Feature: Student Enrolment
-  An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days, the fee is paid or a scholarship applied, and the student is enrolled and given an ID.
+  An applicant's grades are checked against the course entry requirement; a near miss goes to the admissions tutor; an offer is accepted within 21 days (or withdrawn, and the applicant told), the fee is paid or a scholarship applied, and the student is enrolled and given an ID.
 
   Scenario: Meets the requirement, pays the fee
     Given @stub service:sis.requirement with
@@ -17,6 +17,10 @@ Feature: Student Enrolment
       And @stub service:sis.enrol with
       """javascript
       return {"studentId":"ST-1"};
+      """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
       """
     When @start process:student-enrolment as :c
       | applicant | "ann" |
@@ -48,6 +52,10 @@ Feature: Student Enrolment
       """javascript
       return {"studentId":"ST-2"};
       """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
+      """
     When @start process:student-enrolment as :c
       | applicant | "bob" |
       | course | "CS" |
@@ -78,6 +86,10 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
+      """
     When @start process:student-enrolment as :c
       | applicant | "cy" |
       | course | "Med" |
@@ -104,6 +116,10 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
+      """
     When @start process:student-enrolment as :c
       | applicant | "di" |
       | course | "Med" |
@@ -112,7 +128,7 @@ Feature: Student Enrolment
       And @check :c passed element:Tutor 0 times
       And @check :c status is "end"
 
-  Scenario: Never accepts
+  Scenario: Never accepts: the offer is withdrawn and the applicant told
     Given @stub service:sis.requirement with
       """javascript
       return {"required":128,"fee":9000};
@@ -129,10 +145,48 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
+      """
     When @start process:student-enrolment as :c
       | applicant | "ed" |
       | course | "CS" |
       | points | 150 |
       And @invoke element:Expire in :c
-    Then @check :c passed element:Withdrawn
+    Then @check :c passed element:TellWithdrawn
+      And @check :c passed element:Withdrawn
+      And @check :c passed element:Enrol 0 times
+      And @check :c status is "end"
+
+  Scenario: Exactly at the requirement: an offer, not the tutor
+    Given @stub service:sis.requirement with
+      """javascript
+      return {"required":128,"fee":9000};
+      """
+      And @stub service:notify.rejection with
+      """javascript
+      return {};
+      """
+      And @stub service:finance.applyScholarship with
+      """javascript
+      return {};
+      """
+      And @stub service:sis.enrol with
+      """javascript
+      return {"studentId":"ST-6"};
+      """
+      And @stub service:notify.offerWithdrawn with
+      """javascript
+      return {};
+      """
+    When @start process:student-enrolment as :c
+      | applicant | "flo" |
+      | course | "CS" |
+      | points | 128 |
+      And @invoke element:Accept in :c
+        | scholarship | true |
+    Then @check :c passed element:Tutor 0 times
+      And @check :c passed element:Scholar
+      And @check :c passed element:Enrolled
       And @check :c status is "end"

@@ -2,4 +2,4 @@ Refund Request
 
 We need a process for handling customers' requests for money back on an order. Every request is checked for fraud risk, the fraud team looks at the risky ones, and a supervisor signs off large refunds.
 
-A request with a high fraud risk (a risk score over 70) is reviewed by the fraud team, and is refused if they judge it not legitimate. Refunds over 500 need a supervisor's approval, and are refused if the supervisor says no. Once cleared, the refund goes back to the customer's card or is given as store credit, whichever the customer chose, and the customer is told how they were refunded.
+A request with a high fraud risk (a risk score over 70), or one whose risk could not be scored, is reviewed by the fraud team, and is refused if they judge it not legitimate. Refunds over 500 need a supervisor's approval, and are refused if the supervisor says no. A customer whose refund is refused is told so. Once cleared, the refund goes back to the customer's card or is given as store credit, whichever the customer chose, and the customer is told how they were refunded.

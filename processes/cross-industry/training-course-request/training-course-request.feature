@@ -1,5 +1,5 @@
 Feature: Training Course Request
-  Someone asks to attend a course: mandatory training is booked directly, other courses need the manager and, over 2,000, HR as well; after the course attendance is confirmed and the completion recorded, or a no-show noted.
+  Someone asks to attend a course: mandatory training is booked directly, other courses need the manager and, over 2,000, HR as well, and the employee is told when either declines; after the course attendance is confirmed and the completion recorded, or a no-show noted.
 
   Scenario: Mandatory training, attended
     Given @stub service:learning.book with
@@ -7,6 +7,10 @@ Feature: Training Course Request
       return {"bookingRef":"BK-1"};
       """
       And @stub service:learning.recordCompletion with
+      """javascript
+      return {};
+      """
+      And @stub service:learning.notifyEmployee with
       """javascript
       return {};
       """
@@ -28,6 +32,10 @@ Feature: Training Course Request
       return {"bookingRef":"BK-2"};
       """
       And @stub service:learning.recordCompletion with
+      """javascript
+      return {};
+      """
+      And @stub service:learning.notifyEmployee with
       """javascript
       return {};
       """
@@ -55,6 +63,10 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+      And @stub service:learning.notifyEmployee with
+      """javascript
+      return {};
+      """
     When @start process:training-course-request as :c
       | employee | "tom.lee" |
       | course | "Golf" |
@@ -62,16 +74,21 @@ Feature: Training Course Request
       | mandatory | false |
       And @invoke element:ManagerApproves in :c
         | decision | "reject" |
-    Then @check :c passed element:Declined
+    Then @check :c passed element:TellDeclined
+      And @check :c passed element:Declined
       And @check :c passed element:Book 0 times
       And @check :c status is "end"
 
-  Scenario: A cheap course goes straight to booking; HR declines an expensive one
+  Scenario: An expensive course: the manager approves, HR declines
     Given @stub service:learning.book with
       """javascript
       return {};
       """
       And @stub service:learning.recordCompletion with
+      """javascript
+      return {};
+      """
+      And @stub service:learning.notifyEmployee with
       """javascript
       return {};
       """
@@ -84,7 +101,9 @@ Feature: Training Course Request
         | decision | "approve" |
       And @invoke element:HRApproves in :c
         | hrDecision | "reject" |
-    Then @check :c passed element:Declined
+    Then @check :c passed element:TellDeclined
+      And @check :c passed element:Declined
+      And @check :c passed element:Book 0 times
       And @check :c status is "end"
 
   Scenario: A course under 2,000: the manager approves, booked
@@ -93,6 +112,10 @@ Feature: Training Course Request
       return {"bookingRef":"BK-3"};
       """
       And @stub service:learning.recordCompletion with
+      """javascript
+      return {};
+      """
+      And @stub service:learning.notifyEmployee with
       """javascript
       return {};
       """

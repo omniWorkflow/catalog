@@ -2,4 +2,4 @@ Emergency Response
 
 We need a process for handling reported incidents so that real emergencies get an immediate, coordinated response while everything else goes through normal support. An incident commander leads the response to emergencies; the service desk handles the rest.
 
-Every reported incident is assessed to decide whether it is critical. For a critical incident the on-call team is paged straight away, the incident commander coordinates the emergency response and confirms when service has been recovered, and the incident is then closed. Incidents that are not critical are passed to the service desk to be routed through standard support.
+Every reported incident is assessed to decide whether it is critical; one that cannot be classified is treated as critical. For a critical incident the on-call team is paged straight away, the incident commander coordinates the emergency response and confirms when service has been recovered, and the incident is then closed. Incidents that are not critical are passed to the service desk to be routed through standard support.

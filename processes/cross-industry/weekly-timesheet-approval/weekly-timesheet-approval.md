@@ -1,20 +1,21 @@
 ---
 type: workflow
 title: "Weekly Timesheet Approval"
-description: "A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects."
-tags: ["timesheets", "hours", "approval", "overtime", "payroll", "projects"]
+description: "A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll."
+tags: ["timesheets", "hours", "approval", "overtime", "payroll"]
 category: "HR"
 objects: [model/subjects/workforce/time-entry/time-entry.md, model/subjects/case/decision/approval.md]
 industries: [cross-industry]
 model: weekly-timesheet-approval.bpmn
 tests: weekly-timesheet-approval.feature
+audit-accepted: ["M5 DeputyApproves: the manager (or deputy) decides each round of overtime approval, and the employee ends the loop by bringing the hours within 40, which posts without overtime approval"]
 ---
 
 # Weekly Timesheet Approval
 
 ## Purpose
 
-A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects.
+A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll.
 
 ## Business objects
 

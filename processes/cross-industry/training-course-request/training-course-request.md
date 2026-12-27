@@ -15,7 +15,7 @@ tests: training-course-request.feature
 
 ## Purpose
 
-Someone asks to attend a course: mandatory training is booked directly, other courses need the manager and, over 2,000, HR as well; after the course attendance is confirmed and the completion recorded, or a no-show noted.
+Someone asks to attend a course: mandatory training is booked directly, other courses need the manager and, over 2,000, HR as well, and the employee is told when either declines; after the course attendance is confirmed and the completion recorded, or a no-show noted.
 
 ## Business objects
 
@@ -46,6 +46,7 @@ In the model ([training-course-request.bpmn](training-course-request.bpmn)), eac
 |---|---|
 | Manager approves | `ManagerApproves` |
 | HR approves | `HRApproves` |
+| Tell the employee (declined) | `TellDeclined` |
 | Book the course | `Book` |
 | Confirm attendance | `Attend` |
 | Record the completion | `RecordCompletion` |
@@ -57,5 +58,5 @@ In the model ([training-course-request.bpmn](training-course-request.bpmn)), eac
 - Mandatory training, attended
 - An expensive course: manager and HR approve, then a no-show
 - The manager declines
-- A cheap course goes straight to booking; HR declines an expensive one
+- An expensive course: the manager approves, HR declines
 - A course under 2,000: the manager approves, booked

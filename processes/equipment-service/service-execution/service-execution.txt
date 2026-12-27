@@ -2,4 +2,4 @@ Service Execution
 
 We need a process for carrying out a field service job once a work order has been assigned to a technician, making sure no work is done that has not been authorized.
 
-The technician checks in when they arrive at the site, and the work must then be authorized before anything is done. If it is not authorized, the job is stopped there. If it is, the technician performs the service and records its completion, and the work order is closed.
+The technician checks in when they arrive at the site, and the work must then be authorized before anything is done. If it is not authorized, the job is stopped there and the technician is told not to do it. If it is, the technician performs the service and records its completion, and the work order is closed.

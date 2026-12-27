@@ -14,7 +14,7 @@ tests: product-return.feature
 
 ## Purpose
 
-A customer returns a product: faulty or wrong items are always taken back, a change of mind within 30 days; a label is sent, the parcel is expected within 21 days, inspected, restocked or written off, and the customer refunded.
+A customer returns a product: faulty or wrong items are always taken back, a change of mind within 30 days; a label is sent, the parcel is expected within 21 days (or the return expires and the customer is told), inspected, restocked or written off, and the customer refunded.
 
 ## Business objects
 
@@ -44,6 +44,7 @@ In the model ([product-return.bpmn](product-return.bpmn)), each with its descrip
 | Explain the refusal | `Decline` |
 | Send a return label | `Label` |
 | Receive the parcel | `AwaitParcel` |
+| Tell the customer the return expired | `TellExpired` |
 | Inspect it | `Inspect` |
 | Restock | `Restock` |
 | Write it off | `WriteOff` |
@@ -56,4 +57,4 @@ In the model ([product-return.bpmn](product-return.bpmn)), each with its descrip
 - Changed mind in time: restocked and refunded
 - Faulty after 90 days: still taken back, written off
 - Changed mind too late: declined
-- The parcel never comes
+- The parcel never comes: the return expires and the customer is told

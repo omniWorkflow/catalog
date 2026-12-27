@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Weekly Timesheet Approval" processRef="WeeklyTimesheetApproval" /></bpmn:collaboration>
   <bpmn:process id="WeeklyTimesheetApproval" name="Weekly Timesheet Approval" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Submitted</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>Overtime</bpmn:flowNodeRef><bpmn:flowNodeRef>Post</bpmn:flowNodeRef><bpmn:flowNodeRef>Posted</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Employee" name="Employee"><bpmn:flowNodeRef>Correct</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>ManagerApproves</bpmn:flowNodeRef><bpmn:flowNodeRef>Escalate</bpmn:flowNodeRef><bpmn:flowNodeRef>Decided</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_DeputyManager" name="Deputy Manager"><bpmn:flowNodeRef>DeputyApproves</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll and projects.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Submitted</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>Overtime</bpmn:flowNodeRef><bpmn:flowNodeRef>Post</bpmn:flowNodeRef><bpmn:flowNodeRef>Posted</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Employee" name="Employee"><bpmn:flowNodeRef>Correct</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>ManagerApproves</bpmn:flowNodeRef><bpmn:flowNodeRef>Escalate</bpmn:flowNodeRef><bpmn:flowNodeRef>Answered</bpmn:flowNodeRef><bpmn:flowNodeRef>Decided</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_DeputyManager" name="Deputy Manager"><bpmn:flowNodeRef>DeputyApproves</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A weekly timesheet: hours that do not add up go back to be corrected, up to 40 hours is approved automatically, overtime needs the manager (a deputy after two days), and approved hours are posted to payroll.</bpmn:documentation>
     <bpmn:startEvent id="Submitted" name="Timesheet submitted"><bpmn:extensionElements><camunda:formData><camunda:formField id="employee" label="Employee" type="string" /><camunda:formField id="hours" label="Hours" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:scriptTask id="Check" name="Check the hours" scriptFormat="JavaScript"><bpmn:documentation>Checks the hours add up and finds any overtime.</bpmn:documentation><bpmn:script>data.valid = Number(data.hours) &gt; 0 &amp;&amp; Number(data.hours) &lt;= 80; data.overtime = Number(data.hours) &gt; 40;</bpmn:script></bpmn:scriptTask>
     <bpmn:exclusiveGateway id="Valid" name="Valid?" default="Flow_Valid_Correct" />
@@ -13,6 +13,7 @@
     <bpmn:userTask id="ManagerApproves" name="Approve the overtime" camunda:candidateGroups="Manager"><bpmn:documentation>The manager approves the overtime.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:boundaryEvent id="Escalate" name="Two days" attachedToRef="ManagerApproves"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
     <bpmn:userTask id="DeputyApproves" name="Deputy approves" camunda:candidateGroups="DeputyManager"><bpmn:documentation>The deputy manager approves the overtime when the manager is away.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Answered" name="Answer in" />
     <bpmn:exclusiveGateway id="Decided" name="Approved?" default="Flow_Decided_Correct" />
     <bpmn:serviceTask id="Post" name="Post the hours" camunda:delegateExpression="timesheets.post"><bpmn:documentation>Posts the hours to payroll.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="employee">${data.employee}</camunda:inputParameter><camunda:inputParameter name="hours">${data.hours}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Posted" name="Hours posted" />
@@ -23,9 +24,10 @@
     <bpmn:sequenceFlow id="Flow_Correct_Check" sourceRef="Correct" targetRef="Check"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Overtime_ManagerApproves" sourceRef="Overtime" targetRef="ManagerApproves"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.overtime == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Overtime_Post" sourceRef="Overtime" targetRef="Post"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_ManagerApproves_Decided" sourceRef="ManagerApproves" targetRef="Decided"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ManagerApproves_Answered" sourceRef="ManagerApproves" targetRef="Answered"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Escalate_DeputyApproves" sourceRef="Escalate" targetRef="DeputyApproves"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_DeputyApproves_Decided" sourceRef="DeputyApproves" targetRef="Decided"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DeputyApproves_Answered" sourceRef="DeputyApproves" targetRef="Answered"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Answered_Decided" sourceRef="Answered" targetRef="Decided"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Decided_Post" sourceRef="Decided" targetRef="Post"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Decided_Correct" sourceRef="Decided" targetRef="Correct"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Post_Posted" sourceRef="Post" targetRef="Posted"></bpmn:sequenceFlow>
@@ -44,6 +46,7 @@
       <bpmndi:BPMNShape id="Overtime_di" bpmnElement="Overtime" isMarkerVisible="true"><dc:Bounds x="500" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="ManagerApproves_di" bpmnElement="ManagerApproves"><dc:Bounds x="625" y="275" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DeputyApproves_di" bpmnElement="DeputyApproves"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered" isMarkerVisible="true"><dc:Bounds x="800" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Decided_di" bpmnElement="Decided" isMarkerVisible="true"><dc:Bounds x="950" y="290" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Post_di" bpmnElement="Post"><dc:Bounds x="1075" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Posted_di" bpmnElement="Posted"><dc:Bounds x="1257" y="77" width="36" height="36" /></bpmndi:BPMNShape>
@@ -55,9 +58,10 @@
       <bpmndi:BPMNEdge id="Flow_Correct_Check_di" bpmnElement="Flow_Correct_Check"><di:waypoint x="525" y="245" /><di:waypoint x="525" y="267" /><di:waypoint x="225" y="267" /><di:waypoint x="225" y="135" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Overtime_ManagerApproves_di" bpmnElement="Flow_Overtime_ManagerApproves"><di:waypoint x="550" y="95" /><di:waypoint x="588" y="95" /><di:waypoint x="588" y="315" /><di:waypoint x="625" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Overtime_Post_di" bpmnElement="Flow_Overtime_Post"><di:waypoint x="550" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ManagerApproves_Decided_di" bpmnElement="Flow_ManagerApproves_Decided"><di:waypoint x="725" y="315" /><di:waypoint x="950" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ManagerApproves_Answered_di" bpmnElement="Flow_ManagerApproves_Answered"><di:waypoint x="725" y="315" /><di:waypoint x="800" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Answered_Decided_di" bpmnElement="Flow_Answered_Decided"><di:waypoint x="850" y="315" /><di:waypoint x="950" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Escalate_DeputyApproves_di" bpmnElement="Flow_Escalate_DeputyApproves"><di:waypoint x="697" y="373" /><di:waypoint x="697" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_DeputyApproves_Decided_di" bpmnElement="Flow_DeputyApproves_Decided"><di:waypoint x="875" y="425" /><di:waypoint x="913" y="425" /><di:waypoint x="913" y="315" /><di:waypoint x="950" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DeputyApproves_Answered_di" bpmnElement="Flow_DeputyApproves_Answered"><di:waypoint x="825" y="385" /><di:waypoint x="825" y="340" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Decided_Post_di" bpmnElement="Flow_Decided_Post"><di:waypoint x="1000" y="315" /><di:waypoint x="1038" y="315" /><di:waypoint x="1038" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Decided_Correct_di" bpmnElement="Flow_Decided_Correct"><di:waypoint x="975" y="340" /><di:waypoint x="975" y="362" /><di:waypoint x="525" y="362" /><di:waypoint x="525" y="245" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Post_Posted_di" bpmnElement="Flow_Post_Posted"><di:waypoint x="1175" y="95" /><di:waypoint x="1257" y="95" /></bpmndi:BPMNEdge>
