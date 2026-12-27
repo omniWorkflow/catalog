@@ -1,6 +1,6 @@
 # The catalog's audit (AUDIT.md) on every pull request and push to main: the catalog validator, the model audit (its
-# structure layer: bpmn-server's verify, from npm) and the audit tool's own tests. An error fails the check; an accepted
-# finding (audit-accepted in the model's page) does not.
+# structure layer: bpmn-server's verify, from npm), the tools' own tests, and the diagrams (each .svg its model's as
+# OWF draws it now). An error fails the check; an accepted finding (audit-accepted in the model's page) does not.
 #
 # Scenarios and policy tests run where the release bundle is made (bpmn-internal apps/try: npm run catalog-bundle),
 # not here: they need the whole engine.
@@ -24,10 +24,12 @@ jobs:
         with:
           node-version: 22
       - name: The engine, for the structure layer
-        run: npm install --prefix "$RUNNER_TEMP/engine" --no-save --no-audit --no-fund bpmn-server@next
+        run: npm install --prefix "$RUNNER_TEMP/engine" --no-save --no-audit --no-fund bpmn-server@next bpmn-web@next
       - name: Validator
         run: node tools/coherent-model/validate.mjs
       - name: Tool tests
-        run: node --test tools/coherent-model/*.test.mjs tools/model-audit/*.test.mjs
+        run: node --test tools/coherent-model/*.test.mjs tools/model-audit/*.test.mjs tools/diagrams/*.test.mjs
       - name: Model audit
         run: node tools/model-audit/audit.mjs --engine "$RUNNER_TEMP/engine/node_modules/bpmn-server"
+      - name: Diagrams
+        run: node tools/diagrams/diagrams.mjs --check --engine "$RUNNER_TEMP/engine/node_modules/bpmn-web"

@@ -68,7 +68,8 @@ When the right subject is unclear, or a merge would change a definition other in
 
   Both must pass. Do not edit the validator to make a change pass.
 - A new or changed process model or policy is audited ([AUDIT.md](AUDIT.md)): `node tools/model-audit/audit.mjs <its folder>`
-  reports no error, each warning is fixed or accepted with its reason, and the reviewer checklist is done. CI runs the
-  audit on every pull request. Do not commit `test-cases/` folders: they belong to a release bundle (AUDIT.md, Releasing).
+  reports no error, each warning is fixed or accepted with its reason, and the reviewer checklist is done. A changed model's
+  diagram is drawn again (`node tools/diagrams/diagrams.mjs <its folder>`), not edited. CI runs the audit and checks
+  the diagrams on every pull request. Do not commit `test-cases/` folders: they belong to a release bundle (AUDIT.md, Releasing).
 - `references/` holds upstream source snapshots (BIAN), with their license: inputs for analysis, never edited, never part of the model.
 - [docs/subject-reclassification.md](docs/subject-reclassification.md) records the move from domains to subjects; it is history, not a place to classify new concepts.

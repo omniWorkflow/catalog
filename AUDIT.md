@@ -119,6 +119,20 @@ A model or policy passes the audit when the structure layer and the tool report 
 accepted, its scenarios pass and cover every end, and the reviewer checklist is done. Record the review in the pull
 request: the tool's output, the findings fixed, the ones accepted and why.
 
+## Diagrams
+
+A model's diagram (`<name>.svg` beside it) is drawn from the model, never edited: the picture OWF draws (the model
+page's, the catalog site's). After a change to a model, draw it again and commit it with the model:
+
+```bash
+node tools/diagrams/diagrams.mjs                 # every diagram there is, drawn again; or a model's folder
+node tools/diagrams/diagrams.mjs --all           # and one for each model that has none
+node tools/diagrams/diagrams.mjs --check         # what CI runs: exits 1 when a diagram is not its model's
+```
+
+A site shows a model's `.svg` when there is one, so a stale one shows an older model; a model with none is drawn when
+it is shown. The release bundle has one for every model.
+
 ## Releasing
 
 The catalog ships as a release bundle: the catalog at a commit, with each scenario's run as a test case (its steps,
@@ -131,13 +145,14 @@ cd bpmn-internal/apps/try
 npm run catalog-bundle -- --tar        # the catalog's last commit; --catalog <checkout>, --engine <bpmn-server>
 ```
 
-It runs the audit (layers 1 and 2), every scenario and every policy test, and writes `bundles/catalog-<commit>/`:
+It runs the audit (layers 1 and 2), every scenario and every policy test, draws every model's diagram, and writes `bundles/catalog-<commit>/`:
 
 | | |
 |---|---|
 | `processes/<industry>/<name>/test-cases/<scenario>.json` | each scenario's run (bpmn-web's `owf-test-case` file) |
 | `test-results.json`, `TEST-RESULTS.md` | every scenario's and policy test's result, the totals, the engine's version |
 | `audit.json` | the audit's findings |
+| `processes/<industry>/<name>/<name>.svg` | every model's diagram, drawn from it |
 
 It exits 1, and the bundle is not to be shipped, when a scenario or a policy test fails or the audit finds an error.
 A bundle is served by the catalog app (bpmn-server `apps/catalog`, `CATALOG_PATH=<bundle>`). A test case whose model
