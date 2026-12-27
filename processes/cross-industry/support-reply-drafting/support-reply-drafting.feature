@@ -1,5 +1,5 @@
 Feature: Support Reply Drafting
-  An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is revised with the critique, at most three times, then a support agent writes it; a good draft is checked and sent by an agent.
+  An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is redrafted with the critique, up to three drafts in all; if none of them scores 8, a support agent writes the reply; a good draft is checked and sent by an agent.
 
   Scenario: Good on the second draft
     Given @stub service:ai.draftReply with
@@ -48,4 +48,27 @@ Feature: Support Reply Drafting
       And @check :c passed element:Check 0 times
       And @check :c data.drafts is 3
       And @check :c data.draft is "Dear Bob…"
+      And @check :c status is "end"
+
+  Scenario: Good on the third and last draft: the agent checks it
+    Given @stub service:ai.draftReply with
+      """javascript
+      return { draft: 'Draft ' + ((data.drafts || 0) + 1) };
+      """
+      And @stub service:ai.scoreReply with
+      """javascript
+      return data.drafts >= 3 ? { score: 8, critique: '' } : { score: 6, critique: 'Too long' };
+      """
+      And @stub service:mail.send with
+      """javascript
+      return {};
+      """
+    When @start process:support-reply-drafting as :c
+      | customer | "cy" |
+      | message | "Refund?" |
+      And @invoke element:Check in :c
+    Then @check :c passed element:Check
+      And @check :c passed element:Write 0 times
+      And @check :c data.drafts is 3
+      And @check :c data.draft is "Draft 3"
       And @check :c status is "end"

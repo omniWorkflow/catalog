@@ -45,6 +45,7 @@ In the model ([supplier-performance-review.bpmn](supplier-performance-review.bpm
 | Score it | `Score` |
 | Keep preferred | `Preferred` |
 | Agree an improvement plan | `Plan` |
+| 90 days | `PlanRuns` |
 | Check the plan | `Wait` |
 | Category manager decides | `Category` |
 | Start the exit | `Exit` |

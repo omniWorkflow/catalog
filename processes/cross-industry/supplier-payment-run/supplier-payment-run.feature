@@ -1,5 +1,5 @@
 Feature: Supplier Payment Run
-  The weekly run that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again.
+  A payment run, started for its run date, that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again, or the run is held when accounts payable cannot correct it.
 
   Scenario: Covered, released, accepted: paid
     Given @stub service:ap.selectDue with
@@ -103,4 +103,32 @@ Feature: Supplier Payment Run
     Then @check :c passed element:FixFile
       And @check :c passed element:PaidOut
       And @check :c data.reference is "BK-2"
+      And @check :c status is "end"
+
+  Scenario: The bank rejects the file and it cannot be corrected: held
+    Given @stub service:ap.selectDue with
+      """javascript
+      return {"count":2,"total":4000};
+      """
+      And @stub service:treasury.cashPosition with
+      """javascript
+      return {"cash":100000};
+      """
+      And @stub service:bank.sendPaymentFile with
+      """javascript
+      return { accepted: false };
+      """
+      And @stub service:ap.sendRemittances with
+      """javascript
+      return {};
+      """
+    When @start process:supplier-payment-run as :c
+      | runDate | "2026-12-31" |
+      And @invoke element:Release in :c
+        | released | true |
+      And @invoke element:FixFile in :c
+        | corrected | false |
+    Then @check :c passed element:SendFile 1 times
+      And @check :c passed element:Held
+      And @check :c passed element:Remit 0 times
       And @check :c status is "end"

@@ -54,6 +54,7 @@ In the model ([signature-collection.bpmn](signature-collection.bpmn)), each with
 [signature-collection.feature](signature-collection.feature):
 
 - Reminded once, both sign
+- Reminded each week, then both sign
 - The other party declines
 - Our signatory declines
 - Never signed: withdrawn

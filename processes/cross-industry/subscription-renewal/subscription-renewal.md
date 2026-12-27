@@ -8,6 +8,7 @@ objects: [model/subjects/agreement/agreement/subscription.md, model/subjects/mea
 industries: [cross-industry]
 model: subscription-renewal.bpmn
 tests: subscription-renewal.feature
+audit-accepted: ["M8: the case is started sixty days before the renewal date by the subscription calendar that raises it (the start event Upcoming); the model itself waits on nothing"]
 ---
 
 # Subscription Renewal

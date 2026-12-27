@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Supplier Payment Run" processRef="SupplierPaymentRun" /></bpmn:collaboration>
   <bpmn:process id="SupplierPaymentRun" name="Supplier Payment Run" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>RunDue</bpmn:flowNodeRef><bpmn:flowNodeRef>SelectDue</bpmn:flowNodeRef><bpmn:flowNodeRef>AnyDue</bpmn:flowNodeRef><bpmn:flowNodeRef>NothingDue</bpmn:flowNodeRef><bpmn:flowNodeRef>CashPosition</bpmn:flowNodeRef><bpmn:flowNodeRef>Cover</bpmn:flowNodeRef><bpmn:flowNodeRef>Covered</bpmn:flowNodeRef><bpmn:flowNodeRef>SendFile</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef><bpmn:flowNodeRef>Remit</bpmn:flowNodeRef><bpmn:flowNodeRef>PaidOut</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Treasury" name="Treasury"><bpmn:flowNodeRef>Prioritise</bpmn:flowNodeRef><bpmn:flowNodeRef>Release</bpmn:flowNodeRef><bpmn:flowNodeRef>Released</bpmn:flowNodeRef><bpmn:flowNodeRef>Held</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AccountsPayable" name="Accounts Payable"><bpmn:flowNodeRef>FixFile</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>The weekly run that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>RunDue</bpmn:flowNodeRef><bpmn:flowNodeRef>SelectDue</bpmn:flowNodeRef><bpmn:flowNodeRef>AnyDue</bpmn:flowNodeRef><bpmn:flowNodeRef>NothingDue</bpmn:flowNodeRef><bpmn:flowNodeRef>CashPosition</bpmn:flowNodeRef><bpmn:flowNodeRef>Cover</bpmn:flowNodeRef><bpmn:flowNodeRef>Covered</bpmn:flowNodeRef><bpmn:flowNodeRef>SendFile</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef><bpmn:flowNodeRef>Remit</bpmn:flowNodeRef><bpmn:flowNodeRef>PaidOut</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Treasury" name="Treasury"><bpmn:flowNodeRef>Prioritise</bpmn:flowNodeRef><bpmn:flowNodeRef>Release</bpmn:flowNodeRef><bpmn:flowNodeRef>Released</bpmn:flowNodeRef><bpmn:flowNodeRef>Held</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_AccountsPayable" name="Accounts Payable"><bpmn:flowNodeRef>FixFile</bpmn:flowNodeRef><bpmn:flowNodeRef>FileFixed</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A payment run, started for its run date, that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again, or the run is held when accounts payable cannot correct it.</bpmn:documentation>
     <bpmn:startEvent id="RunDue" name="Payment run due"><bpmn:extensionElements><camunda:formData><camunda:formField id="runDate" label="Run date" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="SelectDue" name="Select invoices due" camunda:delegateExpression="ap.selectDue"><bpmn:documentation>Selects the approved invoices due for payment.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="runDate">${data.runDate}</camunda:inputParameter><camunda:outputParameter name="count">${output.count}</camunda:outputParameter><camunda:outputParameter name="total">${output.total}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="AnyDue" name="Anything due?" default="Flow_AnyDue_NothingDue" />
@@ -18,7 +18,8 @@
     <bpmn:endEvent id="Held" name="Run held" />
     <bpmn:serviceTask id="SendFile" name="Send the bank file" camunda:delegateExpression="bank.sendPaymentFile"><bpmn:documentation>Sends the payment file to the bank.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="total">${data.total}</camunda:inputParameter><camunda:outputParameter name="accepted">${output.accepted}</camunda:outputParameter><camunda:outputParameter name="reference">${output.reference}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Accepted" name="Bank accepted it?" default="Flow_Accepted_FixFile" />
-    <bpmn:userTask id="FixFile" name="Correct the rejected payments" camunda:candidateGroups="AccountsPayable"><bpmn:documentation>Accounts payable corrects the payments the bank rejected.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="corrected" label="Corrected" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:userTask id="FixFile" name="Correct the rejected payments" camunda:candidateGroups="AccountsPayable"><bpmn:documentation>Accounts payable corrects the payments the bank rejected, and says whether the file is now corrected; one it cannot correct is not sent again and the run is held.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="corrected" label="Corrected" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="FileFixed" name="Corrected?" default="Flow_FileFixed_Held" />
     <bpmn:serviceTask id="Remit" name="Send remittance advice" camunda:delegateExpression="ap.sendRemittances"><bpmn:documentation>Sends each supplier a remittance advice.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="reference">${data.reference}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="PaidOut" name="Suppliers paid" />
     <bpmn:sequenceFlow id="Flow_RunDue_SelectDue" sourceRef="RunDue" targetRef="SelectDue"></bpmn:sequenceFlow>
@@ -36,7 +37,9 @@
     <bpmn:sequenceFlow id="Flow_SendFile_Accepted" sourceRef="SendFile" targetRef="Accepted"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Accepted_Remit" sourceRef="Accepted" targetRef="Remit"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.accepted == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Accepted_FixFile" sourceRef="Accepted" targetRef="FixFile"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_FixFile_SendFile" sourceRef="FixFile" targetRef="SendFile"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FixFile_FileFixed" sourceRef="FixFile" targetRef="FileFixed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FileFixed_SendFile" sourceRef="FileFixed" targetRef="SendFile"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.corrected == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_FileFixed_Held" sourceRef="FileFixed" targetRef="Held"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Remit_PaidOut" sourceRef="Remit" targetRef="PaidOut"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_SupplierPaymentRun">
@@ -58,6 +61,7 @@
       <bpmndi:BPMNShape id="Held_di" bpmnElement="Held"><dc:Bounds x="1407" y="407" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="SendFile_di" bpmnElement="SendFile"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true"><dc:Bounds x="1550" y="70" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FileFixed_di" bpmnElement="FileFixed" isMarkerVisible="true"><dc:Bounds x="1825" y="510" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="FixFile_di" bpmnElement="FixFile"><dc:Bounds x="1675" y="495" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Remit_di" bpmnElement="Remit"><dc:Bounds x="1675" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="PaidOut_di" bpmnElement="PaidOut"><dc:Bounds x="1857" y="77" width="36" height="36" /></bpmndi:BPMNShape>
@@ -76,7 +80,9 @@
       <bpmndi:BPMNEdge id="Flow_SendFile_Accepted_di" bpmnElement="Flow_SendFile_Accepted"><di:waypoint x="1475" y="95" /><di:waypoint x="1550" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Accepted_Remit_di" bpmnElement="Flow_Accepted_Remit"><di:waypoint x="1600" y="95" /><di:waypoint x="1675" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Accepted_FixFile_di" bpmnElement="Flow_Accepted_FixFile"><di:waypoint x="1600" y="95" /><di:waypoint x="1638" y="95" /><di:waypoint x="1638" y="535" /><di:waypoint x="1675" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_FixFile_SendFile_di" bpmnElement="Flow_FixFile_SendFile"><di:waypoint x="1725" y="575" /><di:waypoint x="1725" y="597" /><di:waypoint x="1425" y="597" /><di:waypoint x="1425" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FixFile_FileFixed_di" bpmnElement="Flow_FixFile_FileFixed"><di:waypoint x="1775" y="535" /><di:waypoint x="1825" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FileFixed_SendFile_di" bpmnElement="Flow_FileFixed_SendFile"><di:waypoint x="1850" y="560" /><di:waypoint x="1850" y="585" /><di:waypoint x="1450" y="585" /><di:waypoint x="1450" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FileFixed_Held_di" bpmnElement="Flow_FileFixed_Held"><di:waypoint x="1850" y="510" /><di:waypoint x="1850" y="455" /><di:waypoint x="1425" y="455" /><di:waypoint x="1425" y="443" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Remit_PaidOut_di" bpmnElement="Flow_Remit_PaidOut"><di:waypoint x="1775" y="95" /><di:waypoint x="1857" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

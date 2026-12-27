@@ -9,6 +9,7 @@ objects-missing: ["software release"]
 industries: [cross-industry]
 model: software-release.bpmn
 tests: software-release.feature
+audit-accepted: ["M5 Scan: the loop back through Fix and rebuild (Fix) is worked by a person each round: a developer fixes each failed or rejected candidate and the product owner decides at each sign-off; a candidate that keeps failing is never released, which is the control the business wants"]
 ---
 
 # Software Release

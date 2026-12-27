@@ -35,9 +35,11 @@ Feature: Supplier Performance Review
         | buyerRating | 3 |
       And @invoke element:Plan in :c
         | plan | "Weekly delivery call" |
+      And @invoke element:PlanRuns in :c
       And @invoke element:Wait in :c
         | improved | true |
     Then @check :c passed element:Plan
+      And @check :c passed element:PlanRuns
       And @check :c passed element:Kept
       And @check :c passed element:Preferred 0 times
       And @check :c data.score is 75
@@ -58,6 +60,7 @@ Feature: Supplier Performance Review
         | buyerRating | 3 |
       And @invoke element:Plan in :c
         | plan | "Quality audit" |
+      And @invoke element:PlanRuns in :c
       And @invoke element:Wait in :c
         | improved | false |
       And @invoke element:Category in :c

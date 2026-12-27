@@ -1,5 +1,5 @@
 Feature: Stock Replenishment
-  Each night stock below its reorder point is reordered: the quantity tops it up to the maximum, rounded to the supplier's pack size; an order over 10,000 is checked by the planner; a supplier who does not confirm in two days is chased.
+  A product whose stock is below its reorder point is reordered (one case per product, started by the stock check): the quantity tops it up to the maximum, rounded to the supplier's pack size; an order worth over 10,000 is checked by the planner, whose quantity is rounded to whole packs and valued again; a supplier who does not confirm in two days is chased.
 
   Scenario: Enough
     Given @stub service:inventory.levels with
@@ -65,6 +65,32 @@ Feature: Stock Replenishment
         | eta | "2026-12-20" |
     Then @check :c passed element:Planner
       And @check :c passed element:SendChase
+      And @check :c passed element:Chased
       And @check :c passed element:Ordered
       And @check :c data.quantity is 20
+      And @check :c status is "end"
+
+  Scenario: The planner's quantity is ordered in whole packs and valued again
+    Given @stub service:inventory.levels with
+      """javascript
+      return {"onHand":2,"reorderPoint":10,"max":40,"packSize":4,"unitCost":900};
+      """
+      And @stub service:erp.replenish with
+      """javascript
+      return {"poNumber":"R-3"};
+      """
+      And @stub service:notify.supplierChase with
+      """javascript
+      return {};
+      """
+    When @start process:stock-replenishment as :c
+      | sku | "PUMP" |
+      And @invoke element:Planner in :c
+        | quantity | 10 |
+      And @invoke element:Confirm in :c
+        | eta | "2026-12-22" |
+    Then @check :c passed element:Planner
+      And @check :c passed element:Ordered
+      And @check :c data.quantity is 12
+      And @check :c data.value is 10800
       And @check :c status is "end"

@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Stock Replenishment"
-description: "Each night stock below its reorder point is reordered: the quantity tops it up to the maximum, rounded to the supplier's pack size"
+description: "A product below its reorder point is reordered: the quantity tops it up to the maximum, rounded to the supplier's pack size"
 tags: ["inventory", "replenishment", "reorder point", "purchasing", "supply chain", "stock"]
 category: "Operations"
 objects: [model/subjects/resource/inventory-item/inventory-item.md, model/subjects/request/order/order.md, model/subjects/party/customer-account/supplier-account.md]
@@ -14,7 +14,7 @@ tests: stock-replenishment.feature
 
 ## Purpose
 
-Each night stock below its reorder point is reordered: the quantity tops it up to the maximum, rounded to the supplier's pack size; an order over 10,000 is checked by the planner; a supplier who does not confirm in two days is chased.
+A product whose stock is below its reorder point is reordered (one case per product, started by the stock check): the quantity tops it up to the maximum, rounded to the supplier's pack size; an order worth over 10,000 is checked by the planner, whose quantity is rounded to whole packs and valued again; a supplier who does not confirm in two days is chased.
 
 ## Business objects
 
@@ -43,6 +43,7 @@ In the model ([stock-replenishment.bpmn](stock-replenishment.bpmn)), each with i
 | Read the levels | `Levels` |
 | How many | `Quantity` |
 | Planner checks | `Planner` |
+| Whole packs, valued again | `Revalue` |
 | Order from the supplier | `Order` |
 | Supplier confirms | `Confirm` |
 | Chase the supplier | `SendChase` |
@@ -54,3 +55,4 @@ In the model ([stock-replenishment.bpmn](stock-replenishment.bpmn)), each with i
 - Enough
 - Low: topped up in whole packs
 - Costly: the planner trims it; the supplier is chased
+- The planner's quantity is ordered in whole packs and valued again

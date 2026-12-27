@@ -1,5 +1,5 @@
 Feature: Supplier Invoice Approval
-  A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well.
+  A supplier invoice checked before it is paid: duplicates are stopped, invoices within 2% of their order and no more than 10,000 are approved automatically, the rest go to the budget holder (the finance manager when the holder has not decided in five days), and those over 10,000 to the finance director as well.
 
   Scenario: Matches its order: scheduled without anyone
     Given @stub service:ap.findInvoice with
@@ -172,4 +172,36 @@ Feature: Supplier Invoice Approval
         | holderDecision | "approve" |
     Then @check :c passed element:Scheduled
       And @check :c passed element:DirectorApproves 0 times
+      And @check :c status is "end"
+
+  Scenario: Matches its order but over 10,000: the holder and the director approve
+    Given @stub service:ap.findInvoice with
+      """javascript
+      return {"duplicate":false};
+      """
+      And @stub service:ap.notifySupplier with
+      """javascript
+      return {};
+      """
+      And @stub service:procurement.orderAmount with
+      """javascript
+      return {"orderAmount":20000};
+      """
+      And @stub service:ap.schedulePayment with
+      """javascript
+      return {"payDate":"2027-01-20"};
+      """
+    When @start process:supplier-invoice-approval as :c
+      | supplier | "Build Co" |
+      | invoiceNumber | "B-12" |
+      | amount | 20100 |
+      | orderNumber | "PO-9" |
+      And @invoke element:HolderApproves in :c
+        | holderDecision | "approve" |
+      And @invoke element:DirectorApproves in :c
+        | directorDecision | "approve" |
+    Then @check :c data.withinTolerance is true
+      And @check :c passed element:HolderApproves
+      And @check :c passed element:DirectorApproves
+      And @check :c passed element:Scheduled
       And @check :c status is "end"

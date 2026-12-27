@@ -14,7 +14,7 @@ tests: support-reply-drafting.feature
 
 ## Purpose
 
-An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is revised with the critique, at most three times, then a support agent writes it; a good draft is checked and sent by an agent.
+An AI drafts a reply to a customer's email and a second AI pass scores it against the house style; a draft scoring under 8 is redrafted with the critique, up to three drafts in all; if none of them scores 8, a support agent writes the reply; a good draft is checked and sent by an agent.
 
 ## Business objects
 
@@ -51,3 +51,4 @@ In the model ([support-reply-drafting.bpmn](support-reply-drafting.bpmn)), each 
 
 - Good on the second draft
 - Never good enough: the agent writes it
+- Good on the third and last draft: the agent checks it

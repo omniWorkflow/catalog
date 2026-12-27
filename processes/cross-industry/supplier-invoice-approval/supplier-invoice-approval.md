@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Supplier Invoice Approval"
-description: "A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well."
+description: "A supplier invoice checked before it is paid: duplicates are stopped, invoices within 2% of their order and no more than 10,000 are approved automatically, the rest go to the budget holder (the finance manager when the holder has not decided in five days), and those over 10,000 to the finance director as well."
 tags: ["accounts payable", "invoice approval", "suppliers", "matching", "finance", "payment"]
 category: "Finance"
 objects: [model/subjects/finance/invoice/invoice.md, model/subjects/request/order/order.md, model/subjects/case/decision/approval.md, model/subjects/finance/payment/payment.md]
@@ -14,7 +14,7 @@ tests: supplier-invoice-approval.feature
 
 ## Purpose
 
-A supplier invoice checked before it is paid: duplicates are stopped, invoices that match their order within tolerance are approved automatically, the rest go to the budget holder, and large ones to the finance director as well.
+A supplier invoice checked before it is paid: duplicates are stopped, invoices within 2% of their order and no more than 10,000 are approved automatically, the rest go to the budget holder (the finance manager when the holder has not decided in five days), and those over 10,000 to the finance director as well.
 
 ## Business objects
 
@@ -62,3 +62,4 @@ In the model ([supplier-invoice-approval.bpmn](supplier-invoice-approval.bpmn)),
 - The holder does not answer: the finance manager disputes it
 - Approved by the holder, small: scheduled; the director disputes a large one
 - Off its order but small: the holder approves, scheduled
+- Matches its order but over 10,000: the holder and the director approve

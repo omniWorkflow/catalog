@@ -30,6 +30,37 @@ Feature: Signature Collection
       And @check :c passed element:Signed
       And @check :c status is "end"
 
+  Scenario: Reminded each week, then both sign
+    Given @stub service:esign.send with
+      """javascript
+      return {"envelopeId":"E-5"};
+      """
+      And @stub timer:Weekly with 1 second
+      And @stub service:esign.remind with
+      """javascript
+      return {};
+      """
+      And @stub service:esign.void with
+      """javascript
+      return {};
+      """
+      And @stub service:esign.sealAndFile with
+      """javascript
+      return {};
+      """
+    When @start process:signature-collection as :c
+      | document | "Licence" |
+      | counterparty | "Tenant" |
+      And @wait :c passed element:Remind 2 times within 10 seconds
+      And @invoke element:TheySign in :c
+        | signed | true |
+      And @invoke element:WeSign in :c
+        | signed | true |
+    Then @check :c passed element:Remind 2 times
+      And @check :c passed element:Reminded 2 times
+      And @check :c passed element:Signed
+      And @check :c status is "end"
+
   Scenario: The other party declines
     Given @stub service:esign.send with
       """javascript

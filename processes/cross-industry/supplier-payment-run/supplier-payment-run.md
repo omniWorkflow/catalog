@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Supplier Payment Run"
-description: "The weekly run that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again."
+description: "A payment run, started for its run date, that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again, or the run is held when accounts payable cannot correct it."
 tags: ["payment run", "suppliers", "bank file", "treasury", "accounts payable", "approval"]
 category: "Finance"
 objects: [model/subjects/finance/payment/payment.md, model/subjects/finance/invoice/invoice.md, model/subjects/finance/payment/payment-allocation.md]
@@ -9,13 +9,14 @@ objects-missing: ["payment run"]
 industries: [cross-industry]
 model: supplier-payment-run.bpmn
 tests: supplier-payment-run.feature
+audit-accepted: ["M5 FileFixed: accounts payable (FixFile) decides each round whether the rejected file is corrected; only a corrected file is sent again, and one it cannot correct holds the run (FileFixed)"]
 ---
 
 # Supplier Payment Run
 
 ## Purpose
 
-The weekly run that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again.
+A payment run, started for its run date, that pays approved supplier invoices: what is due is selected, the cash is checked, treasury releases the run, the bank file is sent, and a file the bank rejects is corrected and sent again, or the run is held when accounts payable cannot correct it.
 
 ## Business objects
 
@@ -60,3 +61,4 @@ In the model ([supplier-payment-run.bpmn](supplier-payment-run.bpmn)), each with
 - Nothing due
 - Short of cash: treasury trims the run, then holds it
 - The bank rejects the file; corrected, it is accepted
+- The bank rejects the file and it cannot be corrected: held

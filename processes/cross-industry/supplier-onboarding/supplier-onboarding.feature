@@ -1,5 +1,5 @@
 Feature: Supplier Onboarding
-  A new supplier is screened against sanctions lists, sends its tax and bank details, which finance verifies by calling back; a supplier for a critical category also has its security questionnaire reviewed; then it is set up in the ERP.
+  A new supplier is screened against sanctions lists, sends its tax and bank details, which finance verifies by calling back; a supplier for a critical category also has its security questionnaire reviewed; a supplier that fails either check has one chance (30 days) to correct, and the corrected details go through the same checks again; only a supplier that passes them is set up in the ERP.
 
   Scenario: A goods supplier, verified
     Given @stub service:compliance.screen with
@@ -44,15 +44,18 @@ Feature: Supplier Onboarding
         | securityOk | true |
       And @invoke element:Fix in :c
         | iban | "GB03" |
-      And @invoke element:Recheck in :c
-        | corrected | true |
-    Then @check :c passed element:Security
+      And @invoke element:Callback in :c
+        | bankOk | true |
+      And @invoke element:Security in :c
+        | securityOk | true |
+    Then @check :c passed element:Security 2 times
+      And @check :c passed element:Callback 2 times
       And @check :c passed element:Fix
       And @check :c passed element:Active
       And @check :c data.iban is "GB03"
       And @check :c status is "end"
 
-  Scenario: IT-critical: the security answers will not do
+  Scenario: IT-critical: the security answers will not do, and the corrected ones are reviewed again
     Given @stub service:compliance.screen with
       """javascript
       return {"sanctioned":false};
@@ -73,8 +76,88 @@ Feature: Supplier Onboarding
         | securityOk | false |
       And @invoke element:Fix in :c
         | iban | "GB04" |
-      And @invoke element:Recheck in :c
-        | corrected | false |
+      And @invoke element:Callback in :c
+        | bankOk | true |
+      And @invoke element:Security in :c
+        | securityOk | false |
+    Then @check :c passed element:Security 2 times
+      And @check :c passed element:NotOnboarded
+      And @check :c passed element:Create 0 times
+      And @check :c status is "end"
+
+  Scenario: IT-critical: the security answers will not do; corrected, they pass the review
+    Given @stub service:compliance.screen with
+      """javascript
+      return {"sanctioned":false};
+      """
+      And @stub service:erp.createSupplier with
+      """javascript
+      return {"supplierId":"S-5"};
+      """
+    When @start process:supplier-onboarding as :c
+      | supplier | "Fixedco" |
+      | category | "it-critical" |
+      And @invoke element:Details in :c
+        | taxId | "T5" |
+        | iban | "GB05" |
+      And @invoke element:Callback in :c
+        | bankOk | true |
+      And @invoke element:Security in :c
+        | securityOk | false |
+      And @invoke element:Fix in :c
+        | iban | "GB05" |
+      And @invoke element:Callback in :c
+        | bankOk | true |
+      And @invoke element:Security in :c
+        | securityOk | true |
+    Then @check :c passed element:Fix 1 times
+      And @check :c passed element:Active
+      And @check :c status is "end"
+
+  Scenario: The bank call fails again after the correction: not onboarded
+    Given @stub service:compliance.screen with
+      """javascript
+      return {"sanctioned":false};
+      """
+      And @stub service:erp.createSupplier with
+      """javascript
+      return {};
+      """
+    When @start process:supplier-onboarding as :c
+      | supplier | "Wrongbankco" |
+      | category | "goods" |
+      And @invoke element:Details in :c
+        | taxId | "T6" |
+        | iban | "GB06" |
+      And @invoke element:Callback in :c
+        | bankOk | false |
+      And @invoke element:Fix in :c
+        | iban | "GB07" |
+      And @invoke element:Callback in :c
+        | bankOk | false |
+    Then @check :c passed element:Fix 1 times
+      And @check :c passed element:NotOnboarded
+      And @check :c passed element:Create 0 times
+      And @check :c status is "end"
+
+  Scenario: Never sends its correction: not onboarded
+    Given @stub service:compliance.screen with
+      """javascript
+      return {"sanctioned":false};
+      """
+      And @stub service:erp.createSupplier with
+      """javascript
+      return {};
+      """
+    When @start process:supplier-onboarding as :c
+      | supplier | "Quietco" |
+      | category | "goods" |
+      And @invoke element:Details in :c
+        | taxId | "T8" |
+        | iban | "GB08" |
+      And @invoke element:Callback in :c
+        | bankOk | false |
+      And @invoke element:FixSilent in :c
     Then @check :c passed element:NotOnboarded
       And @check :c passed element:Create 0 times
       And @check :c status is "end"
