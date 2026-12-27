@@ -1,0 +1,5 @@
+Board Voting
+
+We need a process for putting a resolution to a vote of the board and recording the result. The board members vote, and the company's governance tools handle the papers, the count and the minutes.
+
+When a resolution is submitted, the board members are sent the papers for it, and then the votes are counted. A vote only counts if quorum is met; if it is not, the vote is adjourned. With quorum, the resolution is recorded in the board minutes as approved or as rejected, depending on the outcome.

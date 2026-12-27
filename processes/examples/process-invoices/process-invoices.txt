@@ -1,0 +1,5 @@
+Process invoices
+
+We need a monthly process for collecting timesheets against the month's invoice. Accounting opens the invoice, and the timesheets team handles the timesheets sent to it.
+
+At the start of each month a new invoice is opened for that month. The month's timesheets then come in one at a time, and we keep collecting them for as long as more are expected. Once the last timesheet is in, the collection for the month is complete.

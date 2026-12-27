@@ -1,0 +1,5 @@
+Tender
+
+We need a process for running a public tender for a contract, from publishing it to awarding it. Procurement runs the tender, an evaluation panel judges the bids on their technical merit, and Legal handles any challenges from bidders.
+
+Bidders get a fixed period to submit their bids, and all bids are opened together when it closes. If nobody bids, we try once more; if there are still no bids, the tender fails. Bids are judged on both quality and price, with quality counting for more, and the best overall bid wins. Before the contract is awarded, the other bidders get a chance to challenge the result; if Legal agrees with a challenge, the bids are evaluated again.

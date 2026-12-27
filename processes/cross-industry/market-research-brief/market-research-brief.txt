@@ -1,0 +1,5 @@
+Market Research Brief
+
+We need a process for producing a market research brief on a given market, done largely by AI, with an analyst signing it off before it is published to our research library.
+
+The AI should plan the research and then look into three areas side by side: the competitors, pricing in the market, and the regulation that applies. Once all three are done, a brief is written from the findings. An analyst reviews every brief and either approves it or sends it back with comments; a brief sent back is replanned with those comments in mind and researched and written again. Only an approved brief is published.

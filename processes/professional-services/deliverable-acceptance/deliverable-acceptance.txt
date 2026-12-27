@@ -1,0 +1,5 @@
+Deliverable Acceptance
+
+We need a process for getting a project deliverable accepted by the client once the project team submits it. The deliverable's quality is checked, the client reviews it, and the project team does any correction or rework.
+
+A deliverable only goes to the client if it passes our own quality check; if it doesn't, the project team corrects it and this submission ends as needing correction. If the client accepts it, the deliverable is closed as accepted. If the client rejects it, the project team reworks it and this submission ends as needing rework.

@@ -1,0 +1,5 @@
+Initiation
+
+We need a process for starting up a newly proposed project. The project manager prepares the project charter, and the charter is checked for completeness before the project can begin.
+
+No project kicks off without a valid charter. If the charter is complete, the project manager runs the kickoff and the project is initiated. If it is incomplete, the project manager revises it and the charter is returned; the project does not start this time round.

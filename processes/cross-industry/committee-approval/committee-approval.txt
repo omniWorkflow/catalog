@@ -1,0 +1,5 @@
+Committee Approval
+
+We need a process for getting a proposal approved by a committee. The proposal goes to the committee members for review, and the proposal's owner deals with any changes they ask for.
+
+A committee member reviews the proposal and either approves it or asks for changes. If it is approved, the committee's approval is recorded. If changes are requested, the proposal goes back to its owner to make them, and that ends this round; a revised proposal would be submitted again.

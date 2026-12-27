@@ -1,0 +1,5 @@
+Sales Order
+
+We need a process for handling a customer's order from the moment it is placed until it is released to the warehouse. Credit Control looks after orders that go beyond a customer's credit, Finance takes in any prepayment, and the customer has a say if we can't supply everything.
+
+An order within the customer's available credit goes ahead. An order beyond it is held for Credit Control, who can release it anyway, ask for payment up front, or cancel it. If a prepayment is asked for and hasn't arrived within 7 days, the order is cancelled. Stock is then reserved; if we are short, the customer must agree to a backorder for the rest, or the order is cancelled. A confirmed order is invoiced and released to the warehouse.

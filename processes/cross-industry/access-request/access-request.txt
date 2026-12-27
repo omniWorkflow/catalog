@@ -1,0 +1,5 @@
+Access Request
+
+We need a process for people to request access to our applications, at read, write or admin level, so that access is approved, granted and not left in place longer than needed. The person's line manager approves, the application's owner also approves admin access, and the service desk steps in when the access cannot be granted automatically.
+
+Every request needs the line manager's approval, due within 2 working days, with a reminder and escalation to the next manager up if it is late. Admin access also needs the application owner's approval, is treated as urgent, and Security is told about it. Nobody can approve their own access. If the identity system cannot grant the access, the service desk does it by hand. Access lasts 90 days unless the manager confirms it is still needed; when it is no longer needed, or not renewed in time, it is removed.

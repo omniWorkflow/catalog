@@ -1,0 +1,5 @@
+Bug Triage
+
+We need a process for handling reported bugs, from the report through to a confirmed fix. QA reproduces and rates bugs, developers fix them, and the person who reported the bug confirms the fix.
+
+A new report is first checked against existing ones; a duplicate is linked to the original and closed. QA tries to reproduce the bug and rates it critical, major or minor. If it cannot be reproduced, the reporter is asked for more detail; if they do not reply within 14 days, the bug is closed. A critical bug pages the on-call engineer straight away. A bug is only closed as fixed when the reporter confirms the fix works for them; otherwise it goes back to the developer.

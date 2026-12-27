@@ -1,0 +1,5 @@
+Study
+
+We need a process for carrying out a requested engineering study. An engineer plans and carries out the study, and the engineering lead evaluates what it finds.
+
+No study is carried out on a plan that hasn't been checked. If the plan is valid, the engineer does the study, the engineering lead evaluates the findings, and the study is complete. If the plan is not valid, the engineer revises it and the plan is returned; the study does not go ahead this time round.

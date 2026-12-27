@@ -1,0 +1,5 @@
+Design
+
+We need a controlled process for producing an engineering design for a project. The requester names the project, the scope and the requirements baseline the design must meet; a designer produces the design; the engineering lead reviews it.
+
+Design work only starts on an approved requirements baseline that belongs to the project and covers the scope; otherwise the requester corrects the request or withdraws it. Every design must be identified by its document and revision. The engineering lead can approve it, send it back for revision, or reject it, and an approval counts only for the exact revision reviewed, so an old approval can never release a newer version. Before anything is released we independently confirm the reviewer's authority and separation of duties. If those checks fail, or the release cannot be confirmed, the design is not released and the owner must sort it out.

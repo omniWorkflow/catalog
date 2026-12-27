@@ -1,0 +1,5 @@
+Employee Grievance
+
+We need a process for handling grievances raised by employees, about conduct, pay, safety or anything else. HR assesses each grievance and takes any action needed, the line manager handles minor ones informally, an investigator looks into the rest, and an appeal panel hears appeals.
+
+Minor grievances should first be settled informally by the manager; serious ones, and minor ones the manager cannot settle, are formally investigated. If the investigation upholds the grievance, HR acts on it. Whatever the outcome, the employee is told and has 10 days to appeal; if they don't appeal in that time, the case is closed. An appeal goes to a panel, which either lets the outcome stand or overturns it, and the case is then closed.

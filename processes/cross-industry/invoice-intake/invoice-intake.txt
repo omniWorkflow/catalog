@@ -1,0 +1,5 @@
+Invoice Intake
+
+We need a process for handling supplier invoices that arrive by email, from reading them to posting them for payment. A payables clerk checks invoices that could not be read reliably, the buyer deals with invoices that don't match their purchase order, and the budget holder codes invoices that have no purchase order.
+
+Invoice details should be captured automatically, with the clerk confirming them whenever we are less than 90% sure of the reading. An invoice that quotes a purchase order must match that order and its goods receipt; if it doesn't, the buyer either accepts it or we dispute it with the supplier, and a disputed invoice is not paid. An invoice without a purchase order is charged to a cost centre by the budget holder. Accepted invoices are posted for payment.

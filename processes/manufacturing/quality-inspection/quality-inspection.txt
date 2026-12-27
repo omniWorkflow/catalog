@@ -1,0 +1,5 @@
+Quality Inspection
+
+We need a process for inspecting each finished production batch against its specification before it leaves the plant. Inspectors check the batch, Production reworks batches with minor defects, the quality manager decides on the serious cases, and a quality engineer follows up on scrapped batches.
+
+A batch that passes is released. A batch with a minor defect gets one chance at rework and is then inspected again. A major defect, or a batch that fails again after its rework, goes to the quality manager, who either scraps it or releases it under a concession. Whenever a batch is scrapped, a quality engineer must find the root cause and start a corrective action.

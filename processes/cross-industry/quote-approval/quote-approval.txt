@@ -1,0 +1,5 @@
+Quote Approval
+
+We need a process for giving customers a price quote, with the right sign-off for any discount. The sales rep prepares the quote, the sales manager and Finance approve bigger discounts, and the customer decides.
+
+Quotes are priced from our price list, less the discount. A rep may give up to 10% on their own; above 10% the sales manager must approve, and above 25% Finance must approve as well. If an approver refuses, the rep reworks the discount and it goes for approval again. Once approved, the quote is sent to the customer and is valid for 30 days. The customer can accept it, or ask for a revision, in which case the rep reworks the discount under the same rules. A quote the customer hasn't answered within 30 days lapses.

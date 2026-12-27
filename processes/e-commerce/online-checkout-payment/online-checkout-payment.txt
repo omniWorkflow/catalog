@@ -1,0 +1,5 @@
+Online Checkout Payment
+
+We need a process for taking payment when a customer checks out on our web shop, so that we only charge people for orders we can actually fulfil. It works with our card payment provider and our stock.
+
+The customer's card is authorised for the order amount before we set any stock aside, and the money is only taken once the stock is reserved. If the card is declined, we ask the customer to use another card and nothing else happens. If something goes wrong later, everything already done must be undone: if the items are out of stock the card authorisation is cancelled, and if taking the money fails the reserved stock is released and the authorisation cancelled. In those cases the customer is told the checkout failed and that nothing was charged. A successful payment ends with the order confirmed to the customer.

@@ -1,0 +1,5 @@
+Employee Exit
+
+We need a process for when an employee leaves, so that nothing is forgotten between their leaving date being set and their record being closed. IT gets the company equipment back, the line manager makes sure their work is handed over, and HR offers an exit interview.
+
+The leaver's equipment must come back, their access must be removed from their last day, and their work must be handed over; these can all happen in parallel, but the final pay is only settled once all of them are done. If any equipment is not returned, a standard charge of 500 is taken from the final pay. An exit interview is held only if the leaver wants one. The process ends with the employee's record archived.

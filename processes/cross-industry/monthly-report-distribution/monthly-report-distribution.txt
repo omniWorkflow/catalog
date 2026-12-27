@@ -1,0 +1,5 @@
+Monthly Report Distribution
+
+We need a process for producing and sending out the monthly report at month end. The figures are gathered from all our sources, a reporting analyst chases any that are late, and the Controller decides whether an incomplete report can go out.
+
+If some sources haven't delivered their figures, the analyst chases them, but we wait no more than a day before building the report anyway. A report built with figures still missing is marked as partial, and a partial report can only be sent to the distribution list if the Controller approves; otherwise it is held back. A complete report goes straight out to the list.

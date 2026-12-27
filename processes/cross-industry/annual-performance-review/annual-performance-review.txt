@@ -1,0 +1,5 @@
+Annual Performance Review
+
+We need a process for each employee's yearly performance review when the review cycle opens. The employee assesses their own year, their manager rates them and holds the review meeting, and HR steps in when the two views are far apart.
+
+Ratings are on a scale of 1 to 5. If the employee has not done their self-assessment within a week, they get a reminder. When the manager's rating and the employee's own rating are two points or more apart, HR calibrates the rating. Every review includes a review meeting. A final rating of 2 or below means the manager and the employee must agree an improvement plan. The final rating and the review are recorded in the HR system.

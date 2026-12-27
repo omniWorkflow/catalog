@@ -1,0 +1,5 @@
+Service Outage
+
+We need a process for handling a service outage from the moment it is logged until it is closed. The service desk is the first line of support, Engineering is the second line and runs post-incident reviews, and the service manager is kept informed of long outages.
+
+Every outage is logged with a priority from P1 to P3. A P1 is a major incident: the on-call engineer is paged and the status page opened straight away. First line has 30 minutes to restore the service, after which it moves to Engineering, as it does if first line can't fix it. If Engineering hasn't restored it within two hours, the service manager is alerted. The outage is only closed once users confirm the service works again; if they say it is still broken, it goes back to Engineering. Every P1 gets a post-incident review with agreed actions.

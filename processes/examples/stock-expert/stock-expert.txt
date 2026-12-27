@@ -1,0 +1,5 @@
+Stock expert
+
+We need a process for getting our stock analysts' recommendations out to the clients they concern. An analyst writes the recommendation, and every client it affects should receive it.
+
+Once a recommendation is made, we work out which clients it concerns and send it to each of them individually, however many there are. The process is complete when every one of those clients has been sent the recommendation.

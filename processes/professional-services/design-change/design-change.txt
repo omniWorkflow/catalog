@@ -1,0 +1,5 @@
+Design Change
+
+We need a process for handling a requested change to an engineering design. Every change is assessed for its impact on cost, schedule and the rest of the design, and the engineering lead approves the significant ones.
+
+Low-impact changes can go straight into the design baseline without anyone signing them off. A high-impact change needs the engineering lead's approval first: if approved, the baseline is updated and the change is applied; if not, the change is rejected and the design stays as it is.

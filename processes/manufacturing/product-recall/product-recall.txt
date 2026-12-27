@@ -1,0 +1,5 @@
+Product Recall
+
+We need a process for when a defect is reported in a batch of one of our products. Quality investigates the batch, and the warehouse handles the orders from that batch that are waiting to go out.
+
+We don't want to stop shipping on suspicion alone: while Quality tests samples and decides whether the batch must be recalled, the warehouse carries on shipping the pending orders. If Quality decides the batch is safe, it is cleared and the orders go out as normal. If Quality decides on a recall, the recall is announced and shipping stops at once: every order from the batch not yet shipped is put on hold in the warehouse.

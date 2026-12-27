@@ -1,0 +1,5 @@
+Customer Message Routing
+
+We need a process for getting each incoming customer message to the right team, using AI to read it. The billing, technical support and sales teams answer the messages, a dispatcher routes the ones the AI is unsure about, and the duty manager is alerted to urgent ones.
+
+The AI decides what each message is about, how sure it is, and whether it is urgent. When it is at least 80% sure, the message goes straight to the matching team; otherwise a dispatcher reads it and chooses the team. Anything that is not about billing or a technical problem goes to sales. Urgent messages are flagged to the duty manager as well as being routed as normal. The work is done when the team has answered the message.

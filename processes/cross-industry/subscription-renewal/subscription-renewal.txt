@@ -1,0 +1,5 @@
+Subscription Renewal
+
+We need a process for handling each customer subscription as its renewal comes up, 60 days ahead of the renewal date. Account managers handle the customers we might lose; healthy subscriptions should renew without anyone getting involved.
+
+How healthy a subscription is depends on how many of its users are actively using it, and counts against it for each support ticket still open. A healthy subscription is sent a renewal notice and renewed automatically at its current price. One that looks at risk goes to its account manager, who calls the customer and either renews it, possibly at a different price they agree, or records that the customer is leaving.

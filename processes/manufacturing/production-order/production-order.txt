@@ -1,0 +1,5 @@
+Production Order
+
+We need a process for carrying out a planned production order on the shop floor, from release to finished stock. Planners deal with orders that cannot start, operators set up the line and run production, and a process engineer looks into poor runs.
+
+An order is only released once its materials are available; if they are not, the planner reschedules it until they are, or cancels it. After the run we compare the good output with the planned quantity, and any yield under 95% must be investigated by a process engineer, who records the cause. Either way the order is then closed and its good output goes into finished stock.

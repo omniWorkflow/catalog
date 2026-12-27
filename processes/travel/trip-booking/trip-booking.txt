@@ -1,0 +1,5 @@
+Trip Booking
+
+We need a process for booking a traveller's trip, a flight and a hotel for a given destination and number of nights, and for handling it if the traveller changes their mind. The traveller confirms or cancels the trip, and is kept informed throughout.
+
+The flight and the hotel are booked as one package: either both stay booked or neither does. The traveller sees the two together and confirms or cancels; if they cancel, whatever was already reserved is undone and they are told nothing is charged. Once confirmed, the traveller gets an itinerary with the booking references. Up to departure the traveller may still call the trip off, in which case the hotel and the flight are both cancelled, the most recent first, and the traveller is told the trip is refunded.

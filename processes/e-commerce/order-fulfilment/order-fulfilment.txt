@@ -1,0 +1,5 @@
+Order Fulfilment
+
+We need a process for getting a paid online order out of the warehouse and on its way to the customer. Our warehouse system decides where the order is fulfilled from, pickers pick the items, packers pack the parcel, and a carrier delivers it.
+
+Each order is sent to the nearest warehouse that has the stock, based on the customer's postcode. When no single warehouse has everything, the order is split into one shipment per warehouse. If the picker finds an item missing or damaged, the allocation is released and the order is allocated again. Once everything is picked, the parcel is packed and weighed, a carrier is booked for it, and the customer is sent the tracking link.

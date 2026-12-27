@@ -1,0 +1,5 @@
+Overdue Payment Collection
+
+We need a process for collecting payment on invoices that have gone past their due date. Credit Control watches for the money coming in, a collector calls customers who still haven't paid, and the account manager deals with disputes.
+
+The customer first gets a friendly reminder. If they haven't paid within ten days, a firmer second reminder goes out with a late fee of 40 added. If that is also ignored for ten days, a collector calls. A customer who promises to pay gets 14 days to do it; if the money doesn't arrive, the debt goes to a collection agency, as it does when the customer can't be reached. A customer who disputes the invoice is handed to the account manager, who settles it, with a credit note if needed.

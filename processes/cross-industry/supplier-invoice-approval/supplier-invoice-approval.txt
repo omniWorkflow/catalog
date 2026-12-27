@@ -1,0 +1,5 @@
+Supplier Invoice Approval
+
+We need a process for checking supplier invoices before they are paid. Accounts payable receives them, the budget holder approves the ones that need a person, the finance manager steps in when the budget holder is slow, and the finance director approves the large ones.
+
+An invoice we have already received from the same supplier is rejected as a duplicate and the supplier is told. An invoice within 2% of its purchase order and no more than 10,000 is scheduled for payment without anyone approving it. Anything else needs the budget holder's approval; if they have not decided within five days, it passes to the finance manager instead. Invoices over 10,000 also need the finance director. An invoice that is not approved is disputed with the supplier.

@@ -1,0 +1,5 @@
+Help desk
+
+We need a process for handling problems reported by customers, from the report until the case is closed. General support looks at every problem first, advanced support takes the harder ones, and the customer confirms whether the problem is really fixed.
+
+General support resolves what it can and escalates to advanced support anything it cannot. Whoever resolves it, the customer is told how the problem was resolved and is asked to confirm it. A case is only closed once the customer agrees the problem is resolved; if they say it is not, the case is looked at again, and may be escalated this time, as many times as it takes.

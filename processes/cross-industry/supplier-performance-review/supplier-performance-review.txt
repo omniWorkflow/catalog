@@ -1,0 +1,5 @@
+Supplier Performance Review
+
+We need a process for reviewing each supplier's performance at the end of every quarter. The buyer who manages the supplier rates the relationship and runs any improvement plan, and the category manager decides what happens to suppliers who perform poorly.
+
+Each supplier gets an overall score out of 100 from its on-time delivery, its defect rate, its invoice errors and the buyer's rating, with on-time delivery counting most. A supplier scoring 80 or more stays preferred. One scoring from 60 to 79 agrees an improvement plan with the buyer, who later checks whether it worked; if it did, the supplier is kept. A supplier scoring below 60, or one whose plan did not work, goes to the category manager, who either keeps it under watch or starts moving away from it.

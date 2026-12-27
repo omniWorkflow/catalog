@@ -1,0 +1,5 @@
+Month-End Close
+
+We need a process for closing the books at the end of each period. Accounts Payable and Accounts Receivable each close their side, accruals are posted, an accountant looks into anything that doesn't add up, and the Controller signs off the close.
+
+Payables, receivables and accruals are closed side by side, and the trial balance is checked only once all three are done. A variance of more than 1,000 either way is material: an accountant must explain it and correct it with an adjustment before the Controller reviews. The Controller either signs the close off or reopens it, in which case it goes back to the accountant for another look. If the Controller hasn't signed off within three days, the CFO is told the close is running late. Once signed off, the period is locked against further posting.

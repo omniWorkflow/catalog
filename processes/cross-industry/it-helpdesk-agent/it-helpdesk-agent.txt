@@ -1,0 +1,5 @@
+IT Helpdesk Agent
+
+We need an AI assistant to handle IT helpdesk chats from staff, with the service desk team taking over when the assistant can't cope.
+
+For each question the assistant decides what to do next: look the problem up in our knowledge base, reset the user's password, answer the user, or hand the chat to a person. It can take several actions, building on what it has learned, before it answers. To stop it going round in circles it gets at most five goes; after that, or whenever it decides to hand over, a member of the service desk takes the chat. The chat ends either answered by the assistant or handled by a person.

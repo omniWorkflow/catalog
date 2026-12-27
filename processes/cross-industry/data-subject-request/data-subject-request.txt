@@ -1,0 +1,5 @@
+Data Subject Request
+
+We need a process for handling people's requests about their personal data: to see it, to correct it, or to have it erased. The privacy team verifies who is asking and replies to them, and the owners of the data make any corrections.
+
+Nothing is done until the person's identity is verified; if it cannot be, the request is closed. A person asking to see their data gets an export of it. A correction is made by whoever owns the records. Before erasing anything we check whether the law requires us to keep the data; if it does, the erasure is refused and the reason recorded, otherwise the data is erased. Every verified request ends with a reply to the person. Requests must be answered within 30 days, and the privacy team is warned if the reply is still outstanding after 25.

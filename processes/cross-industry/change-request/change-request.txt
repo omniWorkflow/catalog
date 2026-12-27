@@ -1,0 +1,5 @@
+Change Request
+
+We need a process for making changes to our live systems in a controlled way, from raising the change to confirming it worked. The change board, the on-call manager and our engineers are involved, depending on the kind of change.
+
+Changes are classed as standard, normal or emergency. A standard change is pre-approved and goes straight to scheduling. A normal change needs the change board's approval, and an emergency change the on-call manager's; if refused, the change does not happen. An approved change gets a maintenance window, an engineer makes the change, and monitoring checks the system afterwards. If the system is healthy the change is closed as done; if the checks fail, an engineer rolls the change back.

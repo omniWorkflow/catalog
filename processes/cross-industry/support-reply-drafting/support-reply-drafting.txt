@@ -1,0 +1,5 @@
+Support Reply Drafting
+
+We need a process that uses AI to draft replies to customer emails, so our support agents spend less time writing. The AI writes the draft, a second AI review checks it against our house style, and a support agent always has the final say before anything reaches the customer.
+
+A draft has to score at least 8 out of 10 against the house style. If it falls short, the AI rewrites it using the reviewer's comments, but we give it no more than three drafts in total; after that a support agent writes the reply themselves. A good draft is still checked, and edited if needed, by an agent before it is sent.

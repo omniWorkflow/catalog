@@ -1,0 +1,5 @@
+Stock Replenishment
+
+We need a process that checks our stock levels for each product and reorders from the supplier when stock runs low. Planners review the big orders, and the supplier confirms each order and its delivery date.
+
+A product is reordered only when its stock falls below its reorder point. We order enough to bring it back up to its maximum level, always in whole packs of the supplier's pack size. An order worth more than 10,000 must be checked by a planner, who can change the quantity before it goes out. If the supplier has not confirmed the order within two days, we chase them.

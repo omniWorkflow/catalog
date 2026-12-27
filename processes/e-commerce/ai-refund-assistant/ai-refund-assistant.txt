@@ -1,0 +1,5 @@
+AI Refund Assistant
+
+We need a process for handling customers' refund requests with an AI assistant doing the first assessment. The AI reads each request and suggests how much to refund and how sure it is; a supervisor makes the call whenever the AI should not act alone.
+
+The AI may settle a refund on its own only when it is small (100 or less) and it is at least 90% sure. Anything larger, or anything it is less sure about, goes to a supervisor, who can approve it, change the amount, or refuse it. Approved refunds are paid back to the customer's original payment method and the customer is told how much is on its way; if a refund is refused, we explain to the customer why.

@@ -1,0 +1,5 @@
+Content Publishing Review
+
+We need a process for getting articles reviewed and published. Authors write and revise the articles, an editor reviews each one, and Compliance reviews any article that makes product or financial claims.
+
+Every article is checked automatically for broken links and readability, and one with broken links goes back to the author to fix before an editor sees it. The editor can approve the article or send it back for changes. An article that makes claims must also be approved by Compliance, who can send it back too; after any revision the article is checked and reviewed again from the start. Only once it is approved is it scheduled and published.

@@ -1,0 +1,5 @@
+Weekly Timesheet Approval
+
+We need a process for approving employees' weekly timesheets so that the hours can be paid. Employees submit and correct their own timesheets, and their manager approves any overtime, with a deputy manager standing in when the manager is away.
+
+A timesheet whose hours are not believable (none at all, or more than 80 in a week) goes back to the employee to correct. A normal week of up to 40 hours is accepted without anyone having to look at it. Anything over 40 hours is overtime and needs the manager's approval; if the manager has not answered within two days, the deputy manager decides instead. If the overtime is refused, the timesheet goes back to the employee to correct. Accepted hours are posted to payroll.

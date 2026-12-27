@@ -1,0 +1,5 @@
+Dual Control Approval
+
+We need a four-eyes control for sensitive changes, such as a supplier's bank details or a payment limit. The person who enters a change (the maker) cannot be the one who checks it; a second person (the checker) must do that.
+
+The checker can approve the change, send it back to the maker for correction, or reject it outright. If the person checking turns out to be the one who entered the change, their check does not count and it must be checked again by someone else. A corrected change goes back for checking. Nothing is applied until an independent checker approves it; it is then applied in our finance system and we keep a record of what was changed, who entered it and who checked it. A rejected change is not applied.

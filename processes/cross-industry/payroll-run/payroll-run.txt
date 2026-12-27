@@ -1,0 +1,5 @@
+Payroll Run
+
+We need a process for paying our staff at the end of each pay period. A payroll administrator gets the timesheets in and sorts out any problems with the pay, the finance manager approves the payroll, and the CFO steps in when time runs short.
+
+Pay is only calculated once every timesheet is in; the administrator chases managers for any that are missing. Any exceptions the calculation turns up must be reviewed and corrected, and pay recalculated, before it goes for approval. If the finance manager rejects the payroll, it goes back for another review. If the finance manager hasn't approved within eight hours, ahead of the bank cut-off, the CFO approves instead. Once approved, net salaries are paid and payslips issued.

@@ -1,0 +1,5 @@
+Contractor Engagement
+
+We need a process for engaging a contractor that a manager has proposed for a role at a given daily rate. Procurement signs the contract, and every contractor goes through our standard background check first.
+
+No contractor is engaged without being cleared by the background check, and we wait for its result before going further. If the contractor is cleared, Procurement agrees the rate and signs the contract, and the contractor is engaged. If not, the manager who proposed them is told and the contractor is not engaged.

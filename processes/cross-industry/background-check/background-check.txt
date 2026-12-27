@@ -1,0 +1,5 @@
+Background Check
+
+We need a standard background check that our other processes can use whenever they need someone checked, for example before hiring or giving access. Security carries out the check.
+
+Security checks the person's identity documents and calls their references, and records whether the person is cleared, with any notes. The result, cleared or not cleared, goes back to the process that asked for the check, which decides what to do with it.

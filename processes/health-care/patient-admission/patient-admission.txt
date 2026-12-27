@@ -1,0 +1,5 @@
+Patient Admission
+
+We need a process for admitting patients who have been referred to a hospital ward, from the referral to starting their care. A triage nurse assesses how urgent each patient is, the bed manager books beds, the ward clerk handles identity and consent, and a ward nurse does the nursing assessment.
+
+Emergencies are given a free bed on the right ward straight away. Urgent and planned patients are booked in by the bed manager when a bed becomes free; if they have been waiting 48 hours, the wait is escalated, but the booking goes on. When the patient arrives, their identity is checked and their consent taken; a patient who does not consent is not admitted. A nurse then assesses the patient, including their risk of falls, and the patient's care plan is started with that in mind.

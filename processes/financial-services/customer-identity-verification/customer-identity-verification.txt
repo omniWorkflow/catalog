@@ -1,0 +1,5 @@
+Customer Identity Verification
+
+We need a process for checking the identity of new bank customers, people or businesses, before opening their account. The applicant declares a business's owners, Onboarding handles extra document checks and Compliance handles enhanced due diligence.
+
+Every applicant's identity document is verified while they are screened against sanctions and politically exposed persons lists. A business must also tell us how many owners hold more than 25% of it. Anyone on a sanctions list is refused outright. Otherwise we rate the risk: a politically exposed person or a poor document match is high risk and needs enhanced due diligence by Compliance; a weaker document match, or a business with more than three such owners, is medium risk and needs a second identity document checked by Onboarding. Low-risk customers get their account straight away. Passed extra checks are recorded for audit before the account is opened; failed ones mean the application is declined.

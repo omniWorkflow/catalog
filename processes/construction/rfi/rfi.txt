@@ -1,0 +1,5 @@
+RFI
+
+We need a process for answering requests for information on our construction projects. A project engineer prepares the answer and the project manager signs it off before it goes out to the project.
+
+Each request is first checked to see whether it is complete. A complete request is answered by an engineer, approved by the project manager and then published to the project. An incomplete request is not worked on: we ask the requester to clarify it, and that is the end of it for now; a clarified request comes back as a new one.

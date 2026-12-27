@@ -1,0 +1,5 @@
+Invoicing
+
+We need a monthly invoicing process for the hours we bill our customers, from working out what is billable to getting paid. Accounting raises and chases the invoices, and the customer approves and pays them.
+
+Invoicing happens on the first of each month. If there are no billable hours for the month, no invoice is sent. Otherwise the customer receives an invoice, approves it and pays it. If we have not been paid within 14 days, the customer is sent a reminder, and they get another one every 14 days until the payment arrives. The invoice is settled once the customer's payment is received.

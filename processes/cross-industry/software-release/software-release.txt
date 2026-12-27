@@ -1,0 +1,5 @@
+Software Release
+
+We need a process for releasing a new version of our software safely. Developers fix anything that fails, the product owner signs the release off, and the release itself is built, checked and deployed automatically.
+
+Every release candidate must pass its automated tests and a security scan with no critical findings; if it fails either, a developer fixes it and the new version goes through all the checks again. A version that passes goes to staging for the product owner to sign off; if they reject it, it goes back to the developers too. An approved release goes to 5% of users first, and only if the error rate stays under 1% is it rolled out to everyone; otherwise it is withdrawn.

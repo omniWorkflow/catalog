@@ -1,0 +1,5 @@
+Customer Complaint Resolution
+
+We need a process for resolving customer complaints. Agents handle ordinary complaints and senior agents handle serious ones; the complaints manager decides those an agent cannot settle, a supervisor approves larger goodwill credits, and the team lead is kept informed of complaints left waiting.
+
+Every complaint is acknowledged to the customer straight away. It can be settled with an apology or a goodwill credit, or escalated to the complaints manager. Any credit over 200 needs a supervisor's approval; if the supervisor refuses, the complaints manager decides instead. If an ordinary complaint has not been handled within two days, the team lead is told, without taking it away from the agent. The complaint is closed by replying to the customer with the resolution, after crediting their account where a credit was given.

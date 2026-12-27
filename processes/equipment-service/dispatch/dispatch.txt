@@ -1,0 +1,5 @@
+Dispatch
+
+We need a process for sending a technician out to a customer's field service request. Dispatchers confirm each assignment before the customer hears about it.
+
+When a service request comes in, we look for an available technician. If one is found, a dispatcher confirms the assignment and the customer is told a technician is on the way. If nobody is available, the request is put in the queue to be dealt with later.

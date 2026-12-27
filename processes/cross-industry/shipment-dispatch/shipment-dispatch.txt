@@ -1,0 +1,5 @@
+Shipment Dispatch
+
+We need a process for getting the day's packed parcels out with a carrier once the dispatch cut-off is reached. A dangerous goods specialist handles any hazardous shipments and the dock team hands the parcels over to the driver.
+
+The parcels are grouped by carrier, and the carrier is sent a manifest of what it is collecting. Any dangerous goods must be declared, with their UN number, before the manifest goes out. The driver signs for the collection at the dock. If the carrier hasn't collected within two hours of its slot, the parcels are rebooked with the next carrier, who gets its own manifest.

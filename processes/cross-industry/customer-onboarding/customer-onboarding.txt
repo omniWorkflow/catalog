@@ -1,0 +1,5 @@
+Customer Onboarding
+
+We need a process for onboarding a new customer once their contract is signed, until they are up and running. The onboarding team runs the kickoff call and trains the customer's users, a solutions engineer sets up single sign-on for enterprise customers, and the customer confirms when they are live.
+
+Every customer gets an account, a welcome with their sign-in, and a kickoff call where we record their goals. Enterprise customers also get single sign-on set up and a dedicated customer success manager, and both must be in place before training starts; customers on the team plan go straight to training. Onboarding is complete when the customer confirms they are live. If they have not confirmed within 14 days of training, we send them a reminder, once, and keep waiting.

@@ -1,0 +1,5 @@
+Subscription Cancellation
+
+We need a process for handling a subscriber's request to cancel. Our retention agents try to keep the customers worth keeping; everything else, from ending the subscription to refunding and confirming, should happen automatically.
+
+A subscriber who has been with us for a year or more and is leaving over price is offered a 20% discount to stay; if they accept, the discount is applied and the subscription carries on. Everyone else, and anyone who turns the offer down, has their subscription ended and is refunded for the unused days of the current period, if there are any. Every cancellation is confirmed to the subscriber.

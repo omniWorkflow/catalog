@@ -1,0 +1,5 @@
+Inbound Document Sorting
+
+We need a process for sorting the documents that arrive in our post once they have been scanned, so each one reaches the right team without someone having to look at every page. Documents are recognised automatically, and the mail room steps in when the recognition is unsure.
+
+Each document should be identified as an invoice, a contract, a complaint or something else. When we are less than 85% sure what a document is, a mail room clerk decides instead. Invoices are registered with accounts payable, contracts are filed with Legal, complaints are opened as customer service cases, and anything else is archived.

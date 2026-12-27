@@ -1,0 +1,5 @@
+Data Breach Response
+
+We need a process for responding to a suspected data breach. The security team contains the breach, assesses it and reviews it afterwards, and the data protection officer reports breaches of personal data to the regulator.
+
+Containment comes before anything else, and then the security team decides whether it really is a breach, whether personal data is involved, and whether the risk to the people affected is high. A false alarm is simply closed. A breach involving personal data must be reported to the regulator, which has a 72-hour limit; if the report has not been made 48 hours after the breach is confirmed, the data protection officer is warned. When the risk to people is high, the people affected are told once the regulator has the report. Every confirmed breach ends with a review that records the lessons learned.

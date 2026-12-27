@@ -1,0 +1,5 @@
+Signature Collection
+
+We need a process for getting a document signed electronically by both sides. The other party signs first and then our own authorised signatory; the document's owner deals with any refusal.
+
+We only sign after the other party has. If they have not signed after a week, they get a reminder, and if they still have not signed within 30 days the document is withdrawn. If either side refuses to sign, the document goes back to its owner to deal with, and we don't sign or file it. Once both sides have signed, the document is sealed and filed.

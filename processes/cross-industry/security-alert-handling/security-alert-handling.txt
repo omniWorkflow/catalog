@@ -1,0 +1,5 @@
+Security Alert Handling
+
+We need a process for dealing with security alerts as they are raised. Our security operations analysts judge whether an alert is a real threat, and the incident response team deals with the ones that are.
+
+Each alert is first weighed by how important the affected machine is and what threat intelligence says about it, which gives it a severity. Low-severity alerts are closed automatically as noise. For high-severity alerts the machine is cut off from the network straight away, before anyone looks at it. Every alert that isn't closed automatically is triaged by an analyst. A real threat goes to incident response to be contained; a false alarm is closed and the machine is let back onto the network.

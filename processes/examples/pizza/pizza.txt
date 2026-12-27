@@ -1,0 +1,5 @@
+Pizza
+
+We need a simple process for ordering a pizza and dealing with a late delivery. The hungry customer orders the pizza, chases it if it is late, and eats it when it arrives.
+
+We expect the pizza within 60 minutes of ordering. If it arrives in time, it is eaten and that's it. If it hasn't arrived after 60 minutes, the customer complains to the pizzeria and gives it another 60 minutes. If it is late a second time, the customer cancels the order instead of waiting any longer.

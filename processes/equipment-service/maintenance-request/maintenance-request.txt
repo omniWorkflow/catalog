@@ -1,0 +1,5 @@
+Maintenance Request
+
+We need a process for dealing with equipment faults until the equipment is working and back in service. A technician is assigned to each fault, Stores handles any parts, a maintenance supervisor steps in when urgent work is slow, and the person who reported the fault confirms the fix.
+
+Every fault is reported with a priority: safety, urgent or routine. A machine with a safety fault is taken out of service at once. The technician diagnoses the fault and decides whether parts are needed; if so, they are ordered and the repair waits until Stores confirms they are in. If a safety or urgent fault has not been diagnosed within four hours, the maintenance supervisor is alerted, but the work carries on; routine faults are never escalated. The job is only done when the requester confirms the equipment works; otherwise it is repaired again. Once confirmed, the equipment is returned to service.

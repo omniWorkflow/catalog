@@ -1,0 +1,5 @@
+Purchase-to-Pay Cycle
+
+We need a process that takes a request to buy something all the way to paying the supplier. Anyone can ask to buy, the cost centre's budget owner approves spending beyond the budget, the warehouse records what arrives, and Accounts Payable sorts out deliveries that don't match the order.
+
+If the cost centre has enough budget left for the purchase, the order is placed straight away; otherwise the budget owner decides whether to approve the spend or decline it. If nothing has arrived two weeks after ordering, the supplier is chased. A supplier is only paid once what arrived matches what was ordered. When the quantities differ, Accounts Payable either pays for what actually arrived or cancels the order.

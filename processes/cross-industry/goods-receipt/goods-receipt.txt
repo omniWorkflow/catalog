@@ -1,0 +1,5 @@
+Goods Receipt
+
+We need a process for receiving deliveries into the warehouse and checking them against the purchase order before the goods go into stock. The buyer decides on deliveries that don't match the order, and Quality inspects goods that need it.
+
+If the quantity delivered is within 2% of what was ordered, either way, we accept it; a bigger difference must be accepted by the buyer, and if the buyer refuses it the delivery goes back to the supplier. Goods marked on the order as needing inspection are sampled by Quality, and a lot that fails is returned to the supplier. Everything accepted is booked in at the quantity received and put away into stock.

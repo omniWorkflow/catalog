@@ -1,0 +1,5 @@
+Employee expenses
+
+We need a process for employees to claim back their expenses. The employee submits the claim, their manager approves it, Finance reviews it, and the employee is then paid.
+
+A claim is only paid once both the manager has approved it and Finance has reviewed it. If either the manager or Finance rejects it, the claim goes back to the employee, who can correct and resubmit it, in which case it goes through approval and review again, or cancel it. A cancelled claim is closed and nothing is paid. A claim can be rejected and resubmitted as many times as needed.

@@ -1,0 +1,5 @@
+Incident Investigation
+
+We need a process for investigating incidents once they are reported, with what happened and how serious it was, through to a written report. An investigator runs the whole investigation.
+
+The investigator interviews the people involved, collects the evidence and reviews the logs of the systems involved, in whatever order makes sense for the case. The investigation is complete when all three have been done, or straight away if the logs reveal the cause, so no further work is wasted. It closes with a report setting out the cause and the actions to stop it happening again.

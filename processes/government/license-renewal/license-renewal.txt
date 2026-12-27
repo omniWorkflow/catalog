@@ -1,0 +1,5 @@
+License Renewal
+
+We need a process for renewing licences when a holder asks for a renewal. Eligibility is checked automatically, and a licensing officer reviews the renewals that pass.
+
+A holder who is not eligible to renew is turned away without a review. An eligible renewal is reviewed by a licensing officer, who approves or rejects it. Only an approved renewal leads to a renewed licence being issued. We want to know, for each request, whether it ended as renewed, rejected or ineligible.

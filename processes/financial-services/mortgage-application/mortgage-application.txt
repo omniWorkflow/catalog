@@ -1,0 +1,5 @@
+Mortgage Application
+
+We need a process for handling mortgage applications, from the application to releasing the money. A case officer checks the applicant's documents, an independent valuer values the property, and the applicant's solicitor completes the purchase.
+
+We only lend up to 4.5 times the applicant's annual income; anything more is refused straight away. Otherwise the property is valued while the documents are checked, to save time. The rate the applicant gets depends on how much of the property's value they are borrowing, with better rates for smaller loans: up to 60%, up to 80%, or up to 95%. We never lend more than 95% of the value, and we refuse if the documents are not in order. An acceptable application gets a mortgage offer, the solicitor completes the conveyancing and sets the completion date, and the funds are released.

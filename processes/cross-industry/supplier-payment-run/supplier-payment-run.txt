@@ -1,0 +1,5 @@
+Supplier Payment Run
+
+We need a process for our regular payment run, which pays the approved supplier invoices that have fallen due. Treasury controls the cash and releases the run, Accounts Payable fixes payments the bank rejects, and suppliers are told when they have been paid.
+
+If nothing is due, there is no run. We only pay everything due when our cash covers it with a 10% margin to spare; otherwise Treasury decides how much to pay now. Nothing goes to the bank until Treasury releases the run, and a run Treasury does not release is held. If the bank rejects the payment file, Accounts Payable corrects it and it is sent again until the bank accepts it. Once it is accepted, each supplier gets a remittance advice.

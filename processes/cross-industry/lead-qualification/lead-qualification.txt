@@ -1,0 +1,5 @@
+Lead Qualification
+
+We need a process for handling new sales leads from our website, events and referrals, so that sales spends its time on the most promising ones. Sales reps call the best leads, the sales team lead steps in when a rep is too slow, and marketing nurtures the leads that aren't ready yet.
+
+Each lead is enriched with information about its company and scored on how well it fits us (bigger companies fit better) and how interested it seems (how much of our website it has viewed, and whether it came by referral). Hot leads must be called by a rep within a day; if the rep hasn't called by then, the team lead takes the call instead. Warm leads go into marketing's nurturing emails, and cold ones are archived. A lead that qualifies on the call becomes a sales opportunity; one that doesn't goes back into nurturing.

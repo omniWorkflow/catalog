@@ -1,0 +1,5 @@
+Resource Allocation
+
+We need a process for handling a project's request for people or other resources. We check whether the capacity is available; the project manager confirms the allocation, and the portfolio manager deals with shortages.
+
+When the resources are available, the project manager confirms the allocation and the resources are then reserved for the project. When they are not, the shortage is escalated to the portfolio manager to resolve, and the request ends there as an escalated shortage rather than an allocation.

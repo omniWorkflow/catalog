@@ -1,0 +1,5 @@
+Buy used car
+
+We need a simple process for buying a used car and getting it ready to drive. The buyer handles everything themselves.
+
+When the car is bought, the buyer says what it needs: repairs, cleaning, both, or nothing. Whatever it needs gets done, and if it needs both, the repair and the cleaning can go on at the same time. The car is only driven once all the work it needed is finished; a car that needs nothing can be driven straight away.

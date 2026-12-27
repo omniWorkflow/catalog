@@ -1,0 +1,5 @@
+Contract Risk Screening
+
+We need a process for screening incoming contracts for risk, using AI to do the first read. The AI looks at liability, termination and data protection terms, a contract manager reviews medium-risk contracts, and Legal counsel reviews high-risk ones.
+
+Each of the three areas gets a risk rating from 0 to 10, and the contract is treated according to its worst area. Low-risk contracts (3 or below) are cleared automatically without anyone having to look at them. Medium-risk contracts (up to 6) go to a contract manager, and anything higher goes to Legal counsel. The reviewer either accepts the contract, in which case it is cleared, or rejects it and it is returned to the other party.

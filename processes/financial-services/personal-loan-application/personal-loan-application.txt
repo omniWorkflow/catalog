@@ -1,0 +1,5 @@
+Personal Loan Application
+
+We need a process for deciding personal loan applications and paying out the loans we approve. We check each applicant's credit score with the credit bureau, an underwriter decides the cases that are not clear-cut, and the applicant signs the offer.
+
+We judge affordability by the monthly repayment, at our standard 9% rate, as a share of the applicant's monthly income. A credit score below 500, or repayments above half of income, is declined automatically. A score of 700 or more with repayments of no more than 35% of income is approved automatically. Everything in between goes to an underwriter, who approves, declines, or asks the applicant for their payslips and then decides again. Declined applicants get a decline letter. An approved applicant has 14 days to sign the offer; if they refuse or don't sign in time, the offer lapses. Once signed, the loan is paid out.
