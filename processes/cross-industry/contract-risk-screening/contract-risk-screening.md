@@ -14,7 +14,7 @@ tests: contract-risk-screening.feature
 
 ## Purpose
 
-An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel.
+An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel; a contract the reviewer rejects is returned to the other party.
 
 ## Business objects
 
@@ -47,6 +47,7 @@ In the model ([contract-risk-screening.bpmn](contract-risk-screening.bpmn)), eac
 | Clear it | `Clear` |
 | Contract manager reviews | `Manager` |
 | Legal counsel reviews | `Counsel` |
+| Return it to the other party | `Return` |
 
 ## Scenarios
 

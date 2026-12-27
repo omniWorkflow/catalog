@@ -8,13 +8,14 @@ objects: [model/subjects/agreement/agreement/agreement.md, model/subjects/agreem
 industries: [cross-industry]
 model: contract-renewal.bpmn
 tests: contract-renewal.feature
+audit-accepted: ["M8: the case is started ninety days before the contract ends by the contract calendar that raises it (the start event Due); the model's own clock is the 60-day negotiation limit (OutOfTime)"]
 ---
 
 # Contract Renewal
 
 ## Purpose
 
-Ninety days before a contract ends its owner decides to renew, renegotiate or let it end; a renegotiation that cannot agree terms in time falls back to letting it end; renewals over 100,000 need legal review; the supplier is told the outcome.
+Ninety days before a contract ends its owner decides to renew, renegotiate or let it end; a renegotiation that cannot agree terms in time falls back to letting it end; renewals over 100,000 a year (or of unknown value) need legal review, on current or renegotiated terms, and terms Legal does not clear go back for negotiation; the supplier is told the outcome.
 
 ## Business objects
 
@@ -57,3 +58,4 @@ In the model ([contract-renewal.bpmn](contract-renewal.bpmn)), each with its des
 - Negotiation fails
 - Negotiation runs out of time
 - Let it end
+- A renewal whose value is not given goes to Legal

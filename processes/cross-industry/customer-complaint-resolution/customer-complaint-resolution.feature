@@ -1,5 +1,5 @@
 Feature: Customer Complaint Resolution
-  A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200 needs a supervisor), escalated to the complaints manager when the agent cannot settle it; the team lead hears of one waiting two days.
+  A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200, or with no amount, needs a supervisor, whose refusal goes to the complaints manager), escalated to the complaints manager when the agent cannot settle it; the team lead hears of an ordinary complaint waiting two days.
 
   Scenario: An apology settles it
     Given @stub service:crm.acknowledge with
@@ -121,5 +121,37 @@ Feature: Customer Complaint Resolution
         | decision | "approve" |
     Then @check :c passed element:Supervisor
       And @check :c passed element:IssueCredit
+      And @check :c passed element:Resolved
+      And @check :c status is "end"
+
+  Scenario: A credit with no amount goes to the supervisor, who refuses it
+    Given @stub service:crm.acknowledge with
+      """javascript
+      return {"caseRef":"CMP-5"};
+      """
+      And @stub service:notify.teamLead with
+      """javascript
+      return {};
+      """
+      And @stub service:billing.credit with
+      """javascript
+      return {};
+      """
+      And @stub service:crm.respond with
+      """javascript
+      return {};
+      """
+    When @start process:customer-complaint-resolution as :c
+      | customer | "C-5" |
+      | severity | "normal" |
+      And @invoke element:Agent in :c
+        | resolution | "credit" |
+      And @invoke element:Supervisor in :c
+        | decision | "reject" |
+      And @invoke element:Manager in :c
+        | resolution | "apology" |
+    Then @check :c passed element:Supervisor
+      And @check :c passed element:Manager
+      And @check :c passed element:IssueCredit 0 times
       And @check :c passed element:Resolved
       And @check :c status is "end"

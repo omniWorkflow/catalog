@@ -1,5 +1,5 @@
 Feature: Contract Risk Screening
-  An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel.
+  An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel; a contract the reviewer rejects is returned to the other party.
 
   Scenario: Low risk throughout
     Given @stub service:ai.riskLiability with
@@ -15,6 +15,10 @@ Feature: Contract Risk Screening
       return {"privacyRisk":0};
       """
       And @stub service:contracts.markCleared with
+      """javascript
+      return {};
+      """
+      And @stub service:contracts.returnToCounterparty with
       """javascript
       return {};
       """
@@ -43,12 +47,17 @@ Feature: Contract Risk Screening
       """javascript
       return {};
       """
+      And @stub service:contracts.returnToCounterparty with
+      """javascript
+      return {};
+      """
     When @start process:contract-risk-screening as :c
       | contract | "MSA-2" |
       And @invoke element:Manager in :c
         | decision | "approve" |
     Then @check :c passed element:Manager
       And @check :c passed element:Cleared
+      And @check :c passed element:Return 0 times
       And @check :c data.risk is 5
       And @check :c status is "end"
 
@@ -69,11 +78,16 @@ Feature: Contract Risk Screening
       """javascript
       return {};
       """
+      And @stub service:contracts.returnToCounterparty with
+      """javascript
+      return {};
+      """
     When @start process:contract-risk-screening as :c
       | contract | "DPA-3" |
       And @invoke element:Counsel in :c
         | decision | "reject" |
     Then @check :c passed element:Counsel
+      And @check :c passed element:Return
       And @check :c passed element:Returned
       And @check :c passed element:Clear 0 times
       And @check :c data.risk is 9

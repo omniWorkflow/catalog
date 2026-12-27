@@ -2,4 +2,4 @@ Contract Renewal
 
 We need a process for deciding what happens to a supplier contract as it approaches its end, starting 90 days before. The contract owner makes the call, a buyer negotiates with the supplier when needed, and Legal reviews the larger renewals.
 
-The owner can renew the contract as it is, renegotiate it, or let it end. A renegotiation has 60 days to reach agreement; if it fails or runs out of time, the contract is allowed to end. Any renewal worth more than 100,000 a year must be cleared by Legal, and if Legal does not clear it the terms go back for negotiation. The supplier is always told the outcome: either that the contract is renewed and extended, or that it is ending.
+The owner can renew the contract as it is, renegotiate it, or let it end. A renegotiation has 60 days to reach agreement; if it fails or runs out of time, the contract is allowed to end. Any renewal worth more than 100,000 a year, or whose value is not known, must be cleared by Legal, and if Legal does not clear it the terms go back for negotiation. The supplier is always told the outcome: either that the contract is renewed and extended, or that it is ending.

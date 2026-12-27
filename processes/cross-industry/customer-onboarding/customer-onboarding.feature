@@ -24,13 +24,13 @@ Feature: Customer Onboarding
       And @invoke element:Kickoff in :c
         | goals | "Roll out to 500" |
       And @invoke element:Sso in :c
-        | ssoDone | true |
       And @invoke element:Training in :c
       And @invoke element:Nudge in :c
       And @invoke element:Live in :c
     Then @check :c passed element:Sso
       And @check :c passed element:Csm
       And @check :c passed element:SendNudge
+      And @check :c passed element:Nudged
       And @check :c passed element:Done
       And @check :c data.csm is "kim"
       And @check :c status is "end"

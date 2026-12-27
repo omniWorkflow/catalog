@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Contractor Engagement"
-description: "A contractor is engaged only once cleared: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract, or the manager is told."
+description: "A contractor is engaged only once cleared and signed: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract; a contractor not cleared, or with no contract signed, is not engaged and the manager is told."
 tags: ["contractor", "engagement", "background check", "call activity", "procurement", "contract"]
 category: "HR"
 objects: [model/subjects/party/party/person.md, model/subjects/agreement/agreement/engagement.md, model/subjects/accounts/due-diligence-case/due-diligence-case.md]
@@ -14,7 +14,7 @@ tests: contractor-engagement.feature
 
 ## Purpose
 
-A contractor is engaged only once cleared: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract, or the manager is told.
+A contractor is engaged only once cleared and signed: the process calls the reusable Background Check (a call activity), waits for its result, then Procurement signs the contract; a contractor not cleared, or with no contract signed, is not engaged and the manager is told.
 
 ## Business objects
 
@@ -31,6 +31,7 @@ What it acts on (the first, the one it is about):
 ## Performers
 
 - Procurement
+- System
 
 ## Steps
 
@@ -48,3 +49,4 @@ In the model ([contractor-engagement.bpmn](contractor-engagement.bpmn)), each wi
 
 - Cleared by the called check: the contract signed
 - Not cleared: the manager is told
+- Cleared, but no contract is signed: the manager is told

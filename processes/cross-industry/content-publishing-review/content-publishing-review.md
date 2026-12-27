@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Content Publishing Review"
-description: "An article is checked automatically for broken links and readability, then by an editor, who may send it back"
+description: "An article is checked automatically for broken links and scored for readability, then reviewed by an editor, who may send it back"
 tags: ["content", "publishing", "editorial review", "compliance", "marketing", "approval"]
 category: "Administration"
 objects: [model/subjects/document/evidence/communication.md, model/subjects/case/decision/approval.md]
@@ -9,13 +9,14 @@ objects-missing: ["article"]
 industries: [cross-industry]
 model: content-publishing-review.bpmn
 tests: content-publishing-review.feature
+audit-accepted: ["M5 ComplianceSays: the editor and compliance decide each round whether the revised article is ready, and the case waits on the author between rounds; the rule is that an article is reviewed again after every revision, as often as it takes"]
 ---
 
 # Content Publishing Review
 
 ## Purpose
 
-An article is checked automatically for broken links and readability, then by an editor, who may send it back; one that makes product or financial claims also goes to compliance; approved articles are scheduled and published.
+An article is checked automatically for broken links (which send it back to the author) and scored for readability, then reviewed by an editor, who judges the readability and may send it back; one that makes product or financial claims also goes to compliance; after any revision it is checked and reviewed again from the start; approved articles are scheduled and published.
 
 ## Business objects
 

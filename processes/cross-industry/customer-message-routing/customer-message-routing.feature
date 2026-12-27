@@ -1,5 +1,5 @@
 Feature: Customer Message Routing
-  An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue; an unsure one is routed by a person first; an urgent one is also flagged to the duty manager.
+  An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue, and any other topic to sales; an unsure one is routed by a person first; one the AI finds urgent is also flagged to the duty manager.
 
   Scenario: Confident: billing
     Given @stub service:ai.classifyMessage with
@@ -55,4 +55,21 @@ Feature: Customer Message Routing
     Then @check :c passed element:Triage
       And @check :c passed element:Sales
       And @check :c passed element:Billing 0 times
+      And @check :c status is "end"
+
+  Scenario: Confident, another topic: sales
+    Given @stub service:ai.classifyMessage with
+      """javascript
+      return {"topic":"partnership","confidence":0.92,"urgent":false};
+      """
+      And @stub service:notify.dutyManager with
+      """javascript
+      return {};
+      """
+    When @start process:customer-message-routing as :c
+      | from | "dee" |
+      | text | "Can we partner?" |
+      And @invoke element:Sales in :c
+    Then @check :c passed element:Sales
+      And @check :c passed element:Triage 0 times
       And @check :c status is "end"

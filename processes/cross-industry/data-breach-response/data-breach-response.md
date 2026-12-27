@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Data Breach Response"
-description: "A suspected breach is contained at once while it is assessed"
+description: "A suspected breach is contained first, then assessed"
 tags: ["data breach", "incident response", "GDPR", "72 hours", "security", "regulator"]
 category: "IT"
 objects: [model/subjects/case/case/incident.md, model/subjects/information/consent/audit-event.md, model/subjects/party/party/person.md, model/subjects/document/evidence/communication.md]
@@ -14,7 +14,7 @@ tests: data-breach-response.feature
 
 ## Purpose
 
-A suspected breach is contained at once while it is assessed; one involving personal data must be reported to the regulator within 72 hours (the data protection officer is warned at 48), and the people affected are told when the risk to them is high; a review follows every confirmed breach.
+A suspected breach is contained first, then assessed; one involving personal data must be reported to the regulator within 72 hours of its confirmation (the data protection officer is warned at 48; at 72 the late report is escalated to senior management, and the report still made with the reasons for the delay), and the people affected are told when the risk to them is high; a review follows every confirmed breach.
 
 ## Business objects
 
@@ -45,6 +45,7 @@ In the model ([data-breach-response.bpmn](data-breach-response.bpmn)), each with
 | Assess it | `Assess` |
 | Report to the regulator | `Notify` |
 | Warn the DPO | `WarnDpo` |
+| Escalate the late report | `EscalateLate` |
 | Tell those affected | `TellPeople` |
 | Review what happened | `Review` |
 
@@ -56,3 +57,4 @@ In the model ([data-breach-response.bpmn](data-breach-response.bpmn)), each with
 - Personal data, high risk: reported late in the window, people told
 - Personal data, low risk: reported, nobody told
 - No personal data: straight to review
+- Not reported within 72 hours: escalated, then reported late

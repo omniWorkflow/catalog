@@ -1,5 +1,5 @@
 Feature: Contract Renewal
-  Ninety days before a contract ends its owner decides to renew, renegotiate or let it end; a renegotiation that cannot agree terms in time falls back to letting it end; renewals over 100,000 need legal review; the supplier is told the outcome.
+  Ninety days before a contract ends its owner decides to renew, renegotiate or let it end; a renegotiation that cannot agree terms in time falls back to letting it end; renewals over 100,000 a year (or of unknown value) need legal review, on current or renegotiated terms, and terms Legal does not clear go back for negotiation; the supplier is told the outcome.
 
   Scenario: A small contract renewed as is
     Given @stub service:contracts.extend with
@@ -109,4 +109,25 @@ Feature: Contract Renewal
         | decision | "end" |
     Then @check :c passed element:Notice
       And @check :c passed element:Ended
+      And @check :c status is "end"
+
+  Scenario: A renewal whose value is not given goes to Legal
+    Given @stub service:contracts.extend with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.supplier with
+      """javascript
+      return {};
+      """
+    When @start process:contract-renewal as :c
+      | contract | "K-6" |
+      | supplier | "Unknownco" |
+      And @invoke element:Decide in :c
+        | decision | "renew" |
+      And @invoke element:Legal in :c
+        | legalOk | true |
+    Then @check :c passed element:Legal
+      And @check :c passed element:Extend
+      And @check :c passed element:Renewed
       And @check :c status is "end"

@@ -14,7 +14,7 @@ tests: customer-message-routing.feature
 
 ## Purpose
 
-An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue; an unsure one is routed by a person first; an urgent one is also flagged to the duty manager.
+An AI reads an incoming message and names its topic with a confidence; a confident billing, technical or sales message goes straight to that team's queue, and any other topic to sales; an unsure one is routed by a person first; one the AI finds urgent is also flagged to the duty manager.
 
 ## Business objects
 
@@ -56,3 +56,4 @@ In the model ([customer-message-routing.bpmn](customer-message-routing.bpmn)), e
 - Confident: billing
 - Confident, urgent: technical, flagged
 - Unsure: a person routes it to sales
+- Confident, another topic: sales

@@ -8,13 +8,14 @@ objects: [model/subjects/request/request/request.md, model/subjects/information/
 industries: [cross-industry]
 model: data-subject-request.bpmn
 tests: data-subject-request.feature
+audit-accepted: ["M6 Correct: correcting the records is the request itself being carried out (the person asked for the correction), not work sent back after a rejection; the privacy team sees the result when it replies to the person"]
 ---
 
 # Data Subject Request
 
 ## Purpose
 
-A person asks to see, correct or erase their personal data; their identity is verified first; the request is answered within 30 days (the privacy team is warned at 25); an erasure is refused where the law requires the data to be kept.
+A person asks to see, correct or erase their personal data; their identity is verified first, and a person who cannot be verified is told the request is closed; the request is answered within 30 days of its arrival (the privacy team is warned at 25, and at 30 an unanswered request is escalated to the data protection officer); an erasure is refused where the law requires the data to be kept.
 
 ## Business objects
 
@@ -48,7 +49,9 @@ In the model ([data-subject-request.bpmn](data-subject-request.bpmn)), each with
 | Erase | `Erase` |
 | Refusal reason | `Refuse` |
 | Reply to the person | `Reply` |
+| Tell the person: not verified | `TellUnverified` |
 | Warn the privacy team | `SendWarn` |
+| Escalate the overdue request | `EscalateOverdue` |
 
 ## Scenarios
 
@@ -58,4 +61,5 @@ In the model ([data-subject-request.bpmn](data-subject-request.bpmn)), each with
 - Correction, late: the team is warned
 - Erasure done
 - Erasure refused: kept by law
-- Identity not verified
+- Identity not verified: the person is told
+- Still verifying at 25 days, unanswered at 30: warned, then escalated

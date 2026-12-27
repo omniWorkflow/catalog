@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Contract Risk Screening" processRef="ContractRiskScreening" /></bpmn:collaboration>
   <bpmn:process id="ContractRiskScreening" name="Contract Risk Screening" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Received</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Liability</bpmn:flowNodeRef><bpmn:flowNodeRef>Termination</bpmn:flowNodeRef><bpmn:flowNodeRef>Privacy</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef><bpmn:flowNodeRef>Highest</bpmn:flowNodeRef><bpmn:flowNodeRef>Level</bpmn:flowNodeRef><bpmn:flowNodeRef>Clear</bpmn:flowNodeRef><bpmn:flowNodeRef>Cleared</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ContractManager" name="Contract Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Verdict</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Legal" name="Legal"><bpmn:flowNodeRef>Counsel</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Received</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Liability</bpmn:flowNodeRef><bpmn:flowNodeRef>Termination</bpmn:flowNodeRef><bpmn:flowNodeRef>Privacy</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef><bpmn:flowNodeRef>Highest</bpmn:flowNodeRef><bpmn:flowNodeRef>Level</bpmn:flowNodeRef><bpmn:flowNodeRef>Clear</bpmn:flowNodeRef><bpmn:flowNodeRef>Cleared</bpmn:flowNodeRef><bpmn:flowNodeRef>Return</bpmn:flowNodeRef><bpmn:flowNodeRef>Returned</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ContractManager" name="Contract Manager"><bpmn:flowNodeRef>Manager</bpmn:flowNodeRef><bpmn:flowNodeRef>Reviewed</bpmn:flowNodeRef><bpmn:flowNodeRef>Verdict</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Legal" name="Legal"><bpmn:flowNodeRef>Counsel</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>An incoming contract is read by three AI checks side by side (liability, termination, data protection), each giving a risk from 0 to 10; the highest decides: low is cleared automatically, medium goes to a contract manager, high to legal counsel; a contract the reviewer rejects is returned to the other party.</bpmn:documentation>
     <bpmn:startEvent id="Received" name="Contract received"><bpmn:extensionElements><camunda:formData><camunda:formField id="contract" label="Contract" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:parallelGateway id="Split" />
     <bpmn:serviceTask id="Liability" name="Liability check" camunda:delegateExpression="ai.riskLiability"><bpmn:documentation>An AI rates the contract's liability risk from 0 to 10.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="contract">${data.contract}</camunda:inputParameter><camunda:outputParameter name="liabilityRisk">${output.liabilityRisk}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -17,7 +17,9 @@
     <bpmn:endEvent id="Cleared" name="Cleared" />
     <bpmn:userTask id="Manager" name="Contract manager reviews" camunda:candidateGroups="ContractManager"><bpmn:documentation>A contract manager reviews a medium-risk contract.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:userTask id="Counsel" name="Legal counsel reviews" camunda:candidateGroups="Legal"><bpmn:documentation>Legal counsel reviews a high-risk contract.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="approve" name="approve" /><camunda:value id="reject" name="reject" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Reviewed" name="Reviewed" />
     <bpmn:exclusiveGateway id="Verdict" name="Accepted?" default="Flow_Verdict_Returned" />
+    <bpmn:serviceTask id="Return" name="Return it to the other party" camunda:delegateExpression="contracts.returnToCounterparty"><bpmn:documentation>Returns a contract the reviewer rejected to the other party, with the reviewer's decision.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="contract">${data.contract}</camunda:inputParameter><camunda:inputParameter name="risk">${data.risk}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Returned" name="Returned to the counterparty" />
     <bpmn:sequenceFlow id="Flow_Received_Split" sourceRef="Received" targetRef="Split"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Split_Liability" sourceRef="Split" targetRef="Liability"></bpmn:sequenceFlow>
@@ -29,12 +31,14 @@
     <bpmn:sequenceFlow id="Flow_Join_Highest" sourceRef="Join" targetRef="Highest"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Highest_Level" sourceRef="Highest" targetRef="Level"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Level_Clear" sourceRef="Level" targetRef="Clear"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.risk &lt;= 3</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Level_Manager" sourceRef="Level" targetRef="Manager"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.risk &lt;= 6</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Level_Manager" sourceRef="Level" targetRef="Manager"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.risk &gt; 3 &amp;&amp; data.risk &lt;= 6</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Level_Counsel" sourceRef="Level" targetRef="Counsel"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Manager_Verdict" sourceRef="Manager" targetRef="Verdict"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Counsel_Verdict" sourceRef="Counsel" targetRef="Verdict"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Manager_Verdict" sourceRef="Manager" targetRef="Reviewed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Counsel_Verdict" sourceRef="Counsel" targetRef="Reviewed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Reviewed_Verdict" sourceRef="Reviewed" targetRef="Verdict"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Verdict_Clear" sourceRef="Verdict" targetRef="Clear"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'approve'</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Verdict_Returned" sourceRef="Verdict" targetRef="Returned"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Verdict_Returned" sourceRef="Verdict" targetRef="Return"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Return_Returned" sourceRef="Return" targetRef="Returned"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Clear_Cleared" sourceRef="Clear" targetRef="Cleared"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ContractRiskScreening">
@@ -55,8 +59,10 @@
       <bpmndi:BPMNShape id="Cleared_di" bpmnElement="Cleared"><dc:Bounds x="1407" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Counsel_di" bpmnElement="Counsel"><dc:Bounds x="925" y="605" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Verdict_di" bpmnElement="Verdict" isMarkerVisible="true"><dc:Bounds x="1100" y="400" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Returned_di" bpmnElement="Returned"><dc:Bounds x="1257" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed" isMarkerVisible="true"><dc:Bounds x="1045" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verdict_di" bpmnElement="Verdict" isMarkerVisible="true"><dc:Bounds x="1125" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Return_di" bpmnElement="Return"><dc:Bounds x="1225" y="255" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Returned_di" bpmnElement="Returned"><dc:Bounds x="1407" y="277" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Received_Split_di" bpmnElement="Flow_Received_Split"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Liability_di" bpmnElement="Flow_Split_Liability"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Termination_di" bpmnElement="Flow_Split_Termination"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
@@ -69,10 +75,12 @@
       <bpmndi:BPMNEdge id="Flow_Level_Clear_di" bpmnElement="Flow_Level_Clear"><di:waypoint x="850" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Level_Manager_di" bpmnElement="Flow_Level_Manager"><di:waypoint x="850" y="95" /><di:waypoint x="888" y="95" /><di:waypoint x="888" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Level_Counsel_di" bpmnElement="Flow_Level_Counsel"><di:waypoint x="850" y="95" /><di:waypoint x="888" y="95" /><di:waypoint x="888" y="645" /><di:waypoint x="925" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Manager_Verdict_di" bpmnElement="Flow_Manager_Verdict"><di:waypoint x="1025" y="425" /><di:waypoint x="1100" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Counsel_Verdict_di" bpmnElement="Flow_Counsel_Verdict"><di:waypoint x="1025" y="645" /><di:waypoint x="1063" y="645" /><di:waypoint x="1063" y="425" /><di:waypoint x="1100" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Verdict_Clear_di" bpmnElement="Flow_Verdict_Clear"><di:waypoint x="1150" y="425" /><di:waypoint x="1188" y="425" /><di:waypoint x="1188" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Verdict_Returned_di" bpmnElement="Flow_Verdict_Returned"><di:waypoint x="1150" y="425" /><di:waypoint x="1204" y="425" /><di:waypoint x="1204" y="535" /><di:waypoint x="1257" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Manager_Verdict_di" bpmnElement="Flow_Manager_Verdict"><di:waypoint x="1025" y="425" /><di:waypoint x="1045" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Counsel_Verdict_di" bpmnElement="Flow_Counsel_Verdict"><di:waypoint x="1025" y="645" /><di:waypoint x="1070" y="645" /><di:waypoint x="1070" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reviewed_Verdict_di" bpmnElement="Flow_Reviewed_Verdict"><di:waypoint x="1095" y="425" /><di:waypoint x="1125" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verdict_Clear_di" bpmnElement="Flow_Verdict_Clear"><di:waypoint x="1150" y="400" /><di:waypoint x="1150" y="150" /><di:waypoint x="1200" y="150" /><di:waypoint x="1200" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Verdict_Returned_di" bpmnElement="Flow_Verdict_Returned"><di:waypoint x="1175" y="425" /><di:waypoint x="1275" y="425" /><di:waypoint x="1275" y="335" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Return_Returned_di" bpmnElement="Flow_Return_Returned"><di:waypoint x="1325" y="295" /><di:waypoint x="1407" y="295" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Clear_Cleared_di" bpmnElement="Flow_Clear_Cleared"><di:waypoint x="1325" y="95" /><di:waypoint x="1407" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

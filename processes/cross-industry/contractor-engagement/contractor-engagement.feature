@@ -39,3 +39,21 @@ Feature: Contractor Engagement
       And @check :c passed element:Declined
       And @check :c passed element:Sign 0 times
       And @check :c status is "end"
+
+  Scenario: Cleared, but no contract is signed: the manager is told
+    When @start process:contractor-engagement as :c
+      | contractor | "fay" |
+      | role | "Designer" |
+      | dailyRate | 900 |
+      And @find element:Check as :check
+        | data.person | "fay" |
+        | item.status | "wait" |
+      And @invoke :check
+        | cleared | true |
+      And @invoke element:Sign in :c
+        | signed | false |
+    Then @check :c passed element:Sign
+      And @check :c passed element:Decline
+      And @check :c passed element:Declined
+      And @check :c passed element:Engaged 0 times
+      And @check :c status is "end"

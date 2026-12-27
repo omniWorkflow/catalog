@@ -8,13 +8,14 @@ objects: [model/subjects/case/decision/approval.md, model/subjects/information/c
 industries: [cross-industry]
 model: dual-control-approval.bpmn
 tests: dual-control-approval.feature
+audit-accepted: ["M5 Correct: the checker decides each round (approve, return or reject) and ends the loop by approving or rejecting; a check by the maker does not count and waits for someone else, as the four-eyes rule requires"]
 ---
 
 # Dual Control Approval
 
 ## Purpose
 
-A sensitive change (a supplier's bank details, a payment limit) is entered by one person and must be checked by a different one; the checker's name is compared with the maker's; the checker approves, returns it for correction, or rejects it; only then is it applied and logged.
+A sensitive change (a supplier's bank details, a payment limit) is entered by one person and must be checked by a different one; the signed-in checker is compared with whoever signed in to enter or correct the change; the checker approves, returns it for correction, or rejects it, and a rejected change is reported to its maker; only an approved change is applied and logged.
 
 ## Business objects
 
@@ -30,9 +31,9 @@ What it acts on (the first, the one it is about):
 
 ## Performers
 
+- Maker
 - Checker
 - System
-- Maker
 
 ## Steps
 
@@ -45,11 +46,14 @@ In the model ([dual-control-approval.bpmn](dual-control-approval.bpmn)), each wi
 | Maker corrects | `Correct` |
 | Apply the change | `Apply` |
 | Log who did what | `Log` |
+| Tell the maker: rejected | `TellRejected` |
 
 ## Scenarios
 
 [dual-control-approval.feature](dual-control-approval.feature):
 
 - The maker tries to check it; a colleague approves
+- The maker signs in to check and types a colleague's name: it does not count
 - Returned, corrected, approved
-- Rejected
+- The checker corrects it themselves: someone else must check it
+- Rejected: the maker is told

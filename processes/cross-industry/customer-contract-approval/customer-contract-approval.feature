@@ -1,5 +1,5 @@
 Feature: Customer Contract Approval
-  A customer contract on standard terms under 250,000 is approved by the deal desk alone; non-standard terms go to legal and a large value to the sales director as well; the approved contract is sent for signature.
+  A customer contract on standard terms worth up to 250,000 is approved by the deal desk alone; non-standard terms go to legal, and a value over 250,000 (or none given) to the sales director as well; a rejected contract is reworked by the account executive and approved again from the deal desk; the approved contract is sent for signature.
 
   Scenario: Standard and small: the desk alone
     Given @stub service:esign.send with
@@ -85,4 +85,35 @@ Feature: Customer Contract Approval
     Then @check :c passed element:Director
       And @check :c passed element:Out
       And @check :c data.value is 240000
+      And @check :c status is "end"
+
+  Scenario: No value given: the director approves as well
+    Given @stub service:esign.send with
+      """javascript
+      return {"envelopeId":"E-5"};
+      """
+    When @start process:customer-contract-approval as :c
+      | customer | "Epsilon" |
+      | standardTerms | true |
+      And @invoke element:Desk in :c
+        | decision | "approve" |
+      And @invoke element:Director in :c
+        | decision | "approve" |
+    Then @check :c passed element:Director
+      And @check :c passed element:Out
+      And @check :c status is "end"
+
+  Scenario: Exactly 250,000 on standard terms: the desk alone
+    Given @stub service:esign.send with
+      """javascript
+      return {"envelopeId":"E-6"};
+      """
+    When @start process:customer-contract-approval as :c
+      | customer | "Zeta" |
+      | value | 250000 |
+      | standardTerms | true |
+      And @invoke element:Desk in :c
+        | decision | "approve" |
+    Then @check :c passed element:Director 0 times
+      And @check :c passed element:Out
       And @check :c status is "end"

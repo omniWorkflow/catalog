@@ -8,13 +8,14 @@ objects: [model/subjects/case/case/case.md, model/subjects/party/party/customer.
 industries: [cross-industry]
 model: customer-complaint-resolution.bpmn
 tests: customer-complaint-resolution.feature
+audit-accepted: ["M5 Manager: the complaints manager decides each round, and ends the loop by settling with an apology or a credit the supervisor approves; a refused credit is meant to come back to the manager"]
 ---
 
 # Customer Complaint Resolution
 
 ## Purpose
 
-A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200 needs a supervisor), escalated to the complaints manager when the agent cannot settle it; the team lead hears of one waiting two days.
+A complaint is acknowledged at once, handled by an agent (a senior agent when serious), resolved with an apology or a goodwill credit (over 200, or with no amount, needs a supervisor, whose refusal goes to the complaints manager), escalated to the complaints manager when the agent cannot settle it; the team lead hears of an ordinary complaint waiting two days.
 
 ## Business objects
 
@@ -60,3 +61,4 @@ In the model ([customer-complaint-resolution.bpmn](customer-complaint-resolution
 - A small credit, issued directly; the lead hears of the wait
 - Serious: escalated, a large credit refused, then an apology
 - A large credit, approved
+- A credit with no amount goes to the supervisor, who refuses it
