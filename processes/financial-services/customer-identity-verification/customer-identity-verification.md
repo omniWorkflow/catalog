@@ -14,7 +14,7 @@ tests: customer-identity-verification.feature
 
 ## Purpose
 
-A new bank customer's identity document is verified while they are screened against sanctions and politically exposed persons; a business customer also declares its owners; a risk rating decides: low opens the account, medium needs a second document, high goes to enhanced due diligence by compliance.
+A new bank customer's identity document is verified while they are screened against sanctions and politically exposed persons; a business customer also declares its owners; a risk rating decides: low opens the account, medium needs a second document, high goes to enhanced due diligence by compliance. A check that returns no result counts against the customer (no screening result or document score: high; a business with no owner count: medium). A failed extra check declines the application, and the applicant is told.
 
 ## Business objects
 
@@ -49,6 +49,7 @@ In the model ([customer-identity-verification.bpmn](customer-identity-verificati
 | Risk rating | `Rate` |
 | Second document | `SecondDoc` |
 | Enhanced due diligence | `Edd` |
+| Tell the applicant it is declined | `TellDeclined` |
 | Record the extra checks | `Record` |
 | Open the account | `Open` |
 
@@ -60,3 +61,6 @@ In the model ([customer-identity-verification.bpmn](customer-identity-verificati
 - A business with many owners: a second document
 - A politically exposed person: compliance declines
 - A sanctions hit
+- The document check returns no score: enhanced due diligence, not opened at once
+- The screening returns nothing: enhanced due diligence, not opened at once
+- A business that declares no owner count: a second document

@@ -8,13 +8,14 @@ objects: [model/subjects/case/case/case.md, model/subjects/document/evidence/com
 industries: [examples]
 model: help-desk.bpmn
 tests: help-desk.feature
+audit-accepted: ["M5 UserTask_1hdv3ao: the customer decides each round whether the problem is resolved, and the case is only closed when they agree it is (as many rounds as it takes, the business rule)"]
 ---
 
 # help-desk
 
 ## Purpose
 
-A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: verified, the case is closed; not resolved, it is analysed again.
+A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: confirmed resolved, the case is closed; otherwise it is analysed again.
 
 ## Business objects
 
@@ -48,3 +49,4 @@ In the model ([help-desk.bpmn](help-desk.bpmn)), each with its description there
 
 - Resolved by general support, verified, closed
 - Escalated, not resolved the first time, then resolved
+- The customer does not confirm the resolution: the case is not closed

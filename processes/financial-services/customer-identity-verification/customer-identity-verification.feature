@@ -14,6 +14,10 @@ Feature: Customer Identity Verification
       """javascript
       return {};
       """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
       And @stub service:core.openAccount with
       """javascript
       return {"accountNumber":"001"};
@@ -39,6 +43,10 @@ Feature: Customer Identity Verification
       return {"sanctionsHit":false,"pep":false};
       """
       And @stub service:audit.log with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.applicationDeclined with
       """javascript
       return {};
       """
@@ -74,6 +82,10 @@ Feature: Customer Identity Verification
       """javascript
       return {};
       """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
       And @stub service:core.openAccount with
       """javascript
       return {};
@@ -85,6 +97,7 @@ Feature: Customer Identity Verification
       And @invoke element:Edd in :c
         | verified | false |
     Then @check :c passed element:Edd
+      And @check :c passed element:TellDeclined
       And @check :c passed element:Declined
       And @check :c passed element:Open 0 times
       And @check :c data.risk is "high"
@@ -103,6 +116,10 @@ Feature: Customer Identity Verification
       """javascript
       return {};
       """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
       And @stub service:core.openAccount with
       """javascript
       return {};
@@ -112,4 +129,101 @@ Feature: Customer Identity Verification
       | kind | "person" |
       | country | "XX" |
     Then @check :c passed element:Blocked
+      And @check :c status is "end"
+
+  Scenario: The document check returns no score: enhanced due diligence, not opened at once
+    Given @stub service:idv.verify with
+      """javascript
+      return {};
+      """
+      And @stub service:compliance.screenPerson with
+      """javascript
+      return {"sanctionsHit":false,"pep":false};
+      """
+      And @stub service:audit.log with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
+      And @stub service:core.openAccount with
+      """javascript
+      return {"accountNumber":"009"};
+      """
+    When @start process:customer-identity-verification as :c
+      | name | "Ann Lee" |
+      | kind | "person" |
+      | country | "GB" |
+    Then @check :c passed element:Open 0 times
+      And @check :c data.risk is "high"
+    When @invoke element:Edd in :c
+        | verified | true |
+    Then @check :c passed element:Record
+      And @check :c passed element:Opened
+      And @check :c status is "end"
+
+  Scenario: The screening returns nothing: enhanced due diligence, not opened at once
+    Given @stub service:idv.verify with
+      """javascript
+      return {"documentMatch":0.98};
+      """
+      And @stub service:compliance.screenPerson with
+      """javascript
+      return {};
+      """
+      And @stub service:audit.log with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
+      And @stub service:core.openAccount with
+      """javascript
+      return {"accountNumber":"009"};
+      """
+    When @start process:customer-identity-verification as :c
+      | name | "Ann Lee" |
+      | kind | "person" |
+      | country | "GB" |
+    Then @check :c passed element:Open 0 times
+      And @check :c data.risk is "high"
+      And @check :c element:Edd status is "wait"
+
+  Scenario: A business that declares no owner count: a second document
+    Given @stub service:idv.verify with
+      """javascript
+      return {"documentMatch":0.98};
+      """
+      And @stub service:compliance.screenPerson with
+      """javascript
+      return {"sanctionsHit":false,"pep":false};
+      """
+      And @stub service:audit.log with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.applicationDeclined with
+      """javascript
+      return {};
+      """
+      And @stub service:core.openAccount with
+      """javascript
+      return {"accountNumber":"009"};
+      """
+    When @start process:customer-identity-verification as :c
+      | name | "Lee Ltd" |
+      | kind | "business" |
+      | country | "GB" |
+      And @invoke element:Owners in :c
+    Then @check :c passed element:Open 0 times
+      And @check :c data.risk is "medium"
+    When @invoke element:SecondDoc in :c
+        | verified | false |
+    Then @check :c passed element:TellDeclined
+      And @check :c passed element:Declined
+      And @check :c passed element:Open 0 times
       And @check :c status is "end"

@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Mortgage Application"
-description: "A mortgage is agreed in principle from income and credit, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95% is refused), a solicitor completes, and the funds are released on completion day."
+description: "A mortgage is agreed in principle when the loan is at most 4.5 times the income, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95%, or documents not in order, is refused, and the applicant is told), a solicitor completes and sets the completion date, and the funds are released for that date."
 tags: ["mortgage", "banking", "lending", "valuation", "loan to value", "underwriting"]
 category: "Industry"
 objects: [model/subjects/request/request/application.md, model/subjects/accounts/credit-facility/loan.md, model/subjects/accounts/credit-facility/collateral.md, model/subjects/document/evidence/evidence.md, model/subjects/finance/payment/payment.md]
@@ -15,7 +15,7 @@ tests: mortgage-application.feature
 
 ## Purpose
 
-A mortgage is agreed in principle from income and credit, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95% is refused), a solicitor completes, and the funds are released on completion day.
+A mortgage is agreed in principle when the loan is at most 4.5 times the income, the property is valued while the applicant's documents are checked, the loan-to-value sets the rate tier (over 95%, or documents not in order, is refused, and the applicant is told), a solicitor completes and sets the completion date, and the funds are released for that date.
 
 ## Business objects
 
@@ -52,6 +52,7 @@ In the model ([mortgage-application.bpmn](mortgage-application.bpmn)), each with
 | Issue the offer | `Offer` |
 | Solicitor completes the conveyancing | `Solicitor` |
 | Release the funds | `Release` |
+| Tell the applicant it is refused | `TellRefused` |
 
 ## Scenarios
 
@@ -60,3 +61,4 @@ In the model ([mortgage-application.bpmn](mortgage-application.bpmn)), each with
 - Tier A, completed
 - Too much for the income
 - Valued too low: 97% LTV refused
+- Documents not in order: refused

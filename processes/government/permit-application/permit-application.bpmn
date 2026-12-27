@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PermitApplication_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:process id="PermitApplication" name="Permit Application" isExecutable="true">
-    <bpmn:documentation>A permit application is checked for completeness, reviewed for approval, and issued when approved; incomplete or denied applications are closed with the appropriate outcome.</bpmn:documentation>
+    <bpmn:documentation>A permit application is checked for completeness, reviewed for approval, and issued when approved; for an incomplete one the applicant is asked for the missing documents, which are checked again when they come; a denied application, or one whose documents are not sent, is closed and the applicant told.</bpmn:documentation>
     <bpmn:startEvent id="Start" name="Permit application submitted"></bpmn:startEvent>
     <bpmn:serviceTask id="Validate" name="Validate permit application" camunda:delegateExpression="government.validatePermit"><bpmn:documentation>Checks the permit application is complete.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Application complete?" default="Flow_Complete_Missing" />
@@ -10,7 +10,10 @@
     <bpmn:serviceTask id="Issue" name="Issue permit" camunda:delegateExpression="government.issuePermit"><bpmn:documentation>Issues the permit.</bpmn:documentation></bpmn:serviceTask>
     <bpmn:endEvent id="Issued" name="Permit issued" />
     <bpmn:endEvent id="Denied" name="Permit denied" />
-    <bpmn:userTask id="Missing" name="Request missing documents" camunda:candidateGroups="Applicant"><bpmn:documentation>The applicant sends the documents the application lacks.</bpmn:documentation></bpmn:userTask>
+    <bpmn:userTask id="Missing" name="Request missing documents" camunda:candidateGroups="Applicant"><bpmn:documentation>The applicant is asked for the documents the application lacks, and sends them (they are then checked again) or says they will not.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="documentsSent" label="Documents sent" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Sent" name="Documents sent?" default="Flow_Sent_TellIncomplete" />
+    <bpmn:serviceTask id="TellIncomplete" name="Tell the applicant it is closed incomplete" camunda:delegateExpression="government.notifyApplicant"><bpmn:documentation>Tells the applicant the application is closed as incomplete, the missing documents not having been sent.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="outcome">incomplete</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="TellDenied" name="Tell the applicant it is denied" camunda:delegateExpression="government.notifyApplicant"><bpmn:documentation>Tells the applicant the permit officer denied the permit.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="outcome">denied</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Incomplete" name="Application incomplete" />
     <bpmn:sequenceFlow id="Flow_Start_Validate" sourceRef="Start" targetRef="Validate"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Validate_Complete" sourceRef="Validate" targetRef="Complete"></bpmn:sequenceFlow>
@@ -18,9 +21,13 @@
     <bpmn:sequenceFlow id="Flow_Complete_Missing" sourceRef="Complete" targetRef="Missing"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Review_Decision" sourceRef="Review" targetRef="Decision"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Decision_Issue" sourceRef="Decision" targetRef="Issue"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.approved == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Decision_Denied" sourceRef="Decision" targetRef="Denied"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Decision_Denied" sourceRef="Decision" targetRef="TellDenied"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellDenied_Denied" sourceRef="TellDenied" targetRef="Denied"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Issue_Issued" sourceRef="Issue" targetRef="Issued"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Missing_Incomplete" sourceRef="Missing" targetRef="Incomplete"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Missing_Incomplete" sourceRef="Missing" targetRef="Sent"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sent_Validate" sourceRef="Sent" targetRef="Validate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.documentsSent == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sent_TellIncomplete" sourceRef="Sent" targetRef="TellIncomplete"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellIncomplete_Incomplete" sourceRef="TellIncomplete" targetRef="Incomplete"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_PermitApplication"><bpmndi:BPMNPlane id="BPMNPlane_PermitApplication" bpmnElement="PermitApplication">
       <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
@@ -30,17 +37,17 @@
       <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="760" y="50" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Issue_di" bpmnElement="Issue"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Issued_di" bpmnElement="Issued"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Denied_di" bpmnElement="Denied"><dc:Bounds x="1270" y="220" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Missing_di" bpmnElement="Missing"><dc:Bounds x="80" y="360" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Incomplete_di" bpmnElement="Incomplete"><dc:Bounds x="250" y="360" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Denied_di" bpmnElement="Denied"><dc:Bounds x="1100" y="217" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Missing_di" bpmnElement="Missing"><dc:Bounds x="590" y="360" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Incomplete_di" bpmnElement="Incomplete"><dc:Bounds x="1100" y="377" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Validate_Complete_di" bpmnElement="Flow_Validate_Complete"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Complete_Review_di" bpmnElement="Flow_Complete_Review"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Complete_Missing_di" bpmnElement="Flow_Complete_Missing"><di:waypoint x="470" y="85" /><di:waypoint x="80" y="395" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_Missing_di" bpmnElement="Flow_Complete_Missing"><di:waypoint x="445" y="100" /><di:waypoint x="445" y="395" /><di:waypoint x="590" y="395" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Review_Decision_di" bpmnElement="Flow_Review_Decision"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Decision_Issue_di" bpmnElement="Flow_Decision_Issue"><di:waypoint x="810" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decision_Denied_di" bpmnElement="Flow_Decision_Denied"><di:waypoint x="810" y="85" /><di:waypoint x="1270" y="255" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Denied_di" bpmnElement="Flow_Decision_Denied"><di:waypoint x="785" y="100" /><di:waypoint x="785" y="235" /><di:waypoint x="930" y="235" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Issue_Issued_di" bpmnElement="Flow_Issue_Issued"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Missing_Incomplete_di" bpmnElement="Flow_Missing_Incomplete"><di:waypoint x="190" y="395" /><di:waypoint x="250" y="395" /></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+      <bpmndi:BPMNEdge id="Flow_Missing_Incomplete_di" bpmnElement="Flow_Missing_Incomplete"><di:waypoint x="700" y="395" /><di:waypoint x="760" y="395" /></bpmndi:BPMNEdge>
+  <bpmndi:BPMNShape id="TellDenied_di" bpmnElement="TellDenied"><dc:Bounds x="930" y="200" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent" isMarkerVisible="true"><dc:Bounds x="760" y="370" width="50" height="50" /></bpmndi:BPMNShape><bpmndi:BPMNShape id="TellIncomplete_di" bpmnElement="TellIncomplete"><dc:Bounds x="930" y="360" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNEdge id="Flow_TellDenied_Denied_di" bpmnElement="Flow_TellDenied_Denied"><di:waypoint x="1040" y="235" /><di:waypoint x="1100" y="235" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_Sent_Validate_di" bpmnElement="Flow_Sent_Validate"><di:waypoint x="785" y="420" /><di:waypoint x="785" y="460" /><di:waypoint x="305" y="460" /><di:waypoint x="305" y="120" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_Sent_TellIncomplete_di" bpmnElement="Flow_Sent_TellIncomplete"><di:waypoint x="810" y="395" /><di:waypoint x="930" y="395" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_TellIncomplete_Incomplete_di" bpmnElement="Flow_TellIncomplete_Incomplete"><di:waypoint x="1040" y="395" /><di:waypoint x="1100" y="395" /></bpmndi:BPMNEdge></bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
 </bpmn:definitions>

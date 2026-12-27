@@ -14,7 +14,7 @@ tests: hungry.feature
 
 ## Purpose
 
-Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten.
+Hunger is noticed: a recipe is chosen, a salad prepared, then the pasta or the steak cooked, as the recipe says (an exclusive gateway and its merge), and the meal eaten. A recipe that is neither pasta nor steak is not on the menu: nothing is cooked (the gateway's default way).
 
 ## Business objects
 
@@ -44,3 +44,4 @@ In the model ([hungry.bpmn](hungry.bpmn)), each with its description there:
 
 - Pasta
 - Steak
+- A dish not on the menu: nothing is cooked

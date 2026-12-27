@@ -2,4 +2,4 @@ Hungry
 
 We need a simple process for making a meal when someone is hungry, from choosing what to eat to eating it. One person does it all.
 
-The menu is either pasta or steak, chosen from a recipe. Whatever the main dish, a salad is always made to go with it. Only the chosen dish is cooked, never both, and the meal is eaten once the cooking is done.
+The menu is either pasta or steak, chosen from a recipe; a dish that is not on the menu is not cooked. Whatever the main dish, a salad is always made to go with it. Only the chosen dish is cooked, never both, and the meal is eaten once the cooking is done.

@@ -3,7 +3,7 @@
   <bpmn:collaboration id="Collaboration_0m53t66">
     <bpmn:participant id="Participant_1pwp8g5" processRef="Process_1" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_1" isExecutable="true"><bpmn:documentation>A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: verified, the case is closed; not resolved, it is analysed again.</bpmn:documentation>
+  <bpmn:process id="Process_1" isExecutable="true"><bpmn:documentation>A customer reports a problem; it is analysed and resolved by general support, or escalated to advanced support to analyse and resolve. The customer is told of the resolution and verifies it: confirmed resolved, the case is closed; otherwise it is analysed again.</bpmn:documentation>
     <bpmn:userTask id="UserTask_1mqe5zj" name="Close Case"><bpmn:documentation>The case is closed.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_06n8vuv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1urpjhx</bpmn:outgoing>
@@ -11,12 +11,12 @@
     <bpmn:endEvent id="EndEvent_0dd0zas" name="End">
       <bpmn:incoming>SequenceFlow_1urpjhx</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="ExclusiveGateway_0ejauzs" gatewayDirection="Diverging" default="SequenceFlow_06n8vuv">
+    <bpmn:exclusiveGateway id="ExclusiveGateway_0ejauzs" gatewayDirection="Diverging" default="SequenceFlow_1rhadj8">
       <bpmn:incoming>SequenceFlow_1bcn81r</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_06n8vuv</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_1rhadj8</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="UserTask_1b732dx" name="Verify the Case"><bpmn:documentation>The customer verifies the problem is resolved.</bpmn:documentation>
+    <bpmn:userTask id="UserTask_1b732dx" name="Verify the Case"><bpmn:documentation>The customer confirms whether the problem is resolved (resolved); unless they confirm it, the case is analysed again.</bpmn:documentation>
       <bpmn:incoming>SequenceFlow_1d65ydj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1bcn81r</bpmn:outgoing>
     </bpmn:userTask>
@@ -54,10 +54,10 @@
       <bpmn:incoming>SequenceFlow_0g2ulj0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1xnrffm</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:sequenceFlow id="SequenceFlow_06n8vuv" name="Verified by Customer" sourceRef="ExclusiveGateway_0ejauzs" targetRef="UserTask_1mqe5zj" />
+    <bpmn:sequenceFlow id="SequenceFlow_06n8vuv" name="Verified by Customer" sourceRef="ExclusiveGateway_0ejauzs" targetRef="UserTask_1mqe5zj"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resolved == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_1urpjhx" sourceRef="UserTask_1mqe5zj" targetRef="EndEvent_0dd0zas" />
     <bpmn:sequenceFlow id="SequenceFlow_1bcn81r" sourceRef="UserTask_1b732dx" targetRef="ExclusiveGateway_0ejauzs" />
-    <bpmn:sequenceFlow id="SequenceFlow_1rhadj8" name="Case not resolved" sourceRef="ExclusiveGateway_0ejauzs" targetRef="UserTask_0h2n8wu"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resolved == false</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_1rhadj8" name="Case not resolved" sourceRef="ExclusiveGateway_0ejauzs" targetRef="UserTask_0h2n8wu" />
     <bpmn:sequenceFlow id="SequenceFlow_1d65ydj" sourceRef="ServiceTask_19xgcrf" targetRef="UserTask_1b732dx" />
     <bpmn:sequenceFlow id="SequenceFlow_1re6xr5" name="No" sourceRef="ExclusiveGateway_06pmaep" targetRef="UserTask_1z04rjf" />
     <bpmn:sequenceFlow id="SequenceFlow_1lt329a" sourceRef="UserTask_1z04rjf" targetRef="ServiceTask_19xgcrf" />

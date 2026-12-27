@@ -46,3 +46,13 @@ Feature: employee-expenses
     Then @check :e passed element:EndEvent_1jb22yc
       And @check :e passed element:ServiceTask_0z0gmra 0 times
       And @check :e status is "end"
+
+  Scenario: Finance gives no answer: not paid, back to the employee
+    When @start process:employee-expenses as :e
+      And @invoke element:UserTask_15cxksq in :e
+        | amount | 300 |
+      And @invoke element:UserTask_1ol4fws in :e
+        | approved | true |
+      And @invoke element:UserTask_07xphjx in :e
+    Then @check :e passed element:ServiceTask_0z0gmra 0 times
+      And @check :e element:UserTask_19lc7mm status is "wait"

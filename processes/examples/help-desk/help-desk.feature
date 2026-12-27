@@ -13,6 +13,7 @@ Feature: help-desk
       And @invoke element:UserTask_1mqe5zj in :h
     Then @check :h passed element:ServiceTask_19xgcrf
       And @check :h passed element:UserTask_1onatrv 0 times
+      And @check :h passed element:EndEvent_0dd0zas
       And @check :h status is "end"
 
   Scenario: Escalated, not resolved the first time, then resolved
@@ -32,4 +33,22 @@ Feature: help-desk
       And @invoke element:UserTask_1mqe5zj in :h
     Then @check :h passed element:UserTask_0h2n8wu 2 times
       And @check :h passed element:ServiceTask_19xgcrf 2 times
+      And @check :h status is "end"
+
+  Scenario: The customer does not confirm the resolution: the case is not closed
+    When @start process:help-desk as :h
+      And @invoke element:UserTask_0uueqcd in :h
+      And @invoke element:UserTask_0h2n8wu in :h
+        | escalate | false |
+      And @invoke element:UserTask_1z04rjf in :h
+      And @invoke element:UserTask_1b732dx in :h
+    Then @check :h passed element:UserTask_1mqe5zj 0 times
+    When @invoke element:UserTask_0h2n8wu in :h
+        | escalate | false |
+      And @invoke element:UserTask_1z04rjf in :h
+      And @invoke element:UserTask_1b732dx in :h
+        | resolved | true |
+      And @invoke element:UserTask_1mqe5zj in :h
+    Then @check :h passed element:UserTask_0h2n8wu 2 times
+      And @check :h passed element:EndEvent_0dd0zas
       And @check :h status is "end"

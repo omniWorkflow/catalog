@@ -2,4 +2,4 @@ Permit Application
 
 We need a process for handling permit applications, from submission to issuing the permit. Applications are checked automatically for completeness, and a permit officer reviews the complete ones.
 
-A complete application is reviewed by a permit officer, who approves or denies it; only an approved application gets a permit issued. If an application is incomplete, the applicant is asked for the missing documents, and the application is then closed as incomplete rather than reviewed. Each application should end with a clear outcome: issued, denied or incomplete.
+A complete application is reviewed by a permit officer, who approves or denies it; only an approved application gets a permit issued. If an application is incomplete, the applicant is asked for the missing documents; what they send is checked for completeness again, and only a complete application is reviewed. If they do not send them, the application is closed as incomplete. An applicant whose application is denied or closed as incomplete is told. Each application should end with a clear outcome: issued, denied or incomplete.

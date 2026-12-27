@@ -3,7 +3,7 @@
   <bpmn2:collaboration id="Collaboration_07fl126">
     <bpmn2:participant id="Participant_037wpf8" name="Expenses" processRef="Process_1" />
   </bpmn2:collaboration>
-  <bpmn2:process id="Process_1" isExecutable="true"><bpmn2:documentation>An employee submits an expense claim; the manager approves or rejects it; an approved claim is reviewed by Finance and paid. A claim rejected by the manager or by Finance goes back to the employee, who resubmits it or cancels it (cancelling ends the claim).</bpmn2:documentation>
+  <bpmn2:process id="Process_1" isExecutable="true"><bpmn2:documentation>An employee submits an expense claim; the manager approves or rejects it; an approved claim is reviewed by Finance and paid only when Finance accepts it. A claim rejected by the manager or by Finance goes back to the employee, who resubmits it or cancels it (cancelling ends the claim).</bpmn2:documentation>
     <bpmn2:laneSet>
       <bpmn2:lane id="Lane_0n2zew4">
         <bpmn2:flowNodeRef>UserTask_15cxksq</bpmn2:flowNodeRef>
@@ -23,7 +23,7 @@
         <bpmn2:flowNodeRef>EndEvent_0pw68e9</bpmn2:flowNodeRef>
       </bpmn2:lane>
     </bpmn2:laneSet>
-    <bpmn2:exclusiveGateway id="ExclusiveGateway_1d83flk" default="SequenceFlow_0lglqhv">
+    <bpmn2:exclusiveGateway id="ExclusiveGateway_1d83flk" default="SequenceFlow_19tdlsw">
       <bpmn2:incoming>SequenceFlow_15f2eq0</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0lglqhv</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_19tdlsw</bpmn2:outgoing>
@@ -61,7 +61,7 @@
       <bpmn2:outgoing>SequenceFlow_05jihqv</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_04kjfk3</bpmn2:outgoing>
     </bpmn2:userTask>
-    <bpmn2:userTask id="UserTask_07xphjx" name="Financial Review"><bpmn2:documentation>Finance reviews the approved claim.</bpmn2:documentation>
+    <bpmn2:userTask id="UserTask_07xphjx" name="Financial Review"><bpmn2:documentation>Finance reviews the approved claim and accepts it (reviewed) or rejects it; a claim Finance does not accept goes back to the employee.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_14vjjfp</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15f2eq0</bpmn2:outgoing>
     </bpmn2:userTask>
@@ -71,8 +71,8 @@
       <bpmn2:outgoing>SequenceFlow_1aoz9tr</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
     <bpmn2:sequenceFlow id="SequenceFlow_15f2eq0" sourceRef="UserTask_07xphjx" targetRef="ExclusiveGateway_1d83flk" />
-    <bpmn2:sequenceFlow id="SequenceFlow_0lglqhv" name="Reviewed" sourceRef="ExclusiveGateway_1d83flk" targetRef="ServiceTask_0z0gmra" />
-    <bpmn2:sequenceFlow id="SequenceFlow_19tdlsw" name="Rejected by Finance" sourceRef="ExclusiveGateway_1d83flk" targetRef="UserTask_19lc7mm"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.reviewed == false</bpmn2:conditionExpression></bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="SequenceFlow_0lglqhv" name="Reviewed" sourceRef="ExclusiveGateway_1d83flk" targetRef="ServiceTask_0z0gmra"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.reviewed == true</bpmn2:conditionExpression></bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="SequenceFlow_19tdlsw" name="Rejected by Finance" sourceRef="ExclusiveGateway_1d83flk" targetRef="UserTask_19lc7mm" />
     <bpmn2:sequenceFlow id="SequenceFlow_07c9c10" sourceRef="ServiceTask_0z0gmra" targetRef="EndEvent_0pw68e9" />
     <bpmn2:sequenceFlow id="SequenceFlow_05jihqv" sourceRef="UserTask_19lc7mm" targetRef="UserTask_15cxksq"><bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="JavaScript">data.resubmit == true</bpmn2:conditionExpression></bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="SequenceFlow_0846xgj" sourceRef="StartEvent_1" targetRef="UserTask_15cxksq" />

@@ -12,6 +12,7 @@ Feature: buy-used-car
       And @invoke element:UserTask_1t1hj1l in :c
       And @invoke element:UserTask_1e3pqng in :c
     Then @check :c passed element:UserTask_1e3pqng 1 times
+      And @check :c passed element:CarDriven 1 times
       And @check :c status is "end"
 
   Scenario: Needs cleaning only
@@ -22,6 +23,7 @@ Feature: buy-used-car
       And @invoke element:UserTask_1t1hj1l in :c
       And @invoke element:UserTask_1e3pqng in :c
     Then @check :c passed element:UserTask_1pik6jk 0 times
+      And @check :c passed element:CarDriven 1 times
       And @check :c status is "end"
 
   Scenario: Nothing needed: driven at once
@@ -32,4 +34,5 @@ Feature: buy-used-car
       And @invoke element:UserTask_1e3pqng in :c
     Then @check :c passed element:UserTask_1pik6jk 0 times
       And @check :c passed element:UserTask_1t1hj1l 0 times
+      And @check :c passed element:CarDriven 1 times
       And @check :c status is "end"

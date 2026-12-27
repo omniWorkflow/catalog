@@ -14,7 +14,7 @@ tests: pizza.feature
 
 ## Purpose
 
-Pizza is ordered, then whichever comes first (an event-based gateway): the pizza, which is eaten, or 60 minutes. Late, the customer complains and waits again; late a second time, the order is cancelled.
+Pizza is ordered, then whichever comes first (an event-based gateway): the pizza, which is eaten, or 60 minutes. Late, the customer complains and waits again; late a second time (the process notes the complaint itself), the order is cancelled.
 
 ## Business objects
 
@@ -37,6 +37,7 @@ In the model ([pizza.bpmn](pizza.bpmn)), each with its description there:
 | Cancel Order | `UserTask_0tbkcy7` |
 | Complain | `UserTask_0cjk8va` |
 | Order Pizza | `UserTask_1mku3j2` |
+| Note the complaint | `NoteComplaint` |
 
 ## Scenarios
 
@@ -45,3 +46,4 @@ In the model ([pizza.bpmn](pizza.bpmn)), each with its description there:
 - The pizza comes in time and is eaten
 - Late: a complaint, then the pizza
 - Late twice: the order is cancelled
+- Late twice, the complaint made with no answer recorded: still cancelled

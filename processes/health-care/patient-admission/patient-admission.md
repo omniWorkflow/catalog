@@ -14,7 +14,7 @@ tests: patient-admission.feature
 
 ## Purpose
 
-A patient referred for admission is triaged; an emergency is admitted straight to a bed, others are booked when one is free (a 48-hour wait is escalated to the bed manager); on arrival identity and consent are taken, a nurse assesses, and the care plan starts.
+A patient referred for admission is triaged; an emergency is admitted straight to a free bed, others (and an emergency when no bed is free) are booked by the bed manager when one is free (after 48 hours waiting an escalation notice is sent and the booking goes on); no one is admitted without a bed; on arrival identity and consent are taken, a nurse assesses, and the care plan starts.
 
 ## Business objects
 
@@ -59,3 +59,4 @@ In the model ([patient-admission.bpmn](patient-admission.bpmn)), each with its d
 - Emergency: straight to a bed
 - Planned: a long wait, escalated, then admitted
 - No consent
+- Emergency, but no bed free: the bed manager books one

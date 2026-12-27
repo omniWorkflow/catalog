@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Citizen Complaint"
-description: "A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response."
+description: "A citizen complaint is classified as urgent or routine; an urgent one is investigated by a case officer, who responds to the citizen with the findings; a routine one is routed to the department responsible, which resolves it, and the citizen is told the outcome; then it is closed."
 tags: ["citizen complaint", "government", "service request", "investigation", "response"]
 category: "Government"
 objects: [model/subjects/case/case/case.md, model/subjects/party/party/person.md, model/subjects/document/evidence/communication.md]
@@ -14,7 +14,7 @@ tests: citizen-complaint.feature
 
 ## Purpose
 
-A citizen complaint is classified as urgent or routine, investigated or routed accordingly, resolved, and closed with a response.
+A citizen complaint is classified as urgent or routine; an urgent one is investigated by a case officer, who responds to the citizen with the findings; a routine one is routed to the department responsible, which resolves it, and the citizen is told the outcome; then it is closed.
 
 ## Business objects
 
@@ -46,6 +46,7 @@ In the model ([citizen-complaint.bpmn](citizen-complaint.bpmn)), each with its d
 | Close complaint | `Close` |
 | Route to department | `Route` |
 | Resolve complaint | `Resolve` |
+| Tell the citizen the outcome | `TellCitizen` |
 | Close routine complaint | `RoutineClose` |
 
 ## Scenarios
@@ -53,4 +54,4 @@ In the model ([citizen-complaint.bpmn](citizen-complaint.bpmn)), each with its d
 [citizen-complaint.feature](citizen-complaint.feature):
 
 - Urgent complaint investigated
-- Routine complaint routed
+- Routine complaint routed, resolved, and the citizen told

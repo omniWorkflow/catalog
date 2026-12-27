@@ -9,13 +9,14 @@ objects-missing: ["credit score"]
 industries: [financial-services]
 model: personal-loan-application.bpmn
 tests: personal-loan-application.feature
+audit-accepted: ["M5 Documents: the underwriter decides each round whether to ask for payslips again, approve or decline; asking again is their call"]
 ---
 
 # Personal Loan Application
 
 ## Purpose
 
-A loan application is credit-scored and its affordability worked out (repayments no more than 35% of income); a clear case is decided automatically, a borderline one by an underwriter who may ask for documents; an offer is signed within 14 days and the money paid out.
+A loan application is credit-scored and its affordability worked out (the repayment at the standard 9% rate as a share of income); a score under 500 or repayments over 50% of income are declined, a score of 700 or more with repayments of at most 35% approved; a clear case is decided automatically, a borderline one by an underwriter who may ask for documents; a declined applicant gets a decline letter; an offer is signed within 14 days and the money paid out.
 
 ## Business objects
 

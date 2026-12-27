@@ -2,4 +2,4 @@ Citizen Complaint
 
 We need a process for handling complaints from members of the public, from receiving a complaint to closing it. A case officer deals with urgent complaints, a service coordinator handles routine ones, and the responsible department resolves them.
 
-Every complaint is first judged to be urgent or routine. An urgent complaint is investigated by a case officer, who responds to the citizen with the findings before the complaint is closed. A routine complaint is passed by the coordinator to the department responsible, which resolves it, and it is then closed. We want to be able to tell urgent and routine complaints apart once closed.
+Every complaint is first judged to be urgent or routine. An urgent complaint is investigated by a case officer, who responds to the citizen with the findings before the complaint is closed. A routine complaint is passed by the coordinator to the department responsible, which resolves it; the citizen is told how it was resolved, and it is then closed. Every citizen hears the outcome of their complaint. We want to be able to tell urgent and routine complaints apart once closed.

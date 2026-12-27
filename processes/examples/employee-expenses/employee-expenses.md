@@ -8,13 +8,14 @@ objects: [model/subjects/finance/invoice/expense.md, model/subjects/case/decisio
 industries: [examples]
 model: employee-expenses.bpmn
 tests: employee-expenses.feature
+audit-accepted: ["M5 UserTask_07xphjx: the employee decides each round whether to resubmit a rejected claim or cancel it, and the manager and Finance review each resubmission; the rule is that a claim can be resubmitted as many times as needed"]
 ---
 
 # employee-expenses
 
 ## Purpose
 
-An employee submits an expense claim; the manager approves or rejects it; an approved claim is reviewed by Finance and paid. A claim rejected by the manager or by Finance goes back to the employee, who resubmits it or cancels it (cancelling ends the claim).
+An employee submits an expense claim; the manager approves or rejects it; an approved claim is reviewed by Finance and paid only when Finance accepts it. A claim rejected by the manager or by Finance goes back to the employee, who resubmits it or cancels it (cancelling ends the claim).
 
 ## Business objects
 
@@ -48,3 +49,4 @@ In the model ([employee-expenses.bpmn](employee-expenses.bpmn)), each with its d
 - Approved and reviewed: paid
 - Rejected by the manager, resubmitted, then paid
 - Rejected by Finance and cancelled
+- Finance gives no answer: not paid, back to the employee

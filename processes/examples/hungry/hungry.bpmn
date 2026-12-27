@@ -14,7 +14,7 @@
       </extensionElements>
       <outgoing>sid-FFF01EF7-1FEC-4B83-986C-018858D97835</outgoing>
     </startEvent>
-    <exclusiveGateway id="sid-433EEF5E-4740-4E48-9503-61C492767C56" name="desired &#10;dish?" gatewayDirection="Diverging">
+    <exclusiveGateway id="sid-433EEF5E-4740-4E48-9503-61C492767C56" name="desired &#10;dish?" gatewayDirection="Diverging" default="Flow_NotOnMenu">
       <extensionElements>
         <signavio:signavioMetaData metaKey="bgcolor" metaValue="#ffffff" />
         <signavio:signavioMetaData metaKey="adaptertype" metaValue="" />
@@ -26,7 +26,12 @@
       <incoming>sid-1CA5065E-3A33-4024-93CF-B7148AD79095</incoming>
       <outgoing>sid-E943A666-80E2-4D38-9AEF-ACD1EFE0D128</outgoing>
       <outgoing>sid-4C1A6A53-32E3-46D3-BECE-5B3555133586</outgoing>
+      <outgoing>Flow_NotOnMenu</outgoing>
     </exclusiveGateway>
+    <sequenceFlow id="Flow_NotOnMenu" name="not on the menu" sourceRef="sid-433EEF5E-4740-4E48-9503-61C492767C56" targetRef="NotOnMenu" />
+    <endEvent id="NotOnMenu" name="No dish cooked"><documentation>The recipe chosen is neither pasta nor steak: nothing is cooked.</documentation>
+      <incoming>Flow_NotOnMenu</incoming>
+    </endEvent>
     <sequenceFlow id="sid-FFF01EF7-1FEC-4B83-986C-018858D97835" name="" sourceRef="sid-D0BED8B1-BB93-411E-8E26-49C51C4AAF75" targetRef="UserTask_1a8i191">
       <extensionElements>
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
@@ -73,7 +78,7 @@
         <signavio:signavioMetaData metaKey="userstory" metaValue="[]" />
       </extensionElements>
     </sequenceFlow>
-    <userTask id="UserTask_1a8i191" name="choose recipe"><documentation>A recipe is chosen: pasta or steak.</documentation>
+    <userTask id="UserTask_1a8i191" name="choose recipe"><documentation>A recipe is chosen: pasta or steak (anything else is not on the menu, and nothing is cooked).</documentation>
       <incoming>sid-FFF01EF7-1FEC-4B83-986C-018858D97835</incoming>
       <outgoing>sid-5244058D-4A1C-49C7-A975-3D2AF4BFAFE0</outgoing>
     </userTask>
@@ -191,6 +196,19 @@
           <omgdc:Bounds x="735" y="135" width="90" height="20" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotOnMenu_di" bpmnElement="NotOnMenu">
+        <omgdc:Bounds x="502" y="330" width="28" height="28" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="471" y="362" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_NotOnMenu_di" bpmnElement="Flow_NotOnMenu">
+        <omgdi:waypoint xsi:type="omgdc:Point" x="516" y="125" />
+        <omgdi:waypoint xsi:type="omgdc:Point" x="516" y="330" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="430" y="300" width="80" height="12" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="sid-283C754D-1AA2-4EC9-982F-382C51F2C9B9_gui" bpmnElement="sid-283C754D-1AA2-4EC9-982F-382C51F2C9B9">
         <omgdc:Bounds x="959" y="101" width="28" height="28" />
         <bpmndi:BPMNLabel>

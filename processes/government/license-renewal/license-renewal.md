@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "License Renewal"
-description: "A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal"
+description: "A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal; a holder turned away is told"
 tags: ["license renewal", "government", "eligibility", "compliance", "issuance"]
 category: "Government"
 objects: [model/subjects/request/request/application.md, model/subjects/agreement/agreement/entitlement.md, model/subjects/case/decision/decision.md]
@@ -15,7 +15,7 @@ tests: license-renewal.feature
 
 ## Purpose
 
-A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal; ineligible or rejected renewals are closed.
+A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal; an ineligible or rejected renewal is closed and the holder told.
 
 ## Business objects
 
@@ -44,6 +44,8 @@ In the model ([license-renewal.bpmn](license-renewal.bpmn)), each with its descr
 | Validate renewal eligibility | `Eligibility` |
 | Review license renewal | `Review` |
 | Issue renewed license | `Issue` |
+| Tell the holder it is rejected | `TellRejected` |
+| Tell the holder they are not eligible | `TellIneligible` |
 
 ## Scenarios
 

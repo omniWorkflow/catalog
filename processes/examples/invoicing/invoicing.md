@@ -14,7 +14,7 @@ tests: invoicing.feature
 
 ## Purpose
 
-On the first of the month the billable hours are found; with none, no invoice. Otherwise the invoice is created and sent, then whichever comes first (an event-based gateway): the payment, which settles it, or 14 days, which sends a reminder and waits again. The customer, in their own pool, approves and pays the invoice.
+On the first of the month the billable hours are found; with none, no invoice. Otherwise the invoice is created and sent, then whichever comes first (an event-based gateway): the payment, which settles it, or 14 days, which sends a reminder and waits again; 14 days after the third reminder, still unpaid, Accounting refers the invoice to collections. The process starts itself at midnight on the first of each month (a timer cycle). The customer, in their own pool, approves and pays the invoice.
 
 ## Business objects
 
@@ -40,6 +40,8 @@ In the model ([invoicing.bpmn](invoicing.bpmn)), each with its description there
 | Payment Received | `ReceiveTask_16xzizy` |
 | Pay Invoice | `UserTask_18i4l0w` |
 | Approve Invoice | `UserTask_0wx3tbo` |
+| Count the reminder | `CountReminder` |
+| Refer to Collections | `ReferToCollections` |
 
 ## Scenarios
 
@@ -48,3 +50,4 @@ In the model ([invoicing.bpmn](invoicing.bpmn)), each with its description there
 - Paid before a reminder
 - 14 days without payment: reminded, then paid
 - Nothing billable: no invoice
+- Still unpaid after three reminders: referred to collections
