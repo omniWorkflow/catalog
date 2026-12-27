@@ -9,6 +9,7 @@ objects-missing: ["payslip"]
 industries: [cross-industry]
 model: payroll-run.bpmn
 tests: payroll-run.feature
+audit-accepted: ["M4 ChaseManagers: chasing is confirmed by collecting the timesheets again, which decides whether any are still missing; the answer is a confirmation only", "M4 ReviewExceptions: the correction is confirmed by calculating pay again, which decides whether exceptions remain; the answer is a confirmation only", "M5 ChaseManagers: the payroll administrator chases each round; pay is calculated only once every timesheet is in (payroll-run.txt)", "M5 CfoApproves: a person decides each round; a payroll the CFO rejects is reviewed and recalculated and comes back to the finance manager, or the CFO at the cut-off, who approves it"]
 ---
 
 # Payroll Run

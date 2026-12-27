@@ -14,7 +14,7 @@ tests: shipment-dispatch.feature
 
 ## Purpose
 
-The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection; a carrier that misses its slot is rebooked with the next one.
+The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection; a carrier that misses its slot is rebooked with the next one, twice at most; then the dock decides whether to rebook again or hold the parcels for the next dispatch.
 
 ## Business objects
 
@@ -44,6 +44,8 @@ In the model ([shipment-dispatch.bpmn](shipment-dispatch.bpmn)), each with its d
 | Declare dangerous goods | `Declare` |
 | Send the manifest | `Manifest` |
 | Driver signs for the collection | `Collect` |
+| Count the missed slots | `CountMissed` |
+| Dock decides on the missed collection | `DockDecides` |
 | Rebook with the next carrier | `Rebook` |
 
 ## Scenarios
@@ -52,3 +54,5 @@ In the model ([shipment-dispatch.bpmn](shipment-dispatch.bpmn)), each with its d
 
 - Collected on time
 - Dangerous goods; the carrier misses its slot and is replaced
+- Slots keep being missed: after two rebookings the dock holds the parcels over
+- After two rebookings the dock rebooks once more, and it is collected

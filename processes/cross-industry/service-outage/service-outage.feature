@@ -44,6 +44,7 @@ Feature: Service Outage
         | actions | "Add failover" |
     Then @check :c passed element:Page
       And @check :c passed element:AlertManager
+      And @check :c passed element:Alerted
       And @check :c passed element:Review
       And @check :c passed element:Closed
       And @check :c status is "end"

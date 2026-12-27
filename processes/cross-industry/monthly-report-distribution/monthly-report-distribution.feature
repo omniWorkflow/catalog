@@ -1,5 +1,5 @@
 Feature: Monthly Report Distribution
-  At month end the figures are collected from each source; sources still missing are waited for one working day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.
+  At month end the figures are collected from each source; sources still missing are waited for one day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.
 
   Scenario: Everything in: sent
     Given @stub service:bi.collect with

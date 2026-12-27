@@ -3,20 +3,23 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Sales Order" processRef="SalesOrder" /></bpmn:collaboration>
   <bpmn:process id="SalesOrder" name="Sales Order" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Ordered</bpmn:flowNodeRef><bpmn:flowNodeRef>Credit</bpmn:flowNodeRef><bpmn:flowNodeRef>Within</bpmn:flowNodeRef><bpmn:flowNodeRef>Reserve</bpmn:flowNodeRef><bpmn:flowNodeRef>Short</bpmn:flowNodeRef><bpmn:flowNodeRef>Invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Release</bpmn:flowNodeRef><bpmn:flowNodeRef>Released</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_CreditControl" name="Credit Control"><bpmn:flowNodeRef>Control</bpmn:flowNodeRef><bpmn:flowNodeRef>Hold</bpmn:flowNodeRef><bpmn:flowNodeRef>Cancelled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Finance" name="Finance"><bpmn:flowNodeRef>Prepay</bpmn:flowNodeRef><bpmn:flowNodeRef>Unpaid</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>Consent</bpmn:flowNodeRef><bpmn:flowNodeRef>Agree</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Ordered</bpmn:flowNodeRef><bpmn:flowNodeRef>Credit</bpmn:flowNodeRef><bpmn:flowNodeRef>Within</bpmn:flowNodeRef><bpmn:flowNodeRef>Reserve</bpmn:flowNodeRef><bpmn:flowNodeRef>Short</bpmn:flowNodeRef><bpmn:flowNodeRef>Invoice</bpmn:flowNodeRef><bpmn:flowNodeRef>Release</bpmn:flowNodeRef><bpmn:flowNodeRef>Released</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_CreditControl" name="Credit Control"><bpmn:flowNodeRef>Control</bpmn:flowNodeRef><bpmn:flowNodeRef>Hold</bpmn:flowNodeRef><bpmn:flowNodeRef>TellCustomer</bpmn:flowNodeRef><bpmn:flowNodeRef>Cancelled</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Finance" name="Finance"><bpmn:flowNodeRef>Prepay</bpmn:flowNodeRef><bpmn:flowNodeRef>Unpaid</bpmn:flowNodeRef><bpmn:flowNodeRef>PrepayPaid</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Customer" name="Customer"><bpmn:flowNodeRef>Consent</bpmn:flowNodeRef><bpmn:flowNodeRef>Agree</bpmn:flowNodeRef><bpmn:flowNodeRef>CancelReservation</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse; an order is released only once a prepayment asked for is paid, and a cancelled order has its stock reservation released and the customer told.</bpmn:documentation>
     <bpmn:startEvent id="Ordered" name="Order placed"><bpmn:extensionElements><camunda:formData><camunda:formField id="customer" label="Customer" type="string" /><camunda:formField id="amount" label="Amount" type="long" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Credit" name="Check credit" camunda:delegateExpression="finance.creditAvailable"><bpmn:documentation>Checks the order is within the customer's credit limit.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:outputParameter name="available">${output.available}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Within" name="Within the limit?" default="Flow_Within_Control" />
     <bpmn:userTask id="Control" name="Credit control decides" camunda:candidateGroups="CreditControl"><bpmn:documentation>Credit control decides an order beyond the limit: release it, or ask for prepayment.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="release" name="release" /><camunda:value id="prepay" name="prepay" /><camunda:value id="cancel" name="cancel" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Hold" name="How?" default="Flow_Hold_Cancelled" />
-    <bpmn:userTask id="Prepay" name="Wait for prepayment" camunda:candidateGroups="Finance"><bpmn:documentation>Finance waits for the prepayment.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="paid" label="Paid" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Hold" name="How?" default="Flow_Hold_TellCustomer" />
+    <bpmn:userTask id="Prepay" name="Wait for prepayment" camunda:candidateGroups="Finance"><bpmn:documentation>Finance records whether the prepayment arrived; an order not prepaid is cancelled.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="paid" label="Paid" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:boundaryEvent id="Unpaid" name="7 days" attachedToRef="Prepay"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="PrepayPaid" name="Prepaid?" default="Flow_PrepayPaid_TellCustomer" />
+    <bpmn:serviceTask id="CancelReservation" name="Cancel the stock reservation" camunda:delegateExpression="inventory.cancelReservation"><bpmn:documentation>Releases the stock reserved for an order that is cancelled.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:serviceTask id="TellCustomer" name="Tell the customer the order is cancelled" camunda:delegateExpression="notify.customer"><bpmn:documentation>Tells the customer their order is cancelled, and why.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Cancelled" name="Order cancelled" />
     <bpmn:serviceTask id="Reserve" name="Reserve stock" camunda:delegateExpression="inventory.reserve"><bpmn:documentation>Reserves the order's stock.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:outputParameter name="shortfall">${output.shortfall}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Short" name="Short?" default="Flow_Short_Invoice" />
     <bpmn:userTask id="Consent" name="Customer agrees to a backorder" camunda:candidateGroups="Customer"><bpmn:documentation>The customer agrees to a backorder for what is short.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="agree" label="Agree" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Agree" name="Agreed?" default="Flow_Agree_Cancelled" />
+    <bpmn:exclusiveGateway id="Agree" name="Agreed?" default="Flow_Agree_CancelReservation" />
     <bpmn:serviceTask id="Invoice" name="Invoice" camunda:delegateExpression="finance.invoice"><bpmn:documentation>Invoices the customer.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter><camunda:inputParameter name="amount">${data.amount}</camunda:inputParameter><camunda:outputParameter name="invoiceNumber">${output.invoiceNumber}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:serviceTask id="Release" name="Release to the warehouse" camunda:delegateExpression="warehouse.release"><bpmn:documentation>Releases the order to the warehouse.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="customer">${data.customer}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Released" name="Released" />
@@ -27,39 +30,46 @@
     <bpmn:sequenceFlow id="Flow_Control_Hold" sourceRef="Control" targetRef="Hold"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Hold_Reserve" sourceRef="Hold" targetRef="Reserve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'release'</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Hold_Prepay" sourceRef="Hold" targetRef="Prepay"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'prepay'</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Hold_Cancelled" sourceRef="Hold" targetRef="Cancelled"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Prepay_Reserve" sourceRef="Prepay" targetRef="Reserve"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Unpaid_Cancelled" sourceRef="Unpaid" targetRef="Cancelled"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Hold_TellCustomer" sourceRef="Hold" targetRef="TellCustomer"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Prepay_PrepayPaid" sourceRef="Prepay" targetRef="PrepayPaid"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PrepayPaid_Reserve" sourceRef="PrepayPaid" targetRef="Reserve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.paid == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PrepayPaid_TellCustomer" sourceRef="PrepayPaid" targetRef="TellCustomer"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Unpaid_TellCustomer" sourceRef="Unpaid" targetRef="TellCustomer"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Reserve_Short" sourceRef="Reserve" targetRef="Short"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Short_Consent" sourceRef="Short" targetRef="Consent"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.shortfall &gt; 0</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Short_Invoice" sourceRef="Short" targetRef="Invoice"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Consent_Agree" sourceRef="Consent" targetRef="Agree"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Agree_Invoice" sourceRef="Agree" targetRef="Invoice"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.agree == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Agree_Cancelled" sourceRef="Agree" targetRef="Cancelled"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Agree_CancelReservation" sourceRef="Agree" targetRef="CancelReservation"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CancelReservation_TellCustomer" sourceRef="CancelReservation" targetRef="TellCustomer"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TellCustomer_Cancelled" sourceRef="TellCustomer" targetRef="Cancelled"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Invoice_Release" sourceRef="Invoice" targetRef="Release"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Release_Released" sourceRef="Release" targetRef="Released"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_SalesOrder">
     <bpmndi:BPMNPlane id="BPMNPlane_SalesOrder" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1546" height="550" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1516" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_CreditControl_di" bpmnElement="Lane_CreditControl" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1516" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1516" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1516" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CreditControl_di" bpmnElement="Lane_CreditControl" isHorizontal="true"><dc:Bounds x="-23" y="150" width="1666" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Finance_di" bpmnElement="Lane_Finance" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Customer_di" bpmnElement="Lane_Customer" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1666" height="110" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Ordered_di" bpmnElement="Ordered"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Credit_di" bpmnElement="Credit"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Within_di" bpmnElement="Within" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Control_di" bpmnElement="Control"><dc:Bounds x="475" y="165" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold" isMarkerVisible="true"><dc:Bounds x="650" y="180" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Prepay_di" bpmnElement="Prepay"><dc:Bounds x="775" y="385" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled"><dc:Bounds x="1107" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PrepayPaid_di" bpmnElement="PrepayPaid" isMarkerVisible="true"><dc:Bounds x="925" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CancelReservation_di" bpmnElement="CancelReservation"><dc:Bounds x="1075" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellCustomer_di" bpmnElement="TellCustomer"><dc:Bounds x="1075" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancelled_di" bpmnElement="Cancelled"><dc:Bounds x="1257" y="297" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Reserve_di" bpmnElement="Reserve"><dc:Bounds x="475" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Short_di" bpmnElement="Short" isMarkerVisible="true"><dc:Bounds x="650" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Consent_di" bpmnElement="Consent"><dc:Bounds x="775" y="495" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Agree_di" bpmnElement="Agree" isMarkerVisible="true"><dc:Bounds x="950" y="510" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Invoice_di" bpmnElement="Invoice"><dc:Bounds x="1075" y="55" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Release_di" bpmnElement="Release"><dc:Bounds x="1225" y="55" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Released_di" bpmnElement="Released"><dc:Bounds x="1407" y="77" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Release_di" bpmnElement="Release"><dc:Bounds x="1375" y="55" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Released_di" bpmnElement="Released"><dc:Bounds x="1557" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Unpaid_di" bpmnElement="Unpaid"><dc:Bounds x="829" y="447" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Ordered_Credit_di" bpmnElement="Flow_Ordered_Credit"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Credit_Within_di" bpmnElement="Flow_Credit_Within"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
@@ -68,17 +78,21 @@
       <bpmndi:BPMNEdge id="Flow_Control_Hold_di" bpmnElement="Flow_Control_Hold"><di:waypoint x="575" y="205" /><di:waypoint x="650" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Hold_Reserve_di" bpmnElement="Flow_Hold_Reserve"><di:waypoint x="675" y="230" /><di:waypoint x="675" y="252" /><di:waypoint x="525" y="252" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Hold_Prepay_di" bpmnElement="Flow_Hold_Prepay"><di:waypoint x="700" y="205" /><di:waypoint x="738" y="205" /><di:waypoint x="738" y="425" /><di:waypoint x="775" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Hold_Cancelled_di" bpmnElement="Flow_Hold_Cancelled"><di:waypoint x="700" y="205" /><di:waypoint x="904" y="205" /><di:waypoint x="904" y="315" /><di:waypoint x="1107" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Prepay_Reserve_di" bpmnElement="Flow_Prepay_Reserve"><di:waypoint x="825" y="465" /><di:waypoint x="825" y="487" /><di:waypoint x="525" y="487" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Unpaid_Cancelled_di" bpmnElement="Flow_Unpaid_Cancelled"><di:waypoint x="847" y="483" /><di:waypoint x="847" y="315" /><di:waypoint x="1107" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hold_TellCustomer_di" bpmnElement="Flow_Hold_TellCustomer"><di:waypoint x="700" y="205" /><di:waypoint x="904" y="205" /><di:waypoint x="904" y="300" /><di:waypoint x="1075" y="300" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prepay_PrepayPaid_di" bpmnElement="Flow_Prepay_PrepayPaid"><di:waypoint x="875" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrepayPaid_Reserve_di" bpmnElement="Flow_PrepayPaid_Reserve"><di:waypoint x="950" y="450" /><di:waypoint x="950" y="475" /><di:waypoint x="525" y="475" /><di:waypoint x="525" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrepayPaid_TellCustomer_di" bpmnElement="Flow_PrepayPaid_TellCustomer"><di:waypoint x="975" y="425" /><di:waypoint x="1000" y="425" /><di:waypoint x="1000" y="330" /><di:waypoint x="1075" y="330" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Unpaid_TellCustomer_di" bpmnElement="Flow_Unpaid_TellCustomer"><di:waypoint x="847" y="483" /><di:waypoint x="847" y="315" /><di:waypoint x="1075" y="315" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Reserve_Short_di" bpmnElement="Flow_Reserve_Short"><di:waypoint x="575" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Short_Consent_di" bpmnElement="Flow_Short_Consent"><di:waypoint x="700" y="95" /><di:waypoint x="738" y="95" /><di:waypoint x="738" y="535" /><di:waypoint x="775" y="535" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Short_Invoice_di" bpmnElement="Flow_Short_Invoice"><di:waypoint x="700" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Consent_Agree_di" bpmnElement="Flow_Consent_Agree"><di:waypoint x="875" y="535" /><di:waypoint x="950" y="535" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Agree_Invoice_di" bpmnElement="Flow_Agree_Invoice"><di:waypoint x="1000" y="535" /><di:waypoint x="1038" y="535" /><di:waypoint x="1038" y="95" /><di:waypoint x="1075" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Agree_Cancelled_di" bpmnElement="Flow_Agree_Cancelled"><di:waypoint x="1000" y="535" /><di:waypoint x="1054" y="535" /><di:waypoint x="1054" y="315" /><di:waypoint x="1107" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Invoice_Release_di" bpmnElement="Flow_Invoice_Release"><di:waypoint x="1175" y="95" /><di:waypoint x="1225" y="95" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Release_Released_di" bpmnElement="Flow_Release_Released"><di:waypoint x="1325" y="95" /><di:waypoint x="1407" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Agree_CancelReservation_di" bpmnElement="Flow_Agree_CancelReservation"><di:waypoint x="1000" y="535" /><di:waypoint x="1075" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CancelReservation_TellCustomer_di" bpmnElement="Flow_CancelReservation_TellCustomer"><di:waypoint x="1125" y="495" /><di:waypoint x="1125" y="355" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellCustomer_Cancelled_di" bpmnElement="Flow_TellCustomer_Cancelled"><di:waypoint x="1175" y="315" /><di:waypoint x="1257" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invoice_Release_di" bpmnElement="Flow_Invoice_Release"><di:waypoint x="1175" y="95" /><di:waypoint x="1375" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Release_Released_di" bpmnElement="Flow_Release_Released"><di:waypoint x="1475" y="95" /><di:waypoint x="1557" y="95" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

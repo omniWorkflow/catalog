@@ -14,7 +14,7 @@ tests: overdue-payment-collection.feature
 
 ## Purpose
 
-An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager; a customer who cannot be reached or breaks the promise goes to the collection agency.
+An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager, who settles it with a credit note or, when it is not upheld, has the customer reminded again and the collection goes on; a customer who cannot be reached or breaks the promise goes to the collection agency.
 
 ## Business objects
 
@@ -59,3 +59,4 @@ In the model ([overdue-payment-collection.bpmn](overdue-payment-collection.bpmn)
 - A promise broken: to the agency
 - Disputed and credited
 - Cannot be reached
+- Dispute not upheld: the customer is reminded again and the collection goes on

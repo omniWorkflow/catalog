@@ -9,13 +9,14 @@ objects-missing: ["report"]
 industries: [cross-industry]
 model: monthly-report-distribution.bpmn
 tests: monthly-report-distribution.feature
+audit-accepted: ["M8: the case is started at each month end by the reporting calendar that raises it (the start event MonthEnd, with the month as its input); the model's own clock is the one-day wait for missing sources (OneDay)"]
 ---
 
 # Monthly Report Distribution
 
 ## Purpose
 
-At month end the figures are collected from each source; sources still missing are waited for one working day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.
+At month end the figures are collected from each source; sources still missing are waited for one day, then the report is built marked partial; a partial report needs the controller's approval before it is sent to the distribution list.
 
 ## Business objects
 

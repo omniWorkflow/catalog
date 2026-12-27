@@ -14,7 +14,7 @@ tests: new-starter-onboarding.feature
 
 ## Purpose
 
-When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; a check-in at 30 days closes it.
+When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; 30 days after the induction a check-in closes it.
 
 ## Business objects
 
@@ -48,6 +48,7 @@ In the model ([new-starter-onboarding.bpmn](new-starter-onboarding.bpmn)), each 
 | Post the laptop | `Post` |
 | Desk, pass and laptop | `Desk` |
 | Day-one induction | `Induction` |
+| 30 days (wait after the induction) | `ThirtyDays` |
 | 30-day check-in | `CheckIn` |
 | HR follows up | `HrFollowUp` |
 

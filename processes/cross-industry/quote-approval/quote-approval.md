@@ -8,6 +8,7 @@ objects: [model/subjects/request/quote/quote.md, model/subjects/request/quote/qu
 industries: [cross-industry]
 model: quote-approval.bpmn
 tests: quote-approval.feature
+audit-accepted: ["M7 Lapsed: the quote lapses because the customer did not answer it within its 30-day validity (quote-approval.txt); the customer, who was sent the quote (Send), is the one who let it lapse and is waiting on nothing from the process"]
 ---
 
 # Quote Approval

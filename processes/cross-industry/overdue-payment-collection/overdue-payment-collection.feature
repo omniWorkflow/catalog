@@ -1,7 +1,15 @@
 Feature: Overdue Payment Collection
-  An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager; a customer who cannot be reached or breaks the promise goes to the collection agency.
+  An unpaid invoice past its due date gets a friendly reminder, then after ten days a firmer one with a late fee, then a call from a collector; a promise to pay is given 14 days; a dispute is passed to the account manager, who settles it with a credit note or, when it is not upheld, has the customer reminded again and the collection goes on; a customer who cannot be reached or breaks the promise goes to the collection agency.
 
   Scenario: Paid after the first reminder
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
     Given @stub service:notify.paymentReminder with
       """javascript
       return {};
@@ -23,6 +31,14 @@ Feature: Overdue Payment Collection
       And @check :c status is "end"
 
   Scenario: Two reminders, a promise kept
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
     Given @stub service:notify.paymentReminder with
       """javascript
       return {};
@@ -56,6 +72,14 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
     When @start process:overdue-payment-collection as :c
       | invoice | "I-3" |
       | customer | "Gamma" |
@@ -71,6 +95,14 @@ Feature: Overdue Payment Collection
       And @check :c status is "end"
 
   Scenario: Disputed and credited
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
     Given @stub service:notify.paymentReminder with
       """javascript
       return {};
@@ -101,6 +133,14 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
     When @start process:overdue-payment-collection as :c
       | invoice | "I-5" |
       | customer | "Eps" |
@@ -111,4 +151,33 @@ Feature: Overdue Payment Collection
         | outcome | "no-contact" |
     Then @check :c passed element:Referred
       And @check :c passed element:Promise 0 times
+      And @check :c status is "end"
+
+  Scenario: Dispute not upheld: the customer is reminded again and the collection goes on
+    Given @stub service:notify.paymentReminder with
+      """javascript
+      return {};
+      """
+      And @stub service:collections.refer with
+      """javascript
+      return {};
+      """
+    When @start process:overdue-payment-collection as :c
+      | invoice | "I-6" |
+      | customer | "Zeta" |
+      | amount | 300 |
+      And @invoke element:TenDays in :c
+      And @invoke element:TenDays in :c
+      And @invoke element:Call in :c
+        | outcome | "dispute" |
+      And @invoke element:Dispute in :c
+        | creditNote | false |
+    Then @check :c passed element:Credited 0 times
+      And @check :c passed element:Remind 3 times
+    When @invoke element:TenDays in :c
+      And @invoke element:Call in :c
+        | outcome | "no-contact" |
+    Then @check :c passed element:Referred
+      And @check :c passed element:Credited 0 times
+      And @check :c data.amount is 340
       And @check :c status is "end"

@@ -12,11 +12,12 @@ Feature: Resolution Execution
       """
     When @start process:resolution-execution as :c
     And @invoke element:Execute in :c
-    Then @check :c passed element:Executed
+    Then @check :c passed element:Publish
+      And @check :c passed element:Executed
       And @check :c status is "end"
 
   Scenario: Unauthorized resolution blocked
-    And @stub service:governance.verifyAuthority with
+    Given @stub service:governance.verifyAuthority with
       """javascript
       return {"authorized":false};
       """
@@ -26,4 +27,6 @@ Feature: Resolution Execution
       """
     When @start process:resolution-execution as :c
     Then @check :c passed element:Blocked
+      And @check :c passed element:Execute 0 times
+      And @check :c passed element:Publish 0 times
       And @check :c status is "end"

@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="New Starter Onboarding" processRef="NewStarterOnboarding" /></bpmn:collaboration>
   <bpmn:process id="NewStarterOnboarding" name="New Starter Onboarding" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Accounts</bpmn:flowNodeRef><bpmn:flowNodeRef>Payroll</bpmn:flowNodeRef><bpmn:flowNodeRef>Where</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ITSupport" name="ITSupport"><bpmn:flowNodeRef>Post</bpmn:flowNodeRef><bpmn:flowNodeRef>Kit</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Facilities" name="Facilities"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Induction</bpmn:flowNodeRef><bpmn:flowNodeRef>CheckIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Settled</bpmn:flowNodeRef><bpmn:flowNodeRef>Onboarded</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_HR" name="HR"><bpmn:flowNodeRef>HrFollowUp</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; a check-in at 30 days closes it.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Accounts</bpmn:flowNodeRef><bpmn:flowNodeRef>Payroll</bpmn:flowNodeRef><bpmn:flowNodeRef>Where</bpmn:flowNodeRef><bpmn:flowNodeRef>Join</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ITSupport" name="ITSupport"><bpmn:flowNodeRef>Post</bpmn:flowNodeRef><bpmn:flowNodeRef>Kit</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Facilities" name="Facilities"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Manager" name="Manager"><bpmn:flowNodeRef>Induction</bpmn:flowNodeRef><bpmn:flowNodeRef>ThirtyDays</bpmn:flowNodeRef><bpmn:flowNodeRef>CheckIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Settled</bpmn:flowNodeRef><bpmn:flowNodeRef>Onboarded</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_HR" name="HR"><bpmn:flowNodeRef>HrFollowUp</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; 30 days after the induction a check-in closes it.</bpmn:documentation>
     <bpmn:startEvent id="Accepted" name="Offer accepted"><bpmn:extensionElements><camunda:formData><camunda:formField id="starter" label="Starter" type="string" /><camunda:formField id="startDate" label="Start date" type="date" /><camunda:formField id="remote" label="Remote" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:parallelGateway id="Split" />
     <bpmn:serviceTask id="Accounts" name="Create the accounts" camunda:delegateExpression="iam.createUser"><bpmn:documentation>Creates the starter's accounts.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="starter">${data.starter}</camunda:inputParameter><camunda:outputParameter name="username">${output.username}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -15,7 +15,8 @@
     <bpmn:exclusiveGateway id="Kit" />
     <bpmn:parallelGateway id="Join" />
     <bpmn:userTask id="Induction" name="Day-one induction" camunda:candidateGroups="Manager"><bpmn:documentation>The manager runs the day-one induction and names a buddy.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="buddy" label="Buddy" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:userTask id="CheckIn" name="30-day check-in" camunda:candidateGroups="Manager"><bpmn:documentation>The manager checks in after 30 days on how the starter has settled.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="settledIn" label="Settled in" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="ThirtyDays" name="30 days"><bpmn:documentation>Waits 30 days after the induction before the check-in.</bpmn:documentation><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P30D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="CheckIn" name="30-day check-in" camunda:candidateGroups="Manager"><bpmn:documentation>The manager checks in, 30 days after the induction, on how the starter has settled.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="settledIn" label="Settled in" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
     <bpmn:exclusiveGateway id="Settled" name="Settled in?" default="Flow_Settled_HrFollowUp" />
     <bpmn:userTask id="HrFollowUp" name="HR follows up" camunda:candidateGroups="HR"><bpmn:documentation>HR follows up with a starter who has not settled in.</bpmn:documentation></bpmn:userTask>
     <bpmn:endEvent id="Onboarded" name="Onboarded" />
@@ -31,7 +32,8 @@
     <bpmn:sequenceFlow id="Flow_Payroll_Join" sourceRef="Payroll" targetRef="Join"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Kit_Join" sourceRef="Kit" targetRef="Join"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Join_Induction" sourceRef="Join" targetRef="Induction"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Induction_CheckIn" sourceRef="Induction" targetRef="CheckIn"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Induction_ThirtyDays" sourceRef="Induction" targetRef="ThirtyDays"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ThirtyDays_CheckIn" sourceRef="ThirtyDays" targetRef="CheckIn"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_CheckIn_Settled" sourceRef="CheckIn" targetRef="Settled"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Settled_Onboarded" sourceRef="Settled" targetRef="Onboarded"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.settledIn == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Settled_HrFollowUp" sourceRef="Settled" targetRef="HrFollowUp"></bpmn:sequenceFlow>
@@ -39,12 +41,12 @@
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_NewStarterOnboarding">
     <bpmndi:BPMNPlane id="BPMNPlane_NewStarterOnboarding" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1696" height="770" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1666" height="330" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_ITSupport_di" bpmnElement="Lane_ITSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1666" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Facilities_di" bpmnElement="Lane_Facilities" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1666" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="590" width="1666" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true"><dc:Bounds x="-23" y="700" width="1666" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1776" height="770" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1746" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ITSupport_di" bpmnElement="Lane_ITSupport" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1746" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Facilities_di" bpmnElement="Lane_Facilities" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1746" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="-23" y="590" width="1746" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_HR_di" bpmnElement="Lane_HR" isHorizontal="true"><dc:Bounds x="-23" y="700" width="1746" height="110" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="200" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Accounts_di" bpmnElement="Accounts"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
@@ -55,10 +57,11 @@
       <bpmndi:BPMNShape id="Kit_di" bpmnElement="Kit" isMarkerVisible="true"><dc:Bounds x="650" y="400" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Join_di" bpmnElement="Join"><dc:Bounds x="800" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Induction_di" bpmnElement="Induction"><dc:Bounds x="925" y="605" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CheckIn_di" bpmnElement="CheckIn"><dc:Bounds x="1075" y="605" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Settled_di" bpmnElement="Settled" isMarkerVisible="true"><dc:Bounds x="1250" y="620" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="HrFollowUp_di" bpmnElement="HrFollowUp"><dc:Bounds x="1375" y="715" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Onboarded_di" bpmnElement="Onboarded"><dc:Bounds x="1557" y="627" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ThirtyDays_di" bpmnElement="ThirtyDays"><dc:Bounds x="1072" y="627" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckIn_di" bpmnElement="CheckIn"><dc:Bounds x="1155" y="605" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Settled_di" bpmnElement="Settled" isMarkerVisible="true"><dc:Bounds x="1330" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HrFollowUp_di" bpmnElement="HrFollowUp"><dc:Bounds x="1455" y="715" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Onboarded_di" bpmnElement="Onboarded"><dc:Bounds x="1637" y="627" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Accepted_Split_di" bpmnElement="Flow_Accepted_Split"><di:waypoint x="93" y="95" /><di:waypoint x="200" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Accounts_di" bpmnElement="Flow_Split_Accounts"><di:waypoint x="250" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Split_Payroll_di" bpmnElement="Flow_Split_Payroll"><di:waypoint x="250" y="95" /><di:waypoint x="288" y="95" /><di:waypoint x="288" y="205" /><di:waypoint x="325" y="205" /></bpmndi:BPMNEdge>
@@ -71,11 +74,12 @@
       <bpmndi:BPMNEdge id="Flow_Payroll_Join_di" bpmnElement="Flow_Payroll_Join"><di:waypoint x="425" y="205" /><di:waypoint x="613" y="205" /><di:waypoint x="613" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Kit_Join_di" bpmnElement="Flow_Kit_Join"><di:waypoint x="700" y="425" /><di:waypoint x="750" y="425" /><di:waypoint x="750" y="95" /><di:waypoint x="800" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Join_Induction_di" bpmnElement="Flow_Join_Induction"><di:waypoint x="850" y="95" /><di:waypoint x="888" y="95" /><di:waypoint x="888" y="645" /><di:waypoint x="925" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Induction_CheckIn_di" bpmnElement="Flow_Induction_CheckIn"><di:waypoint x="1025" y="645" /><di:waypoint x="1075" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CheckIn_Settled_di" bpmnElement="Flow_CheckIn_Settled"><di:waypoint x="1175" y="645" /><di:waypoint x="1250" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Settled_Onboarded_di" bpmnElement="Flow_Settled_Onboarded"><di:waypoint x="1300" y="645" /><di:waypoint x="1557" y="645" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Settled_HrFollowUp_di" bpmnElement="Flow_Settled_HrFollowUp"><di:waypoint x="1300" y="645" /><di:waypoint x="1338" y="645" /><di:waypoint x="1338" y="755" /><di:waypoint x="1375" y="755" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_HrFollowUp_Onboarded_di" bpmnElement="Flow_HrFollowUp_Onboarded"><di:waypoint x="1475" y="755" /><di:waypoint x="1516" y="755" /><di:waypoint x="1516" y="645" /><di:waypoint x="1557" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Induction_ThirtyDays_di" bpmnElement="Flow_Induction_ThirtyDays"><di:waypoint x="1025" y="645" /><di:waypoint x="1072" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ThirtyDays_CheckIn_di" bpmnElement="Flow_ThirtyDays_CheckIn"><di:waypoint x="1108" y="645" /><di:waypoint x="1155" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckIn_Settled_di" bpmnElement="Flow_CheckIn_Settled"><di:waypoint x="1255" y="645" /><di:waypoint x="1330" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Settled_Onboarded_di" bpmnElement="Flow_Settled_Onboarded"><di:waypoint x="1380" y="645" /><di:waypoint x="1637" y="645" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Settled_HrFollowUp_di" bpmnElement="Flow_Settled_HrFollowUp"><di:waypoint x="1380" y="645" /><di:waypoint x="1418" y="645" /><di:waypoint x="1418" y="755" /><di:waypoint x="1455" y="755" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HrFollowUp_Onboarded_di" bpmnElement="Flow_HrFollowUp_Onboarded"><di:waypoint x="1555" y="755" /><di:waypoint x="1596" y="755" /><di:waypoint x="1596" y="645" /><di:waypoint x="1637" y="645" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

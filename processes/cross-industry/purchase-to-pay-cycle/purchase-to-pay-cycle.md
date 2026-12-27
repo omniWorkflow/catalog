@@ -14,7 +14,7 @@ tests: purchase-to-pay-cycle.feature
 
 ## Purpose
 
-From a request to buy, through budget, ordering and receipt, to paying the supplier: spend within budget goes straight to an order, the rest needs its budget owner; goods received are matched to what was ordered before anyone is paid.
+From a request to buy, through budget, ordering and receipt, to paying the supplier: spend within budget goes straight to an order, the rest needs its budget owner; goods received are matched to what was ordered before anyone is paid, and never for more than was ordered; a declined requester is told, and a cancelled order is cancelled with the supplier.
 
 ## Business objects
 
@@ -46,11 +46,13 @@ In the model ([purchase-to-pay-cycle.bpmn](purchase-to-pay-cycle.bpmn)), each wi
 | Work out the total | `Total` |
 | Check the budget | `CheckBudget` |
 | Approve the spend | `ApproveSpend` |
+| Tell the requester | `TellRequester` |
 | Raise the purchase order | `RaiseOrder` |
 | Record what arrived | `ReceiveGoods` |
 | Chase the supplier | `ChaseSupplier` |
 | Match receipt to order | `Match` |
 | Resolve the difference | `Resolve` |
+| Cancel the order | `CancelOrder` |
 | Pay for what arrived | `Reprice` |
 | Pay the supplier | `PaySupplier` |
 
@@ -62,3 +64,4 @@ In the model ([purchase-to-pay-cycle.bpmn](purchase-to-pay-cycle.bpmn)), each wi
 - Over budget, approved; part arrives and is paid for
 - Over budget, the owner declines
 - Late delivery is chased; a short delivery cancels the order
+- More arrives than was ordered: only what was ordered is paid for

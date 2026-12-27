@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Security Alert Handling" processRef="SecurityAlertHandling" /></bpmn:collaboration>
   <bpmn:process id="SecurityAlertHandling" name="Security Alert Handling" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Alert</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrich</bpmn:flowNodeRef><bpmn:flowNodeRef>Severity</bpmn:flowNodeRef><bpmn:flowNodeRef>Level</bpmn:flowNodeRef><bpmn:flowNodeRef>AutoClose</bpmn:flowNodeRef><bpmn:flowNodeRef>Noise</bpmn:flowNodeRef><bpmn:flowNodeRef>Isolate</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Unisolate</bpmn:flowNodeRef><bpmn:flowNodeRef>FalsePositive</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SocAnalyst" name="Soc Analyst"><bpmn:flowNodeRef>Analyst</bpmn:flowNodeRef><bpmn:flowNodeRef>Real</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_IncidentResponse" name="Incident Response"><bpmn:flowNodeRef>Respond</bpmn:flowNodeRef><bpmn:flowNodeRef>Handled</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>A security alert is enriched with the asset's importance and threat intelligence and given a severity; low alerts are closed automatically, high ones isolate the machine at once; an analyst decides whether it is real; a real one goes to incident response.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Alert</bpmn:flowNodeRef><bpmn:flowNodeRef>Enrich</bpmn:flowNodeRef><bpmn:flowNodeRef>Severity</bpmn:flowNodeRef><bpmn:flowNodeRef>Level</bpmn:flowNodeRef><bpmn:flowNodeRef>AutoClose</bpmn:flowNodeRef><bpmn:flowNodeRef>Noise</bpmn:flowNodeRef><bpmn:flowNodeRef>Isolate</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>WasIsolated</bpmn:flowNodeRef><bpmn:flowNodeRef>Unisolate</bpmn:flowNodeRef><bpmn:flowNodeRef>FalsePositive</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SocAnalyst" name="Soc Analyst"><bpmn:flowNodeRef>Analyst</bpmn:flowNodeRef><bpmn:flowNodeRef>Real</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_IncidentResponse" name="Incident Response"><bpmn:flowNodeRef>Respond</bpmn:flowNodeRef><bpmn:flowNodeRef>Contained</bpmn:flowNodeRef><bpmn:flowNodeRef>Handled</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>A security alert is enriched with the asset's importance and threat intelligence and given a severity; low alerts are closed automatically, high ones isolate the machine at once; an analyst decides whether it is real; a real one goes to incident response until it is contained; a false positive is closed, and a machine that was isolated is released.</bpmn:documentation>
     <bpmn:startEvent id="Alert" name="Alert raised"><bpmn:extensionElements><camunda:formData><camunda:formField id="host" label="Host" type="string" /><camunda:formField id="rule" label="Rule" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Enrich" name="Enrich the alert" camunda:delegateExpression="soc.enrich"><bpmn:documentation>Adds the asset's importance and threat intelligence to the alert.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="host">${data.host}</camunda:inputParameter><camunda:inputParameter name="rule">${data.rule}</camunda:inputParameter><camunda:outputParameter name="assetCriticality">${output.assetCriticality}</camunda:outputParameter><camunda:outputParameter name="threatScore">${output.threatScore}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:scriptTask id="Severity" name="Severity" scriptFormat="JavaScript"><bpmn:documentation>Works out the alert's severity.</bpmn:documentation><bpmn:script>data.severity = Number(data.assetCriticality) * Number(data.threatScore);</bpmn:script></bpmn:scriptTask>
@@ -14,10 +14,12 @@
     <bpmn:serviceTask id="Isolate" name="Isolate the machine" camunda:delegateExpression="edr.isolate"><bpmn:documentation>Isolates the machine of a high alert from the network.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="host">${data.host}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Merge" />
     <bpmn:userTask id="Analyst" name="Analyst triages" camunda:candidateGroups="SocAnalyst"><bpmn:documentation>A SOC analyst triages the alert: real or not.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="real" label="Real threat" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
-    <bpmn:exclusiveGateway id="Real" name="Real?" default="Flow_Real_Unisolate" />
-    <bpmn:userTask id="Respond" name="Incident response" camunda:candidateGroups="IncidentResponse"><bpmn:documentation>Incident response contains a real incident.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="contained" label="Contained" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Real" name="Real?" default="Flow_Real_WasIsolated" />
+    <bpmn:userTask id="Respond" name="Incident response" camunda:candidateGroups="IncidentResponse"><bpmn:documentation>Incident response contains a real incident; until it is contained, the task comes back to them.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="contained" label="Contained" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="Contained" name="Contained?" default="Flow_Contained_Respond" />
     <bpmn:endEvent id="Handled" name="Incident handled" />
-    <bpmn:serviceTask id="Unisolate" name="Release the machine" camunda:delegateExpression="edr.release"><bpmn:documentation>Releases the machine back to the network.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="host">${data.host}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="WasIsolated" name="Isolated?" default="Flow_WasIsolated_FalsePositive" />
+    <bpmn:serviceTask id="Unisolate" name="Release the machine" camunda:delegateExpression="edr.release"><bpmn:documentation>Releases a machine isolated for a high alert back to the network.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="host">${data.host}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="FalsePositive" name="False positive" />
     <bpmn:sequenceFlow id="Flow_Alert_Enrich" sourceRef="Alert" targetRef="Enrich"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Enrich_Severity" sourceRef="Enrich" targetRef="Severity"></bpmn:sequenceFlow>
@@ -30,16 +32,20 @@
     <bpmn:sequenceFlow id="Flow_Merge_Analyst" sourceRef="Merge" targetRef="Analyst"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Analyst_Real" sourceRef="Analyst" targetRef="Real"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Real_Respond" sourceRef="Real" targetRef="Respond"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.real == true</bpmn:conditionExpression></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Real_Unisolate" sourceRef="Real" targetRef="Unisolate"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Respond_Handled" sourceRef="Respond" targetRef="Handled"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Real_WasIsolated" sourceRef="Real" targetRef="WasIsolated"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_WasIsolated_Unisolate" sourceRef="WasIsolated" targetRef="Unisolate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.severity &gt;= 50</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_WasIsolated_FalsePositive" sourceRef="WasIsolated" targetRef="FalsePositive"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Respond_Contained" sourceRef="Respond" targetRef="Contained"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Contained_Handled" sourceRef="Contained" targetRef="Handled"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.contained == true</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Contained_Respond" sourceRef="Contained" targetRef="Respond"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Unisolate_FalsePositive" sourceRef="Unisolate" targetRef="FalsePositive"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_SecurityAlertHandling">
     <bpmndi:BPMNPlane id="BPMNPlane_SecurityAlertHandling" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1546" height="550" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1516" height="330" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_SocAnalyst_di" bpmnElement="Lane_SocAnalyst" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1516" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_IncidentResponse_di" bpmnElement="Lane_IncidentResponse" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1516" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1706" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1676" height="330" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SocAnalyst_di" bpmnElement="Lane_SocAnalyst" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1676" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IncidentResponse_di" bpmnElement="Lane_IncidentResponse" isHorizontal="true"><dc:Bounds x="-23" y="480" width="1676" height="110" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Alert_di" bpmnElement="Alert"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Enrich_di" bpmnElement="Enrich"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Severity_di" bpmnElement="Severity"><dc:Bounds x="325" y="55" width="100" height="80" /></bpmndi:BPMNShape>
@@ -50,10 +56,12 @@
       <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="800" y="180" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Analyst_di" bpmnElement="Analyst"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Real_di" bpmnElement="Real" isMarkerVisible="true"><dc:Bounds x="1100" y="400" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Respond_di" bpmnElement="Respond"><dc:Bounds x="1225" y="495" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Handled_di" bpmnElement="Handled"><dc:Bounds x="1407" y="517" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Unisolate_di" bpmnElement="Unisolate"><dc:Bounds x="1225" y="275" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="FalsePositive_di" bpmnElement="FalsePositive"><dc:Bounds x="1407" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Respond_di" bpmnElement="Respond"><dc:Bounds x="1325" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Contained_di" bpmnElement="Contained" isMarkerVisible="true"><dc:Bounds x="1475" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Handled_di" bpmnElement="Handled"><dc:Bounds x="1587" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WasIsolated_di" bpmnElement="WasIsolated" isMarkerVisible="true"><dc:Bounds x="1200" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Unisolate_di" bpmnElement="Unisolate"><dc:Bounds x="1325" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FalsePositive_di" bpmnElement="FalsePositive"><dc:Bounds x="1507" y="297" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Alert_Enrich_di" bpmnElement="Flow_Alert_Enrich"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Enrich_Severity_di" bpmnElement="Flow_Enrich_Severity"><di:waypoint x="275" y="95" /><di:waypoint x="325" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Severity_Level_di" bpmnElement="Flow_Severity_Level"><di:waypoint x="425" y="95" /><di:waypoint x="500" y="95" /></bpmndi:BPMNEdge>
@@ -64,10 +72,14 @@
       <bpmndi:BPMNEdge id="Flow_Isolate_Merge_di" bpmnElement="Flow_Isolate_Merge"><di:waypoint x="725" y="205" /><di:waypoint x="800" y="205" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Merge_Analyst_di" bpmnElement="Flow_Merge_Analyst"><di:waypoint x="850" y="205" /><di:waypoint x="888" y="205" /><di:waypoint x="888" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Analyst_Real_di" bpmnElement="Flow_Analyst_Real"><di:waypoint x="1025" y="425" /><di:waypoint x="1100" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Real_Respond_di" bpmnElement="Flow_Real_Respond"><di:waypoint x="1150" y="425" /><di:waypoint x="1188" y="425" /><di:waypoint x="1188" y="535" /><di:waypoint x="1225" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Real_Unisolate_di" bpmnElement="Flow_Real_Unisolate"><di:waypoint x="1150" y="425" /><di:waypoint x="1188" y="425" /><di:waypoint x="1188" y="315" /><di:waypoint x="1225" y="315" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Respond_Handled_di" bpmnElement="Flow_Respond_Handled"><di:waypoint x="1325" y="535" /><di:waypoint x="1407" y="535" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Unisolate_FalsePositive_di" bpmnElement="Flow_Unisolate_FalsePositive"><di:waypoint x="1325" y="315" /><di:waypoint x="1407" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Real_Respond_di" bpmnElement="Flow_Real_Respond"><di:waypoint x="1150" y="425" /><di:waypoint x="1188" y="425" /><di:waypoint x="1188" y="535" /><di:waypoint x="1325" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Real_WasIsolated_di" bpmnElement="Flow_Real_WasIsolated"><di:waypoint x="1150" y="425" /><di:waypoint x="1225" y="425" /><di:waypoint x="1225" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WasIsolated_Unisolate_di" bpmnElement="Flow_WasIsolated_Unisolate"><di:waypoint x="1250" y="315" /><di:waypoint x="1325" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WasIsolated_FalsePositive_di" bpmnElement="Flow_WasIsolated_FalsePositive"><di:waypoint x="1225" y="290" /><di:waypoint x="1225" y="265" /><di:waypoint x="1525" y="265" /><di:waypoint x="1525" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Respond_Contained_di" bpmnElement="Flow_Respond_Contained"><di:waypoint x="1425" y="535" /><di:waypoint x="1475" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contained_Handled_di" bpmnElement="Flow_Contained_Handled"><di:waypoint x="1525" y="535" /><di:waypoint x="1587" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Contained_Respond_di" bpmnElement="Flow_Contained_Respond"><di:waypoint x="1500" y="560" /><di:waypoint x="1500" y="585" /><di:waypoint x="1375" y="585" /><di:waypoint x="1375" y="575" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Unisolate_FalsePositive_di" bpmnElement="Flow_Unisolate_FalsePositive"><di:waypoint x="1425" y="315" /><di:waypoint x="1507" y="315" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

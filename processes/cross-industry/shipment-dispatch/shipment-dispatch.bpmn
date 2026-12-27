@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Shipment Dispatch" processRef="ShipmentDispatch" /></bpmn:collaboration>
   <bpmn:process id="ShipmentDispatch" name="Shipment Dispatch" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>CutOff</bpmn:flowNodeRef><bpmn:flowNodeRef>Group</bpmn:flowNodeRef><bpmn:flowNodeRef>Dg</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Manifest</bpmn:flowNodeRef><bpmn:flowNodeRef>Rebook</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_DgSpecialist" name="Dg Specialist"><bpmn:flowNodeRef>Declare</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Dock" name="Dock"><bpmn:flowNodeRef>Collect</bpmn:flowNodeRef><bpmn:flowNodeRef>Missed</bpmn:flowNodeRef><bpmn:flowNodeRef>Gone</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection; a carrier that misses its slot is rebooked with the next one.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>CutOff</bpmn:flowNodeRef><bpmn:flowNodeRef>Group</bpmn:flowNodeRef><bpmn:flowNodeRef>Dg</bpmn:flowNodeRef><bpmn:flowNodeRef>Merge</bpmn:flowNodeRef><bpmn:flowNodeRef>Manifest</bpmn:flowNodeRef><bpmn:flowNodeRef>CountMissed</bpmn:flowNodeRef><bpmn:flowNodeRef>TooMany</bpmn:flowNodeRef><bpmn:flowNodeRef>Rebook</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_DgSpecialist" name="Dg Specialist"><bpmn:flowNodeRef>Declare</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Dock" name="Dock"><bpmn:flowNodeRef>Collect</bpmn:flowNodeRef><bpmn:flowNodeRef>Missed</bpmn:flowNodeRef><bpmn:flowNodeRef>Gone</bpmn:flowNodeRef><bpmn:flowNodeRef>DockDecides</bpmn:flowNodeRef><bpmn:flowNodeRef>DockSays</bpmn:flowNodeRef><bpmn:flowNodeRef>HeldOver</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>The day's packed parcels are grouped by carrier, dangerous goods are declared before booking, the manifest is sent, the driver signs for the collection; a carrier that misses its slot is rebooked with the next one, twice at most; then the dock decides whether to rebook again or hold the parcels for the next dispatch.</bpmn:documentation>
     <bpmn:startEvent id="CutOff" name="Dispatch cut-off"><bpmn:extensionElements><camunda:formData><camunda:formField id="carrier" label="Carrier" type="string" /><camunda:formField id="dangerous" label="Dangerous goods" type="boolean" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Group" name="Group the parcels" camunda:delegateExpression="wms.parcelsFor"><bpmn:documentation>Groups the day's packed parcels by carrier.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="carrier">${data.carrier}</camunda:inputParameter><camunda:outputParameter name="parcels">${output.parcels}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Dg" name="Dangerous goods?" default="Flow_Dg_Merge" />
@@ -13,6 +13,11 @@
     <bpmn:serviceTask id="Manifest" name="Send the manifest" camunda:delegateExpression="carrier.manifest"><bpmn:documentation>Sends the carrier the manifest.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="carrier">${data.carrier}</camunda:inputParameter><camunda:inputParameter name="parcels">${data.parcels}</camunda:inputParameter><camunda:outputParameter name="collectionRef">${output.collectionRef}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:userTask id="Collect" name="Driver signs for the collection" camunda:candidateGroups="Dock"><bpmn:documentation>The dock has the driver sign for the collection.</bpmn:documentation></bpmn:userTask>
     <bpmn:boundaryEvent id="Missed" name="Slot missed (2 hours)" attachedToRef="Collect"><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:scriptTask id="CountMissed" name="Count the missed slots" scriptFormat="JavaScript"><bpmn:documentation>Counts the collection slots missed so far.</bpmn:documentation><bpmn:script>data.missedSlots = (Number(data.missedSlots) || 0) + 1;</bpmn:script></bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="TooMany" name="Rebooked twice already?" default="Flow_TooMany_DockDecides" />
+    <bpmn:userTask id="DockDecides" name="Dock decides on the missed collection" camunda:candidateGroups="Dock"><bpmn:documentation>After two rebookings have also missed their slots, the dock decides whether to rebook once more or hold the parcels over for the next dispatch.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="decision" label="Decision" type="enum"><camunda:value id="rebook" name="rebook" /><camunda:value id="hold" name="hold" /></camunda:formField></camunda:formData></bpmn:extensionElements></bpmn:userTask>
+    <bpmn:exclusiveGateway id="DockSays" name="Rebook?" default="Flow_DockSays_HeldOver" />
+    <bpmn:endEvent id="HeldOver" name="Held for the next dispatch" />
     <bpmn:serviceTask id="Rebook" name="Rebook with the next carrier" camunda:delegateExpression="carrier.rebook"><bpmn:documentation>Rebooks the parcels with the next carrier when the collection is missed.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="carrier">${data.carrier}</camunda:inputParameter><camunda:outputParameter name="carrier">${output.carrier}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Gone" name="Dispatched" />
     <bpmn:sequenceFlow id="Flow_CutOff_Group" sourceRef="CutOff" targetRef="Group"></bpmn:sequenceFlow>
@@ -22,16 +27,22 @@
     <bpmn:sequenceFlow id="Flow_Declare_Merge" sourceRef="Declare" targetRef="Merge"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Merge_Manifest" sourceRef="Merge" targetRef="Manifest"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Manifest_Collect" sourceRef="Manifest" targetRef="Collect"></bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Missed_Rebook" sourceRef="Missed" targetRef="Rebook"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Missed_CountMissed" sourceRef="Missed" targetRef="CountMissed"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CountMissed_TooMany" sourceRef="CountMissed" targetRef="TooMany"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TooMany_Rebook" sourceRef="TooMany" targetRef="Rebook"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.missedSlots &lt; 3</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_TooMany_DockDecides" sourceRef="TooMany" targetRef="DockDecides"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DockDecides_DockSays" sourceRef="DockDecides" targetRef="DockSays"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DockSays_Rebook" sourceRef="DockSays" targetRef="Rebook"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'rebook'</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_DockSays_HeldOver" sourceRef="DockSays" targetRef="HeldOver"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Rebook_Manifest" sourceRef="Rebook" targetRef="Manifest"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Collect_Gone" sourceRef="Collect" targetRef="Gone"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ShipmentDispatch">
     <bpmndi:BPMNPlane id="BPMNPlane_ShipmentDispatch" bpmnElement="Collaboration">
-      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1278" height="440" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1248" height="220" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_DgSpecialist_di" bpmnElement="Lane_DgSpecialist" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1248" height="110" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Dock_di" bpmnElement="Lane_Dock" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1248" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="-53" y="40" width="1528" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="-23" y="40" width="1498" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DgSpecialist_di" bpmnElement="Lane_DgSpecialist" isHorizontal="true"><dc:Bounds x="-23" y="260" width="1498" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Dock_di" bpmnElement="Lane_Dock" isHorizontal="true"><dc:Bounds x="-23" y="370" width="1498" height="220" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="CutOff_di" bpmnElement="CutOff"><dc:Bounds x="57" y="77" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Group_di" bpmnElement="Group"><dc:Bounds x="175" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Dg_di" bpmnElement="Dg" isMarkerVisible="true"><dc:Bounds x="350" y="70" width="50" height="50" /></bpmndi:BPMNShape>
@@ -39,8 +50,13 @@
       <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="650" y="70" width="50" height="50" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Manifest_di" bpmnElement="Manifest"><dc:Bounds x="775" y="55" width="100" height="80" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Collect_di" bpmnElement="Collect"><dc:Bounds x="925" y="385" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rebook_di" bpmnElement="Rebook"><dc:Bounds x="1075" y="165" width="100" height="80" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gone_di" bpmnElement="Gone"><dc:Bounds x="1107" y="407" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CountMissed_di" bpmnElement="CountMissed"><dc:Bounds x="950" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TooMany_di" bpmnElement="TooMany" isMarkerVisible="true"><dc:Bounds x="1125" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DockDecides_di" bpmnElement="DockDecides"><dc:Bounds x="1175" y="495" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DockSays_di" bpmnElement="DockSays" isMarkerVisible="true"><dc:Bounds x="1350" y="510" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HeldOver_di" bpmnElement="HeldOver"><dc:Bounds x="1427" y="517" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rebook_di" bpmnElement="Rebook"><dc:Bounds x="1325" y="165" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gone_di" bpmnElement="Gone"><dc:Bounds x="1427" y="407" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Missed_di" bpmnElement="Missed"><dc:Bounds x="979" y="447" width="36" height="36" /></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_CutOff_Group_di" bpmnElement="Flow_CutOff_Group"><di:waypoint x="93" y="95" /><di:waypoint x="175" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Group_Dg_di" bpmnElement="Flow_Group_Dg"><di:waypoint x="275" y="95" /><di:waypoint x="350" y="95" /></bpmndi:BPMNEdge>
@@ -49,9 +65,15 @@
       <bpmndi:BPMNEdge id="Flow_Declare_Merge_di" bpmnElement="Flow_Declare_Merge"><di:waypoint x="575" y="315" /><di:waypoint x="613" y="315" /><di:waypoint x="613" y="95" /><di:waypoint x="650" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Merge_Manifest_di" bpmnElement="Flow_Merge_Manifest"><di:waypoint x="700" y="95" /><di:waypoint x="775" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Manifest_Collect_di" bpmnElement="Flow_Manifest_Collect"><di:waypoint x="875" y="95" /><di:waypoint x="900" y="95" /><di:waypoint x="900" y="425" /><di:waypoint x="925" y="425" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Missed_Rebook_di" bpmnElement="Flow_Missed_Rebook"><di:waypoint x="997" y="483" /><di:waypoint x="997" y="205" /><di:waypoint x="1075" y="205" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Rebook_Manifest_di" bpmnElement="Flow_Rebook_Manifest"><di:waypoint x="1125" y="245" /><di:waypoint x="1125" y="267" /><di:waypoint x="825" y="267" /><di:waypoint x="825" y="135" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Collect_Gone_di" bpmnElement="Flow_Collect_Gone"><di:waypoint x="1025" y="425" /><di:waypoint x="1107" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Missed_CountMissed_di" bpmnElement="Flow_Missed_CountMissed"><di:waypoint x="997" y="483" /><di:waypoint x="997" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CountMissed_TooMany_di" bpmnElement="Flow_CountMissed_TooMany"><di:waypoint x="1050" y="205" /><di:waypoint x="1125" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TooMany_Rebook_di" bpmnElement="Flow_TooMany_Rebook"><di:waypoint x="1175" y="205" /><di:waypoint x="1325" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TooMany_DockDecides_di" bpmnElement="Flow_TooMany_DockDecides"><di:waypoint x="1150" y="230" /><di:waypoint x="1150" y="535" /><di:waypoint x="1175" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DockDecides_DockSays_di" bpmnElement="Flow_DockDecides_DockSays"><di:waypoint x="1275" y="535" /><di:waypoint x="1350" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DockSays_Rebook_di" bpmnElement="Flow_DockSays_Rebook"><di:waypoint x="1375" y="510" /><di:waypoint x="1375" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DockSays_HeldOver_di" bpmnElement="Flow_DockSays_HeldOver"><di:waypoint x="1400" y="535" /><di:waypoint x="1427" y="535" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rebook_Manifest_di" bpmnElement="Flow_Rebook_Manifest"><di:waypoint x="1375" y="165" /><di:waypoint x="1375" y="150" /><di:waypoint x="825" y="150" /><di:waypoint x="825" y="135" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_Gone_di" bpmnElement="Flow_Collect_Gone"><di:waypoint x="1025" y="425" /><di:waypoint x="1427" y="425" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

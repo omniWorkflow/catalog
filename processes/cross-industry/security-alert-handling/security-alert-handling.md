@@ -8,13 +8,14 @@ objects: [model/subjects/case/case/incident.md, model/subjects/network/outage/al
 industries: [cross-industry]
 model: security-alert-handling.bpmn
 tests: security-alert-handling.feature
+audit-accepted: ["M5 Contained: incident response decides each round; a real incident is not closed as handled until they record it contained, which is the control the business wants"]
 ---
 
 # Security Alert Handling
 
 ## Purpose
 
-A security alert is enriched with the asset's importance and threat intelligence and given a severity; low alerts are closed automatically, high ones isolate the machine at once; an analyst decides whether it is real; a real one goes to incident response.
+A security alert is enriched with the asset's importance and threat intelligence and given a severity; low alerts are closed automatically, high ones isolate the machine at once; an analyst decides whether it is real; a real one goes to incident response until it is contained; a false positive is closed, and a machine that was isolated is released.
 
 ## Business objects
 
@@ -55,3 +56,5 @@ In the model ([security-alert-handling.bpmn](security-alert-handling.bpmn)), eac
 - Low: closed automatically
 - High: isolated, real, handled
 - Medium: a false positive
+- High, but a false positive: the isolated machine is released
+- Real, not contained at first: incident response carries on until it is

@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Sales Order"
-description: "An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse."
+description: "An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse; an order is released only once a prepayment asked for is paid, and a cancelled order has its stock reservation released and the customer told."
 tags: ["sales order", "order to cash", "credit check", "backorder", "invoicing", "fulfilment"]
 category: "Sales"
 objects: [model/subjects/request/order/order.md, model/subjects/accounts/financial-agreement/limit.md, model/subjects/resource/inventory-item/inventory-item.md, model/subjects/finance/invoice/invoice.md]
@@ -14,7 +14,7 @@ tests: sales-order.feature
 
 ## Purpose
 
-An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse.
+An order is checked against the customer's credit (an order beyond the limit is held for credit control or prepayment), stock is reserved (a shortfall is backordered with the customer's consent), then invoiced and released to the warehouse; an order is released only once a prepayment asked for is paid, and a cancelled order has its stock reservation released and the customer told.
 
 ## Business objects
 
@@ -47,6 +47,8 @@ In the model ([sales-order.bpmn](sales-order.bpmn)), each with its description t
 | Wait for prepayment | `Prepay` |
 | Reserve stock | `Reserve` |
 | Customer agrees to a backorder | `Consent` |
+| Cancel the stock reservation | `CancelReservation` |
+| Tell the customer the order is cancelled | `TellCustomer` |
 | Invoice | `Invoice` |
 | Release to the warehouse | `Release` |
 
@@ -59,3 +61,4 @@ In the model ([sales-order.bpmn](sales-order.bpmn)), each with its description t
 - Over the limit, released by credit control; short, the customer cancels
 - Prepayment never comes
 - Credit control cancels
+- Finance records the prepayment as not paid: the order is cancelled

@@ -1,10 +1,14 @@
 Feature: Purchase Order Approval
-  A purchase order is approved by spend band: under 1,000 automatically, up to 25,000 by the budget holder, above that by the budget holder and then the CFO; any approver can send it back for changes; an approved order goes to the supplier.
+  A purchase order is approved by spend band: under 1,000 automatically, up to 25,000 by the budget holder, above that by the budget holder and then the CFO; any approver can send it back for changes; an approved order goes to the supplier; the requester is told of a rejection.
 
   Scenario: Small: approved automatically
     Given @stub service:erp.sendPo with
       """javascript
       return {"poNumber":"PO-1"};
+      """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
       """
     When @start process:purchase-order-approval as :c
       | supplier | "Paperco" |
@@ -19,6 +23,10 @@ Feature: Purchase Order Approval
     Given @stub service:erp.sendPo with
       """javascript
       return {"poNumber":"PO-2"};
+      """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
       """
     When @start process:purchase-order-approval as :c
       | supplier | "Deskco" |
@@ -35,6 +43,10 @@ Feature: Purchase Order Approval
     Given @stub service:erp.sendPo with
       """javascript
       return {"poNumber":"PO-3"};
+      """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
       """
     When @start process:purchase-order-approval as :c
       | supplier | "Servo" |
@@ -59,6 +71,10 @@ Feature: Purchase Order Approval
       """javascript
       return {"poNumber":"PO-6"};
       """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
+      """
     When @start process:purchase-order-approval as :c
       | supplier | "Servo" |
       | amount | 40000 |
@@ -76,6 +92,10 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
+      """
     When @start process:purchase-order-approval as :c
       | supplier | "X" |
       | amount | 5000 |
@@ -86,12 +106,17 @@ Feature: Purchase Order Approval
         | amount | 4000 |
       And @invoke element:Holder in :c
         | decision | "reject" |
-    Then @check :c passed element:Rejected
+    Then @check :c passed element:TellRequester
+      And @check :c passed element:Rejected
       And @check :c passed element:Send 0 times
       And @check :c status is "end"
 
   Scenario: Large: the CFO rejects
     Given @stub service:erp.sendPo with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.requester with
       """javascript
       return {};
       """
@@ -103,5 +128,6 @@ Feature: Purchase Order Approval
         | decision | "approve" |
       And @invoke element:Cfo in :c
         | decision | "reject" |
-    Then @check :c passed element:Rejected
+    Then @check :c passed element:TellRequester
+      And @check :c passed element:Rejected
       And @check :c status is "end"

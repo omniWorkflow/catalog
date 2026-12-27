@@ -1,20 +1,21 @@
 ---
 type: workflow
 title: "Month-End Close"
-description: "Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted, the controller signs off or reopens, and the period is locked."
+description: "Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted and the trial balance run again until no material variance is left, the controller signs off or reopens, and the period is locked."
 tags: ["month end", "close", "reconciliation", "accounting", "journals", "reporting"]
 category: "Finance"
 objects: [model/subjects/accounting/journal-entry/accounting-period.md, model/subjects/accounting/journal-entry/journal-entry.md, model/subjects/accounting/ledger-account/ledger-account.md, model/subjects/finance/payment/reconciliation.md]
 industries: [cross-industry]
 model: month-end-close.bpmn
 tests: month-end-close.feature
+audit-accepted: ["M5 PayablesClosed: accounts payable decides each round; the trial balance must not run on payables that are not closed, so the task comes back until they are", "M5 ReceivablesClosed: accounts receivable decides each round; the trial balance must not run on receivables that are not closed, so the task comes back until they are"]
 ---
 
 # Month-End Close
 
 ## Purpose
 
-Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted, the controller signs off or reopens, and the period is locked.
+Closing the books for a period: payables, receivables and accruals are closed in parallel, the trial balance is checked, a material variance is investigated and adjusted and the trial balance run again until no material variance is left, the controller signs off or reopens, and the period is locked.
 
 ## Business objects
 
@@ -60,3 +61,6 @@ In the model ([month-end-close.bpmn](month-end-close.bpmn)), each with its descr
 
 - A clean close
 - A material variance, reopened once, late: the CFO is told
+- Payables not yet closed: the task comes back and the trial balance waits
+- Receivables not yet closed: the task comes back and the trial balance waits
+- An adjustment that does not clear the variance is investigated again

@@ -1,5 +1,5 @@
 Feature: New Starter Onboarding
-  When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; a check-in at 30 days closes it.
+  When an offer is accepted the starter's accounts, equipment and payroll record are set up side by side (an office starter also gets a desk and a pass, a remote one has the laptop posted); on day one the manager runs the induction and names a buddy; 30 days after the induction a check-in closes it.
 
   Scenario: Office starter, settles in
     Given @stub service:iam.createUser with
@@ -17,6 +17,8 @@ Feature: New Starter Onboarding
       And @invoke element:Desk in :c
       And @invoke element:Induction in :c
         | buddy | "Bob" |
+    Then @check :c passed element:CheckIn 0 times
+    When @invoke element:ThirtyDays in :c
       And @invoke element:CheckIn in :c
         | settledIn | true |
     Then @check :c passed element:Desk
@@ -43,6 +45,8 @@ Feature: New Starter Onboarding
         | tracking | "TRK9" |
       And @invoke element:Induction in :c
         | buddy | "Di" |
+    Then @check :c passed element:CheckIn 0 times
+    When @invoke element:ThirtyDays in :c
       And @invoke element:CheckIn in :c
         | settledIn | false |
       And @invoke element:HrFollowUp in :c
