@@ -521,6 +521,14 @@ export function run(args) {
         for (const f of findings) { const a = accepted.find(a => a.check === f.check && (!a.at || a.at === f.at)); if (a) { f.severity = 'accepted'; f.message += ` (accepted: ${a.why})`; } }
         report.push({ kind: 'model', file, findings });
     }
+    // a policy audited without its models: the catalog's, to know which attach it and what they set
+    if (policyFiles.length && !readModels.length && fs.existsSync(path.join(CATALOG, 'processes')))
+        for (const file of walk(path.join(CATALOG, 'processes')).filter(f => f.endsWith('.bpmn'))) {
+            const model = readModel(read(file), file);
+            const feature = read(`${file.slice(0, -5)}.feature`) ?? '';
+            model.featureInputs = new Set([...feature.matchAll(/^\s*\|\s*([A-Za-z_$][\w$]*)\s*\|/gm)].map(m => m[1]));
+            readModels.push(model);
+        }
     for (const file of policyFiles) {
         const name = path.basename(file, '.rules');
         const attachedBy = readModels.filter(m => m.policies.has(name));

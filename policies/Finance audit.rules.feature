@@ -25,3 +25,11 @@ Feature: Finance audit
     When the task is created
     And "Ann" asks to complete the task
     Then it is denied
+
+  Scenario: No auditor to be found: the FinanceAudit role
+    Given the resources:
+      | name | groups | manager |
+      | Ann  | Staff  | Bob     |
+    And a task with "amount" = 400
+    When the task is created
+    Then it is assigned to "FinanceAudit"

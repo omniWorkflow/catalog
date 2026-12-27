@@ -1,5 +1,5 @@
 # Who audits a claim or an invoice in Finance: the auditor with the fewest open tasks; a large amount first. Only an
-# auditor completes it. Attached to Expense Claim's audit (owf:policy="Finance audit").
+# auditor completes it; with no auditor to be found, the FinanceAudit role. Attached to Expense Claim's audit (owf:policy="Finance audit").
 Policy: Finance audit
 
 Definitions:
@@ -11,11 +11,13 @@ Rule: Who audits
     if 'large amount'
       then <assign> to a 'auditor'
         <fewest open tasks>
+        or to role "FinanceAudit" if there is none
       and <set priority> to "high"
       and <set due date> to 2 working days
     else
       then <assign> to a 'auditor'
         <fewest open tasks>
+        or to role "FinanceAudit" if there is none
       and <set due date> to 5 working days
 
 Rule: Auditors only
