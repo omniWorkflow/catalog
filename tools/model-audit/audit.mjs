@@ -320,7 +320,7 @@ export function auditModel(model, ctx = {}) {
     // M7 an outcome no one is told about: a refusal or failure ending with nothing sent on the way
     for (const e of nodes.values()) {
         if (e.type !== 'endEvent' || !NEGATIVE.test(e.name)) continue;
-        if (all(e.el, 'messageEventDefinition').length || TELLS.test(e.name)) continue;
+        if (all(e.el, 'messageEventDefinition').length || all(e.el, 'escalationEventDefinition').length || all(e.el, 'errorEventDefinition').length || TELLS.test(e.name)) continue;  // a message, or a hand-off to the parent
         const chain = backChain(model, e);
         const told = chain.some(n => n.type === 'sendTask' || (n.type === 'intermediateThrowEvent' && all(n.el, 'messageEventDefinition').length) || TELLS.test(n.name) || TELLS.test(all(n.el, 'documentation').map(textOf).join(' ')) || /notif|tell|inform|email|message/i.test(n.el.attrs.delegateExpression ?? n.el.attrs.expression ?? ''));
         if (!told) add('M7', 'info', `${label(e)}: the case ends this way with no step that tells anyone (no message, notice or reply since ${chain.length ? label(chain[chain.length - 1]) : 'the decision'})`, e.id);
@@ -344,9 +344,12 @@ export function auditModel(model, ctx = {}) {
         if (!kept && !ruleNumber) add('M8', 'warning', `the description names "${m[0]}", and no timer in the model is ${m[0]}${timerHours.length ? ` (its timers: ${model.timers.filter(t => t.kind === 'timeDuration').map(t => t.value).join(', ')})` : ' (it has no timers)'}`);
         else if (kept && m[2] && /working|business/i.test(m[2])) add('M8', 'info', `the description names "${m[0]}"; the model's timer counts calendar time, not working time`);
     }
-    for (const m of claims.matchAll(/\b(weekly|monthly|daily|nightly|each night|every (?:day|week|month|night)|each (?:day|week|month)|on the first of the month|quarterly|annually|yearly)\b/gi))
-        if (titleWords.has((claims.slice(m.index + m[0].length).match(/^\s+([A-Za-z-]+)/)?.[1] ?? '').toLowerCase())) continue;  // "a weekly timesheet": what it is about
-        else if (!hasCycle && !seen.has(m[1].toLowerCase())) { seen.add(m[1].toLowerCase()); add('M8', 'warning', `the description says "${m[1]}", and nothing in the model starts or repeats it on a schedule (no timer cycle or date)`); }
+    for (const m of claims.matchAll(/\b(weekly|monthly|daily|nightly|each night|every (?:day|week|month|night)|each (?:day|week|month)|on the first of the month|quarterly|annually|yearly)\b/gi)) {
+        const nextWord = (claims.slice(m.index + m[0].length).match(/^\s+([A-Za-z-]+)/)?.[1] ?? '').toLowerCase();
+        if (titleWords.has(nextWord)) continue;  // "a weekly timesheet": what it is about
+        if (/^(repayments?|income|incomes|payments?|salary|salaries|fees?|rent|instal?lments?|interest|premiums?|costs?|charges?|budgets?|spend|sales|revenue|volume|limits?|amounts?|totals?)$/.test(nextWord)) continue;  // "monthly repayment": an amount, not a schedule
+        if (!hasCycle && !seen.has(m[1].toLowerCase())) { seen.add(m[1].toLowerCase()); add('M8', 'warning', `the description says "${m[1]}", and nothing in the model starts or repeats it on a schedule (no timer cycle or date)`); }
+    }
 
     // M9 a value worked out and never used; M10 a condition on data nothing sets
     for (const [v, where] of model.writes) {
@@ -545,7 +548,7 @@ export function run(args) {
         for (const r of report) {
             if (!r.findings.length) continue;
             console.log(`\n${path.relative(process.cwd(), r.file)}`);
-            for (const f of r.findings) console.log(`  ${f.severity.padEnd(8)} ${f.check.padEnd(5)} ${f.message}`);
+            for (const f of r.findings) console.log(`  ${f.severity.padEnd(8)} ${f.check.padEnd(5)} ${f.message}${f.at && f.check === 'M5' ? ` [at ${f.at}]` : ''}`);
         }
         const by = {};
         for (const r of report) for (const f of r.findings) { const k = `${f.check} ${f.severity}`; by[k] = (by[k] ?? 0) + 1; }

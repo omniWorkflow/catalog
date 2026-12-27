@@ -126,3 +126,14 @@ test('M6: corrective action after scrapping is not work sent back', () => {
         [['S', 'I'], ['I', 'G'], ['G', 'C', 'data.major == true'], ['G', 'R'], ['C', 'X']]);
     assert.ok(!checks(m).includes('M6'));
 });
+
+test('M8: "monthly repayment" is an amount, not a schedule', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="A"/><bpmn:endEvent id="E"/>`, [['S', 'A'], ['A', 'E']]);
+    assert.ok(!checks(m, { page: 'The monthly repayment must be under half the monthly income.' }).includes('M8'));
+    assert.ok(checks(m, { page: 'Suppliers are paid weekly.' }).includes('M8'));
+});
+
+test('M7: an escalation end hands off to the parent, it is not an untold refusal', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="T"/><bpmn:endEvent id="E" name="No venue"><bpmn:escalationEventDefinition escalationRef="X"/></bpmn:endEvent>`, [['S', 'T'], ['T', 'E']]);
+    assert.ok(!checks(m).includes('M7'));
+});

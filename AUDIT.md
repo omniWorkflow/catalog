@@ -106,7 +106,8 @@ Each finding is one of:
   ```
 
   The form is `<check> [<element id>]: <reason>`; without an element id it accepts every finding of that check in
-  the model.
+  the model. The element id is the one the finding is at (the tool prints it for a loop, `[at <id>]`, and `--json`
+  gives it for every finding).
 - **A false finding**: the tool is wrong. Improve the check in `tools/model-audit/` (with a test), do not accept it.
 
 ## Passing
