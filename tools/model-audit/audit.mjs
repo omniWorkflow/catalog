@@ -196,10 +196,10 @@ function loops(model) {
 
 // ---------------------------------------------------------------- words
 
-const REWORK = /\b(revis|correct|fix|rework|resubmit|re-submit|clarif|amend|redo|re-do|rewrite)/i;
+const REWORK = /\b(revis|correct(?!ive)|fix|rework|resubmit|re-submit|clarif|amend|redo|re-do|rewrite)/i;
 const REVIEWS = /\b(review|check|approv|validat|verif|inspect|assess|decide|sign|accept|test|audit|screen|evaluat)/i;
-const NEGATIVE = /\b(reject|refus|declin|cancel|withdraw|fail|lapse|expire|denied|deny|not |no |unpaid|abandon|lost|closed without|written off|overturn)/i;
-const TELLS = /\b(notif|inform|tell|told|email|e-mail|send|sent|letter|message|reply|respond|explain|announce|alert|page|call the|let .* know)/i;
+const NEGATIVE = /\b(reject|refus|declin|cancel|withdraw|fail|lapse|expire|denied|deny|not |unpaid|abandon|lost|closed without|written off|overturn)/i;
+const TELLS = /\b(notif|inform|tell|told|email|e-mail|send|sent|letter|message|reply|respond|explain|announce|alert|page|call the|ask|confirm the|let .* know)/i;
 const POSITIVE = /\b(approv|pay|paid|release|create|award|publish|accept|onboard|activate|grant|issue|book|confirm|post|ship|dispatch|complete|close as|resolve|settle)/i;
 const DECISION_FIELD = /(decision|approved|approve|outcome|result|ok$|passed|accepted|accept|confirmed|complete|valid|verified|paid|repaired|deployed|contained|upheld|agreed|eligible|found|available)/i;
 
@@ -322,12 +322,15 @@ export function auditModel(model, ctx = {}) {
         if (e.type !== 'endEvent' || !NEGATIVE.test(e.name)) continue;
         if (all(e.el, 'messageEventDefinition').length || TELLS.test(e.name)) continue;
         const chain = backChain(model, e);
-        const told = chain.some(n => n.type === 'sendTask' || (n.type === 'intermediateThrowEvent' && all(n.el, 'messageEventDefinition').length) || TELLS.test(n.name) || TELLS.test(all(n.el, 'documentation').map(textOf).join(' ')));
+        const told = chain.some(n => n.type === 'sendTask' || (n.type === 'intermediateThrowEvent' && all(n.el, 'messageEventDefinition').length) || TELLS.test(n.name) || TELLS.test(all(n.el, 'documentation').map(textOf).join(' ')) || /notif|tell|inform|email|message/i.test(n.el.attrs.delegateExpression ?? n.el.attrs.expression ?? ''));
         if (!told) add('M7', 'info', `${label(e)}: the case ends this way with no step that tells anyone (no message, notice or reply since ${chain.length ? label(chain[chain.length - 1]) : 'the decision'})`, e.id);
     }
 
     // M8 a promise of time the model does not keep: the page or documentation names a period no timer has
-    const claims = (ctx.page ?? '') + '\n' + model.documentation;
+    const page = (ctx.page ?? '').replace(/^##\s+Scenarios[\s\S]*?(?=^##\s|(?![\s\S]))/m, '').replace(/^---\n[\s\S]*?\n---/, '');
+    const title = /^title:\s*"?([^"\n]*)"?/m.exec(ctx.page ?? '')?.[1] ?? '';
+    const claims = (page + '\n' + model.documentation).split(title).join(title ? ' ' : '').replace(/[\w.-]+\.(bpmn|feature|md|rules|svg|txt)\b/g, ' ');
+    const titleWords = new Set(title.toLowerCase().split(/[^a-z-]+/).filter(w => w.length > 3));
     const timerHours = model.timers.map(t => t.kind === 'timeDuration' ? hoursOf(t.value) : null).filter(h => h != null);
     const hasCycle = model.timers.some(t => t.kind === 'timeCycle' || t.kind === 'timeDate');
     const seen = new Set();
@@ -342,7 +345,8 @@ export function auditModel(model, ctx = {}) {
         else if (kept && m[2] && /working|business/i.test(m[2])) add('M8', 'info', `the description names "${m[0]}"; the model's timer counts calendar time, not working time`);
     }
     for (const m of claims.matchAll(/\b(weekly|monthly|daily|nightly|each night|every (?:day|week|month|night)|each (?:day|week|month)|on the first of the month|quarterly|annually|yearly)\b/gi))
-        if (!hasCycle && !seen.has(m[1].toLowerCase())) { seen.add(m[1].toLowerCase()); add('M8', 'warning', `the description says "${m[1]}", and nothing in the model starts or repeats it on a schedule (no timer cycle or date)`); }
+        if (titleWords.has((claims.slice(m.index + m[0].length).match(/^\s+([A-Za-z-]+)/)?.[1] ?? '').toLowerCase())) continue;  // "a weekly timesheet": what it is about
+        else if (!hasCycle && !seen.has(m[1].toLowerCase())) { seen.add(m[1].toLowerCase()); add('M8', 'warning', `the description says "${m[1]}", and nothing in the model starts or repeats it on a schedule (no timer cycle or date)`); }
 
     // M9 a value worked out and never used; M10 a condition on data nothing sets
     for (const [v, where] of model.writes) {

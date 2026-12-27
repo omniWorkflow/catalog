@@ -107,3 +107,22 @@ test('accepted findings are read from the page', () => {
     assert.deepEqual(acceptedOf('---\ntitle: "X"\naudit-accepted: ["M5 Review: a person decides each round"]\n---\n# X'),
         [{ check: 'M5', at: 'Review', why: 'a person decides each round' }]);
 });
+
+test('M8 reads neither the page\'s scenario titles nor the process\'s own name', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="A"/><bpmn:endEvent id="E"/>`, [['S', 'A'], ['A', 'E']]);
+    const page = '---\ntitle: "Weekly Timesheet Approval"\n---\n# Weekly Timesheet Approval\n\n## Purpose\n\nHours approved.\n\n## Scenarios\n\n- Faulty after 90 days\n';
+    assert.ok(!checks(m, { page }).includes('M8'));
+});
+
+test('M7: a step calling a notify service tells; "no escalation" is not a refusal', () => {
+    const told = bpmn(`<bpmn:startEvent id="S"/><bpmn:serviceTask id="T" name="Card declined" camunda:delegateExpression="notify.cardDeclined"/><bpmn:endEvent id="E" name="Payment failed"/>`, [['S', 'T'], ['T', 'E']]);
+    assert.ok(!checks(told).includes('M7'));
+    const routine = bpmn(`<bpmn:startEvent id="S"/><bpmn:task id="T"/><bpmn:endEvent id="E" name="Routine, no escalation"/>`, [['S', 'T'], ['T', 'E']]);
+    assert.ok(!checks(routine).includes('M7'));
+});
+
+test('M6: corrective action after scrapping is not work sent back', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="I" name="Inspect"/><bpmn:exclusiveGateway id="G" default="F3_G_R"/><bpmn:userTask id="C" name="Corrective action"/><bpmn:endEvent id="X" name="Scrapped"/><bpmn:task id="R"/>`,
+        [['S', 'I'], ['I', 'G'], ['G', 'C', 'data.major == true'], ['G', 'R'], ['C', 'X']]);
+    assert.ok(!checks(m).includes('M6'));
+});
