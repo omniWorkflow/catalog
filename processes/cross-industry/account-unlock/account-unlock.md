@@ -9,13 +9,14 @@ objects-missing: ["user account"]
 industries: [cross-industry]
 model: account-unlock.bpmn
 tests: account-unlock.feature
+audit-accepted: ["M7 CodeExpired: the person is on the unlock screen when the code expires and sees it there; they start again for a new code"]
 ---
 
 # Account Unlock
 
 ## Purpose
 
-Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call; the password is reset and they must change it at the next sign-in.
+Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call, and a code not entered within 15 minutes expires and ends the attempt; the password is reset and they must change it at the next sign-in.
 
 ## Business objects
 
@@ -58,3 +59,4 @@ In the model ([account-unlock.bpmn](account-unlock.bpmn)), each with its descrip
 - The second code is right
 - Three wrong codes, verified by the desk
 - Not who they say they are
+- The code is never entered and expires

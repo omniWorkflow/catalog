@@ -9,13 +9,14 @@ objects-missing: ["conference registration"]
 industries: [cross-industry]
 model: conference-trip-booking.bpmn
 tests: conference-trip-booking.feature
+audit-accepted: ["M5 Another: a person decides each round: the travel desk picks another hotel to try or leaves it blank to give up, which cancels the trip (the business asks for as many tries as needed)"]
 ---
 
 # Conference Trip Booking
 
 ## Purpose
 
-A trip to a conference is booked in order: the conference place, then the flight, then the hotel; when the hotel is full the travel desk may pick another; if a later booking cannot be made the earlier ones are cancelled in reverse order and the traveller told.
+A trip to a conference is booked in order: the conference place, then the flight, then the hotel; when the hotel is full the travel desk may pick another; if a later booking cannot be made the earlier ones are cancelled in reverse order and the traveller told; when the conference is sold out the traveller is told too. The flight and the hotel are booked for the conference asked for.
 
 ## Business objects
 
@@ -43,6 +44,7 @@ In the model ([conference-trip-booking.bpmn](conference-trip-booking.bpmn)), eac
 | Step | Element |
 |---|---|
 | Register for the conference | `Register` |
+| Tell the traveller it is sold out | `TellSoldOut` |
 | Book the flight | `Fly` |
 | Book the hotel | `Stay` |
 | Travel desk picks another hotel | `Desk` |
@@ -55,8 +57,9 @@ In the model ([conference-trip-booking.bpmn](conference-trip-booking.bpmn)), eac
 
 [conference-trip-booking.feature](conference-trip-booking.feature):
 
-- All booked
+- All booked, the flight and a hotel for the conference asked for
 - Hotel full; the desk finds another
 - Hotel full, the desk gives up: flight and place cancelled
+- Hotel full, the desk submits no hotel at all: treated as giving up
 - No flight: the place is cancelled
-- Sold out
+- Sold out: the traveller is told

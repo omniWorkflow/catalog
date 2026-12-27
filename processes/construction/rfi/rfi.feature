@@ -21,7 +21,7 @@ Feature: RFI
       And @check :c status is "end"
 
   Scenario: Incomplete RFI
-    And @stub service:construction.checkRfi with
+    Given @stub service:construction.checkRfi with
       """javascript
       return {"complete":false};
       """

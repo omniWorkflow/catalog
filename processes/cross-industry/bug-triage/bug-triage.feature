@@ -1,5 +1,5 @@
 Feature: Bug Triage
-  A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed; one that cannot be reproduced goes back to the reporter for detail.
+  A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed as fixed (a fix the reporter does not confirm within 14 days is closed unconfirmed); one that cannot be reproduced goes back to the reporter for detail.
 
   Scenario: A duplicate
     Given @stub service:tracker.findDuplicate with
@@ -101,4 +101,56 @@ Feature: Bug Triage
         | reproduced | false |
       And @invoke element:NoReply in :c
     Then @check :c passed element:Stale
+      And @check :c status is "end"
+
+  Scenario: The duplicate search returns nothing, so the bug is triaged, not closed as a duplicate
+    Given @stub service:tracker.findDuplicate with
+      """javascript
+      return {};
+      """
+      And @stub service:tracker.link with
+      """javascript
+      return {};
+      """
+      And @stub service:pager.page with
+      """javascript
+      return {};
+      """
+    When @start process:bug-triage as :c
+      | summary | "Crash on save" |
+      | reporter | "ed" |
+      And @invoke element:Reproduce in :c
+        | reproduced | true |
+        | severity | "major" |
+      And @invoke element:Fix in :c
+      And @invoke element:Verify in :c
+        | fixed | true |
+    Then @check :c passed element:Linked 0 times
+      And @check :c passed element:Link 0 times
+      And @check :c passed element:Closed
+      And @check :c status is "end"
+
+  Scenario: The reporter never confirms the fix
+    Given @stub service:tracker.findDuplicate with
+      """javascript
+      return {"duplicateOf":""};
+      """
+      And @stub service:tracker.link with
+      """javascript
+      return {};
+      """
+      And @stub service:pager.page with
+      """javascript
+      return {};
+      """
+    When @start process:bug-triage as :c
+      | summary | "Wrong total" |
+      | reporter | "fi" |
+      And @invoke element:Reproduce in :c
+        | reproduced | true |
+        | severity | "minor" |
+      And @invoke element:Fix in :c
+      And @invoke element:VerifyLapsed in :c
+    Then @check :c passed element:Unconfirmed
+      And @check :c passed element:Closed 0 times
       And @check :c status is "end"

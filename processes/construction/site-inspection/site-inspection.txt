@@ -2,4 +2,4 @@ Site Inspection
 
 We need a process for our scheduled site inspections, so that every inspection is done against a checklist and every defect found is dealt with before the inspection is closed. An inspector carries out the inspection and the site manager is responsible for putting defects right.
 
-A checklist is prepared for each inspection, and the inspector records whether any defects were found. If the site is compliant, the inspection is simply closed. If there are defects, the site manager records the corrective action for each one and a reinspection is booked; the inspection is then closed, with the reinspection handled separately.
+A checklist is prepared for each inspection, and the inspector records whether any defects were found. If the site is compliant, the inspection is simply closed. If there are defects, the site manager records the corrective action for each one and a reinspection is booked; the inspector inspects the site again, and the inspection is closed only when an inspection finds no defects. An inspection that does not record whether defects were found is not taken as compliant.

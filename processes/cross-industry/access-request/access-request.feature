@@ -10,6 +10,10 @@ Feature: Access Request
       """javascript
       return {};
       """
+      And @stub service:notify.accessDenied with
+      """javascript
+      return {};
+      """
     When @start process:access-request as :c
       | user | "ann" |
       | application | "crm" |
@@ -37,6 +41,10 @@ Feature: Access Request
       """javascript
       return {};
       """
+      And @stub service:notify.accessDenied with
+      """javascript
+      return {};
+      """
     When @start process:access-request as :c
       | user | "bob" |
       | application | "erp" |
@@ -55,12 +63,16 @@ Feature: Access Request
       And @check :c data.grantId is "M-7"
       And @check :c status is "end"
 
-  Scenario: The manager says no
+  Scenario: The manager says no, and the requester is told
     Given @stub service:iam.grant with
       """javascript
       return {};
       """
       And @stub service:iam.revoke with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.accessDenied with
       """javascript
       return {};
       """
@@ -70,16 +82,21 @@ Feature: Access Request
       | level | "write" |
       And @invoke element:Manager in :c
         | decision | "reject" |
-    Then @check :c passed element:Denied
+    Then @check :c passed element:NotifyDenied
+      And @check :c passed element:Denied
       And @check :c passed element:Grant 0 times
       And @check :c status is "end"
 
-  Scenario: The owner says no to admin
+  Scenario: The owner says no to admin, and the requester is told
     Given @stub service:iam.grant with
       """javascript
       return {};
       """
       And @stub service:iam.revoke with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.accessDenied with
       """javascript
       return {};
       """
@@ -91,6 +108,28 @@ Feature: Access Request
         | decision | "approve" |
       And @invoke element:Owner in :c
         | decision | "reject" |
-    Then @check :c passed element:Denied
+    Then @check :c passed element:NotifyDenied
+      And @check :c passed element:Denied
       And @check :c passed element:Grant 0 times
       And @check :c status is "end"
+
+  Scenario: A request with no level named is not granted without the application owner
+    Given @stub service:iam.grant with
+      """javascript
+      return {"grantId":"G-9"};
+      """
+      And @stub service:iam.revoke with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.accessDenied with
+      """javascript
+      return {};
+      """
+    When @start process:access-request as :c
+      | user | "ed" |
+      | application | "erp" |
+      And @invoke element:Manager in :c
+        | decision | "approve" |
+    Then @check :c element:Owner status is "wait"
+      And @check :c passed element:Grant 0 times

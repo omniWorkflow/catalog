@@ -14,7 +14,7 @@ tests: business-travel-request.feature
 
 ## Purpose
 
-An employee asks to travel; the trip's cost is estimated; the manager approves, and international travel also needs a risk check by security; then flights and hotel are booked in parallel and the itinerary sent.
+An employee asks to travel; the trip's cost is estimated; the manager approves, and international travel also needs a risk check by security; then flights and hotel are booked in parallel and the itinerary sent. A trip the manager or security refuses is not booked and the employee is told.
 
 ## Business objects
 
@@ -47,6 +47,7 @@ In the model ([business-travel-request.bpmn](business-travel-request.bpmn)), eac
 | Book flights | `Flights` |
 | Book the hotel | `Hotel` |
 | Send the itinerary | `Itinerary` |
+| Tell the employee it is not approved | `TellRefused` |
 
 ## Scenarios
 

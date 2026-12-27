@@ -9,6 +9,7 @@ objects-missing: ["resolution"]
 industries: [cross-industry]
 model: board-voting.bpmn
 tests: board-voting.feature
+audit-accepted: ["M7 Rejected: the board members cast the votes and the rejection is recorded in the board minutes they receive (RecordRejected), as an approval is"]
 ---
 
 # Board Voting

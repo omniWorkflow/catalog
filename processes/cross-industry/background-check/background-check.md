@@ -8,6 +8,7 @@ objects: [model/subjects/accounts/due-diligence-case/due-diligence-case.md, mode
 industries: [cross-industry]
 model: background-check.bpmn
 tests: background-check.feature
+audit-accepted: ["M7 NotClear: a called process; the not-cleared result goes back to the calling process, which decides what follows and tells the person"]
 ---
 
 # Background Check

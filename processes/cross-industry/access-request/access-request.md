@@ -15,7 +15,7 @@ tests: access-request.feature
 
 ## Purpose
 
-Someone asks for access to an application: their manager approves, the application owner approves privileged access, it is granted by the identity system (by hand when that fails), and it lapses after 90 days unless renewed.
+Someone asks for access to an application: their manager approves, the application owner approves privileged access (and any request whose level is not read or write), a refusal is told to the requester, it is granted by the identity system (by hand when that fails), and it lapses after 90 days unless renewed; each renewal starts a new 90 days.
 
 ## Business objects
 
@@ -47,6 +47,7 @@ In the model ([access-request.bpmn](access-request.bpmn)), each with its descrip
 |---|---|
 | Manager approves | `Manager` |
 | Application owner approves | `Owner` |
+| Tell the requester access is denied | `NotifyDenied` |
 | Grant the access | `Grant` |
 | Grant it by hand | `Manual` |
 | Renew before it lapses | `Use` |
@@ -63,5 +64,6 @@ In the model ([access-request.bpmn](access-request.bpmn)), each with its descrip
 
 - Read access, granted, renewed once, then let go
 - Admin access: the owner approves, the identity system fails, granted by hand, lapses
-- The manager says no
-- The owner says no to admin
+- The manager says no, and the requester is told
+- The owner says no to admin, and the requester is told
+- A request with no level named is not granted without the application owner

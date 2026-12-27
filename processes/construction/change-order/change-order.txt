@@ -2,4 +2,4 @@ Change Order
 
 We need a process for handling change orders on our construction projects, so that every change is assessed before it goes ahead and the project's plan stays up to date. The project manager signs off the bigger changes; the rest of the work is handled by our project systems.
 
-Every change order has its impact on cost and schedule estimated first. A high-value change needs the project manager's approval, and if they turn it down the change is rejected. Smaller changes go ahead without approval. Once a change is cleared it is authorized with the contractor and the project's cost and schedule baseline is updated to include it.
+Every change order has its impact on cost and schedule estimated first. A high-value change needs the project manager's approval, and if they turn it down the change is rejected and whoever raised it is told. Only a change the estimate shows to be small goes ahead without approval; when the estimate does not say, the project manager decides. Once a change is cleared it is authorized with the contractor and the project's cost and schedule baseline is updated to include it.

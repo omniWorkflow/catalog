@@ -19,7 +19,7 @@ Feature: Board Voting
       And @check :c status is "end"
 
   Scenario: Board rejects resolution
-    And @stub service:governance.distributeMaterials with
+    Given @stub service:governance.distributeMaterials with
       """javascript
       return {};
       """
@@ -36,7 +36,7 @@ Feature: Board Voting
       And @check :c status is "end"
 
   Scenario: Quorum not met
-    And @stub service:governance.distributeMaterials with
+    Given @stub service:governance.distributeMaterials with
       """javascript
       return {};
       """

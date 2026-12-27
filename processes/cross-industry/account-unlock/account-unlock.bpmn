@@ -3,8 +3,8 @@
   
   <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Account Unlock" processRef="AccountUnlock" /></bpmn:collaboration>
   <bpmn:process id="AccountUnlock" name="Account Unlock" isExecutable="true">
-    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>LockedOut</bpmn:flowNodeRef><bpmn:flowNodeRef>SendCode</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Count</bpmn:flowNodeRef><bpmn:flowNodeRef>Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>Tries</bpmn:flowNodeRef><bpmn:flowNodeRef>Report</bpmn:flowNodeRef><bpmn:flowNodeRef>Reported</bpmn:flowNodeRef><bpmn:flowNodeRef>Reset</bpmn:flowNodeRef><bpmn:flowNodeRef>Unlocked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Requester" name="Requester"><bpmn:flowNodeRef>EnterCode</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ServiceDesk" name="Service Desk"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef><bpmn:flowNodeRef>Verified</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
-    <bpmn:documentation>Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call; the password is reset and they must change it at the next sign-in.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>LockedOut</bpmn:flowNodeRef><bpmn:flowNodeRef>SendCode</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Count</bpmn:flowNodeRef><bpmn:flowNodeRef>Valid</bpmn:flowNodeRef><bpmn:flowNodeRef>Tries</bpmn:flowNodeRef><bpmn:flowNodeRef>Report</bpmn:flowNodeRef><bpmn:flowNodeRef>Reported</bpmn:flowNodeRef><bpmn:flowNodeRef>Reset</bpmn:flowNodeRef><bpmn:flowNodeRef>Unlocked</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Requester" name="Requester"><bpmn:flowNodeRef>EnterCode</bpmn:flowNodeRef><bpmn:flowNodeRef>CodeTimeout</bpmn:flowNodeRef><bpmn:flowNodeRef>CodeExpired</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ServiceDesk" name="Service Desk"><bpmn:flowNodeRef>Desk</bpmn:flowNodeRef><bpmn:flowNodeRef>Verified</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:documentation>Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call, and a code not entered within 15 minutes expires and ends the attempt; the password is reset and they must change it at the next sign-in.</bpmn:documentation>
     <bpmn:startEvent id="LockedOut" name="Locked out"><bpmn:extensionElements><camunda:formData><camunda:formField id="user" label="Account" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="SendCode" name="Send a one-time code" camunda:delegateExpression="iam.sendCode"><bpmn:documentation>Sends a one-time code to the person's registered phone or email.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:userTask id="EnterCode" name="Enter the code" camunda:candidateGroups="Requester"><bpmn:documentation>The person enters the code they received.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="code" label="Code" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:userTask>
@@ -18,6 +18,8 @@
     <bpmn:endEvent id="Reported" name="Reported to security" />
     <bpmn:serviceTask id="Reset" name="Reset, change at next sign-in" camunda:delegateExpression="iam.resetPassword"><bpmn:documentation>Unlocks the account with a temporary password to change at the next sign-in.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="user">${data.user}</camunda:inputParameter><camunda:inputParameter name="mustChange">true</camunda:inputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:endEvent id="Unlocked" name="Unlocked" />
+    <bpmn:boundaryEvent id="CodeTimeout" name="15 minutes" attachedToRef="EnterCode"><bpmn:documentation>The one-time code expires when it is not entered within 15 minutes.</bpmn:documentation><bpmn:timerEventDefinition><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT15M</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+    <bpmn:endEvent id="CodeExpired" name="Code expired"><bpmn:documentation>Nothing is unlocked; the person can start again for a new code.</bpmn:documentation></bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_LockedOut_SendCode" sourceRef="LockedOut" targetRef="SendCode"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_SendCode_EnterCode" sourceRef="SendCode" targetRef="EnterCode"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_EnterCode_Check" sourceRef="EnterCode" targetRef="Check"></bpmn:sequenceFlow>
@@ -31,6 +33,7 @@
     <bpmn:sequenceFlow id="Flow_Verified_Reset" sourceRef="Verified" targetRef="Reset"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.verified == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Verified_Report" sourceRef="Verified" targetRef="Report"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Report_Reported" sourceRef="Report" targetRef="Reported"></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CodeTimeout_CodeExpired" sourceRef="CodeTimeout" targetRef="CodeExpired"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Reset_Unlocked" sourceRef="Reset" targetRef="Unlocked"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_AccountUnlock">
@@ -66,6 +69,9 @@
       <bpmndi:BPMNEdge id="Flow_Verified_Report_di" bpmnElement="Flow_Verified_Report"><di:waypoint x="1600" y="315" /><di:waypoint x="1638" y="315" /><di:waypoint x="1638" y="95" /><di:waypoint x="1675" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Report_Reported_di" bpmnElement="Flow_Report_Reported"><di:waypoint x="1775" y="95" /><di:waypoint x="1857" y="95" /></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Reset_Unlocked_di" bpmnElement="Flow_Reset_Unlocked"><di:waypoint x="1025" y="95" /><di:waypoint x="1107" y="95" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="CodeTimeout_di" bpmnElement="CodeTimeout"><dc:Bounds x="387" y="227" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CodeExpired_di" bpmnElement="CodeExpired"><dc:Bounds x="480" y="190" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_CodeTimeout_CodeExpired_di" bpmnElement="Flow_CodeTimeout_CodeExpired"><di:waypoint x="423" y="245" /><di:waypoint x="498" y="245" /><di:waypoint x="498" y="226" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

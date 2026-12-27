@@ -1,5 +1,5 @@
 Feature: Annual Performance Review
-  The yearly review: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.
+  One employee's review for the year, started when HR opens the review cycle: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.
 
   Scenario: Ratings agree, a good year
     Given @stub service:notify.employee with
@@ -18,7 +18,6 @@ Feature: Annual Performance Review
       And @invoke element:ManagerRates in :c
         | rating | 4 |
       And @invoke element:Meeting in :c
-        | meetingHeld | true |
     Then @check :c passed element:Reviewed
       And @check :c passed element:Calibrate 0 times
       And @check :c passed element:ImprovementPlan 0 times
@@ -45,9 +44,7 @@ Feature: Annual Performance Review
       And @invoke element:Calibrate in :c
         | rating | 2 |
       And @invoke element:Meeting in :c
-        | meetingHeld | true |
       And @invoke element:ImprovementPlan in :c
-        | planAgreed | true |
     Then @check :c passed element:Remind
       And @check :c passed element:Reminded
       And @check :c passed element:Calibrate

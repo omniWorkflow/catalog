@@ -14,7 +14,7 @@ tests: bug-triage.feature
 
 ## Purpose
 
-A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed; one that cannot be reproduced goes back to the reporter for detail.
+A reported bug is checked for duplicates, reproduced, given a severity (a critical one pages the on-call engineer at once), fixed, and verified by the reporter before it is closed as fixed (a fix the reporter does not confirm within 14 days is closed unconfirmed); one that cannot be reproduced goes back to the reporter for detail.
 
 ## Business objects
 
@@ -48,6 +48,7 @@ In the model ([bug-triage.bpmn](bug-triage.bpmn)), each with its description the
 | Page on-call | `Page` |
 | Fix it | `Fix` |
 | Reporter verifies | `Verify` |
+| 14 days (fix not confirmed) | `VerifyLapsed` |
 
 ## Scenarios
 
@@ -57,3 +58,5 @@ In the model ([bug-triage.bpmn](bug-triage.bpmn)), each with its description the
 - Critical: paged, fixed on the second try
 - Cannot reproduce; the detail helps; a minor fix
 - The reporter never replies
+- The duplicate search returns nothing, so the bug is triaged, not closed as a duplicate
+- The reporter never confirms the fix

@@ -1,5 +1,5 @@
 Feature: Budget Request Approval
-  A department asks for budget: an incomplete request goes back to its author, finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it; an approved request becomes a budget line.
+  A department asks for budget: an incomplete request goes back to its author and lapses after 30 days, finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it; an approved request becomes a budget line, and the requester is told the outcome.
 
   Scenario: A small request, supported and approved
     Given @stub service:budget.allocate with
@@ -19,6 +19,8 @@ Feature: Budget Request Approval
       And @invoke element:DeptHead in :c
         | decision | "approve" |
     Then @check :c passed element:Allocated
+      And @check :c passed element:InformApproved
+      And @check :c passed element:Inform 0 times
       And @check :c passed element:Committee 0 times
       And @check :c data.budgetLine is "BL-1"
       And @check :c status is "end"
@@ -67,4 +69,24 @@ Feature: Budget Request Approval
     Then @check :c passed element:Inform
       And @check :c passed element:NotAllocated
       And @check :c passed element:Tier 0 times
+      And @check :c status is "end"
+
+  Scenario: An incomplete request the author never completes lapses and the author is told
+    Given @stub service:budget.allocate with
+      """javascript
+      return {};
+      """
+      And @stub service:budget.notifyRequester with
+      """javascript
+      return {};
+      """
+    When @start process:budget-request-approval as :c
+      | department | "HR" |
+      | amount | 0 |
+      | purpose | "Training" |
+      And @invoke element:IncompleteLapsed in :c
+    Then @check :c passed element:IncompleteLapsed
+      And @check :c passed element:Inform
+      And @check :c passed element:NotAllocated
+      And @check :c passed element:FinanceReview 0 times
       And @check :c status is "end"

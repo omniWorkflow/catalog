@@ -1,7 +1,7 @@
 ---
 type: workflow
 title: "Annual Performance Review"
-description: "The yearly review: the employee assesses themselves and the manager rates them"
+description: "One employee's review for the year, started when HR opens the review cycle: the employee assesses themselves and the manager rates them"
 tags: ["performance review", "appraisal", "goals", "HR", "calibration", "feedback"]
 category: "HR"
 objects: [model/subjects/workforce/worker/employment.md, model/subjects/case/decision/decision.md]
@@ -15,7 +15,7 @@ tests: annual-performance-review.feature
 
 ## Purpose
 
-The yearly review: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.
+One employee's review for the year, started when HR opens the review cycle: the employee assesses themselves and the manager rates them; a gap of two points or more is calibrated by HR, a low rating needs an improvement plan, and the review is recorded. A reminder goes out if the self-assessment waits a week.
 
 ## Business objects
 

@@ -14,7 +14,7 @@ tests: change-order.feature
 
 ## Purpose
 
-A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized.
+A construction change order estimates impact, routes high-value changes for approval, and updates the project baseline when authorized. A change the estimate does not mark as low-value goes to the project manager too; when they reject it, the requester is told.
 
 ## Business objects
 
@@ -43,11 +43,13 @@ In the model ([change-order.bpmn](change-order.bpmn)), each with its description
 | Approve change order | `Approve` |
 | Authorize change order | `Authorize` |
 | Update project baseline | `Update` |
+| Tell the requester the change is rejected | `NotifyRejected` |
 
 ## Scenarios
 
 [change-order.feature](change-order.feature):
 
 - High-value change approved
-- High-value change rejected
+- High-value change rejected, and the requester is told
 - Low-value change
+- A change the estimate does not mark as low-value still needs the project manager's approval

@@ -1,5 +1,5 @@
 Feature: Account Unlock
-  Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call; the password is reset and they must change it at the next sign-in.
+  Someone locked out of their account proves who they are with a one-time code; three failed codes send them to the service desk to verify by a call, and a code not entered within 15 minutes expires and ends the attempt; the password is reset and they must change it at the next sign-in.
 
   Scenario: The second code is right
     Given @stub service:iam.sendCode with
@@ -89,5 +89,29 @@ Feature: Account Unlock
       And @invoke element:Desk in :c
         | verified | false |
     Then @check :c passed element:Reported
+      And @check :c passed element:Reset 0 times
+      And @check :c status is "end"
+
+  Scenario: The code is never entered and expires
+    Given @stub service:iam.sendCode with
+      """javascript
+      return {};
+      """
+      And @stub service:iam.checkCode with
+      """javascript
+      return {"valid":true};
+      """
+      And @stub service:security.report with
+      """javascript
+      return {};
+      """
+      And @stub service:iam.resetPassword with
+      """javascript
+      return {};
+      """
+    When @start process:account-unlock as :c
+      | user | "dee" |
+      And @invoke element:CodeTimeout in :c
+    Then @check :c passed element:CodeExpired
       And @check :c passed element:Reset 0 times
       And @check :c status is "end"

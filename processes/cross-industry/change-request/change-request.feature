@@ -1,5 +1,5 @@
 Feature: Change Request
-  A change to a live system is classed by risk: a standard change goes straight to the schedule, a normal one to the change board, an emergency one to the on-call manager; it is deployed, verified and, when verification fails, rolled back.
+  A change to a live system is classed by risk: a standard change goes straight to the schedule, a normal one to the change board, an emergency one to the on-call manager; the requester is told when it is refused; it is deployed, verified and, when verification fails, rolled back; the change record is closed as done, not deployed or rolled back.
 
   Scenario: A standard change, no board
     Given @stub service:itsm.bookWindow with
@@ -11,6 +11,10 @@ Feature: Change Request
       return {"healthy":true};
       """
       And @stub service:itsm.close with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.requester with
       """javascript
       return {};
       """
@@ -38,13 +42,18 @@ Feature: Change Request
       """javascript
       return {};
       """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
+      """
     When @start process:change-request as :c
       | title | "New schema" |
       | kind | "normal" |
       | system | "erp" |
       And @invoke element:Board in :c
         | decision | "reject" |
-    Then @check :c passed element:Refused
+    Then @check :c passed element:NotifyRefused
+      And @check :c passed element:Refused
       And @check :c passed element:Deploy 0 times
       And @check :c status is "end"
 
@@ -61,6 +70,10 @@ Feature: Change Request
       """javascript
       return {};
       """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
+      """
     When @start process:change-request as :c
       | title | "Hotfix" |
       | kind | "emergency" |
@@ -71,6 +84,36 @@ Feature: Change Request
         | deployed | true |
       And @invoke element:Rollback in :c
     Then @check :c passed element:OnCall
+      And @check :c passed element:CloseRolledBack
       And @check :c passed element:RolledBack
       And @check :c passed element:Close 0 times
+      And @check :c status is "end"
+
+  Scenario: The engineer could not make the change, so it is closed as not deployed and not checked
+    Given @stub service:itsm.bookWindow with
+      """javascript
+      return {"window":"Sat 02:00"};
+      """
+      And @stub service:monitoring.verify with
+      """javascript
+      return {"healthy":true};
+      """
+      And @stub service:itsm.close with
+      """javascript
+      return {};
+      """
+      And @stub service:notify.requester with
+      """javascript
+      return {};
+      """
+    When @start process:change-request as :c
+      | title | "Patch" |
+      | kind | "standard" |
+      | system | "mail" |
+      And @invoke element:Deploy in :c
+        | deployed | false |
+    Then @check :c passed element:CloseNotDeployed
+      And @check :c passed element:NotDeployed
+      And @check :c passed element:Verify 0 times
+      And @check :c passed element:Done 0 times
       And @check :c status is "end"

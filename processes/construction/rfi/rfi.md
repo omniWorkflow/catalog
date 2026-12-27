@@ -8,13 +8,14 @@ objects: [model/subjects/request/request/request.md, model/subjects/work/project
 industries: [construction]
 model: rfi.bpmn
 tests: rfi.feature
+audit-accepted: ["M6 Clarify: the business asks the requester to clarify and ends the case; a clarified request is submitted again as a new RFI and goes through the completeness check from the start (rfi.txt)"]
 ---
 
 # RFI
 
 ## Purpose
 
-A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification.
+A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification; a clarified request is submitted again as a new RFI.
 
 ## Business objects
 

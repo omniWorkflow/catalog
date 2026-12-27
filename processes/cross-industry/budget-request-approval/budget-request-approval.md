@@ -15,7 +15,7 @@ tests: budget-request-approval.feature
 
 ## Purpose
 
-A department asks for budget: an incomplete request goes back to its author, finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it; an approved request becomes a budget line.
+A department asks for budget: an incomplete request goes back to its author, and lapses if it is not completed within 30 days; finance gives a recommendation, the department head decides up to 50,000 and the executive committee above it; an approved request becomes a budget line. The requester is told the outcome: approved, not supported, rejected or lapsed.
 
 ## Business objects
 
@@ -51,7 +51,9 @@ In the model ([budget-request-approval.bpmn](budget-request-approval.bpmn)), eac
 | Department head decides | `DeptHead` |
 | Executive committee decides | `Committee` |
 | Create the budget line | `Allocate` |
+| Tell the requester it is approved | `InformApproved` |
 | Tell the requester | `Inform` |
+| 30 days (request lapses incomplete) | `IncompleteLapsed` |
 
 ## Scenarios
 
@@ -60,3 +62,4 @@ In the model ([budget-request-approval.bpmn](budget-request-approval.bpmn)), eac
 - A small request, supported and approved
 - Incomplete, then large: the committee rejects it
 - Finance does not support it
+- An incomplete request the author never completes lapses and the author is told
