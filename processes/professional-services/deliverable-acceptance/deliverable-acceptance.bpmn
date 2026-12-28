@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="DeliverableAcceptance_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Deliverable Acceptance" processRef="DeliverableAcceptance" /></bpmn:collaboration>
   <bpmn:process id="DeliverableAcceptance" name="Deliverable Acceptance" isExecutable="true">
     <bpmn:documentation>A project deliverable is validated, reviewed by the client, and closed when accepted. A deliverable that fails validation is corrected, and one the client rejects is reworked; either way the project team resubmits it, and it is validated and reviewed by the client again, or the team withdraws it and the case ends as needing correction or rework.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Client" name="Client"><bpmn:flowNodeRef>Review</bpmn:flowNodeRef><bpmn:flowNodeRef>Accepted</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Validate</bpmn:flowNodeRef><bpmn:flowNodeRef>Quality</bpmn:flowNodeRef><bpmn:flowNodeRef>Close</bpmn:flowNodeRef><bpmn:flowNodeRef>AcceptedEnd</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ProjectTeam" name="ProjectTeam"><bpmn:flowNodeRef>Correct</bpmn:flowNodeRef><bpmn:flowNodeRef>Resubmit</bpmn:flowNodeRef><bpmn:flowNodeRef>Correction</bpmn:flowNodeRef><bpmn:flowNodeRef>Rework</bpmn:flowNodeRef><bpmn:flowNodeRef>ReworkResubmit</bpmn:flowNodeRef><bpmn:flowNodeRef>ReworkEnd</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Deliverable submitted"></bpmn:startEvent>
     <bpmn:serviceTask id="Validate" name="Validate deliverable" camunda:delegateExpression="project.validateDeliverable"><bpmn:documentation>The project system checks the deliverable against its quality criteria.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="quality">${output.quality}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Quality" name="Quality acceptable?" default="Flow_Quality_Correct" />
@@ -30,33 +32,39 @@
     <bpmn:sequenceFlow id="Flow_ReworkResubmit_Validate" sourceRef="ReworkResubmit" targetRef="Validate"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.resubmit == true</bpmn:conditionExpression></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_ReworkResubmit_ReworkEnd" sourceRef="ReworkResubmit" targetRef="ReworkEnd"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_DeliverableAcceptance"><bpmndi:BPMNPlane id="BPMNPlane_DeliverableAcceptance" bpmnElement="DeliverableAcceptance">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="67" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate"><dc:Bounds x="170" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Quality_di" bpmnElement="Quality" isMarkerVisible="true"><dc:Bounds x="330" y="60" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="430" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true"><dc:Bounds x="600" y="60" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="700" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="AcceptedEnd_di" bpmnElement="AcceptedEnd"><dc:Bounds x="870" y="67" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Correct_di" bpmnElement="Correct"><dc:Bounds x="300" y="200" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Resubmit_di" bpmnElement="Resubmit" isMarkerVisible="true"><dc:Bounds x="450" y="210" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Correction_di" bpmnElement="Correction"><dc:Bounds x="560" y="217" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rework_di" bpmnElement="Rework"><dc:Bounds x="570" y="200" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ReworkResubmit_di" bpmnElement="ReworkResubmit" isMarkerVisible="true"><dc:Bounds x="730" y="210" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="ReworkEnd_di" bpmnElement="ReworkEnd"><dc:Bounds x="840" y="217" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate"><di:waypoint x="116" y="85" /><di:waypoint x="170" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Validate_Quality_di" bpmnElement="Flow_Validate_Quality"><di:waypoint x="280" y="85" /><di:waypoint x="330" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Quality_Review_di" bpmnElement="Flow_Quality_Review"><di:waypoint x="380" y="85" /><di:waypoint x="430" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Quality_Correct_di" bpmnElement="Flow_Quality_Correct"><di:waypoint x="355" y="110" /><di:waypoint x="355" y="200" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Review_Accepted_di" bpmnElement="Flow_Review_Accepted"><di:waypoint x="540" y="85" /><di:waypoint x="600" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Accept_Close_di" bpmnElement="Flow_Accept_Close"><di:waypoint x="650" y="85" /><di:waypoint x="700" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Accept_Rework_di" bpmnElement="Flow_Accept_Rework"><di:waypoint x="625" y="110" /><di:waypoint x="625" y="200" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Close_AcceptedEnd_di" bpmnElement="Flow_Close_AcceptedEnd"><di:waypoint x="810" y="85" /><di:waypoint x="870" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Correct_Resubmit_di" bpmnElement="Flow_Correct_Resubmit"><di:waypoint x="410" y="235" /><di:waypoint x="450" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Resubmit_Validate_di" bpmnElement="Flow_Resubmit_Validate"><di:waypoint x="475" y="260" /><di:waypoint x="475" y="310" /><di:waypoint x="205" y="310" /><di:waypoint x="205" y="120" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Resubmit_Correction_di" bpmnElement="Flow_Resubmit_Correction"><di:waypoint x="500" y="235" /><di:waypoint x="560" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Rework_ReworkResubmit_di" bpmnElement="Flow_Rework_ReworkResubmit"><di:waypoint x="680" y="235" /><di:waypoint x="730" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ReworkResubmit_Validate_di" bpmnElement="Flow_ReworkResubmit_Validate"><di:waypoint x="755" y="260" /><di:waypoint x="755" y="340" /><di:waypoint x="185" y="340" /><di:waypoint x="185" y="120" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ReworkResubmit_ReworkEnd_di" bpmnElement="Flow_ReworkResubmit_ReworkEnd"><di:waypoint x="780" y="235" /><di:waypoint x="840" y="235" /></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DeliverableAcceptance">
+    <bpmndi:BPMNPlane id="BPMNPlane_DeliverableAcceptance" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="0" y="40" width="1260" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Client_di" bpmnElement="Lane_Client" isHorizontal="true"><dc:Bounds x="30" y="40" width="1230" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="30" y="180" width="1230" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ProjectTeam_di" bpmnElement="Lane_ProjectTeam" isHorizontal="true"><dc:Bounds x="30" y="320" width="1230" height="200" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="72" y="232" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate"><dc:Bounds x="160" y="210" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Quality_di" bpmnElement="Quality" isMarkerVisible="true"><dc:Bounds x="325" y="225" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="367.8" y="205" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="430" y="70" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Accepted_di" bpmnElement="Accepted" isMarkerVisible="true"><dc:Bounds x="775" y="85" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="755" y="55" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="870" y="210" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptedEnd_di" bpmnElement="AcceptedEnd"><dc:Bounds x="1042" y="232" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Correct_di" bpmnElement="Correct"><dc:Bounds x="430" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resubmit_di" bpmnElement="Resubmit" isMarkerVisible="true"><dc:Bounds x="595" y="365" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="575" y="349" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Correction_di" bpmnElement="Correction"><dc:Bounds x="712" y="372" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rework_di" bpmnElement="Rework"><dc:Bounds x="870" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReworkResubmit_di" bpmnElement="ReworkResubmit" isMarkerVisible="true"><dc:Bounds x="1035" y="365" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1015" y="349" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReworkEnd_di" bpmnElement="ReworkEnd"><dc:Bounds x="1162" y="372" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate"><di:waypoint x="108" y="250" /><di:waypoint x="160" y="250" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Validate_Quality_di" bpmnElement="Flow_Validate_Quality"><di:waypoint x="260" y="250" /><di:waypoint x="325" y="250" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Quality_Review_di" bpmnElement="Flow_Quality_Review"><di:waypoint x="350" y="225" /><di:waypoint x="350" y="110" /><di:waypoint x="430" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Quality_Correct_di" bpmnElement="Flow_Quality_Correct"><di:waypoint x="350" y="275" /><di:waypoint x="350" y="390" /><di:waypoint x="430" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Accepted_di" bpmnElement="Flow_Review_Accepted"><di:waypoint x="530" y="110" /><di:waypoint x="775" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accept_Close_di" bpmnElement="Flow_Accept_Close"><di:waypoint x="825" y="110" /><di:waypoint x="920" y="110" /><di:waypoint x="920" y="210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Accept_Rework_di" bpmnElement="Flow_Accept_Rework"><di:waypoint x="800" y="135" /><di:waypoint x="800" y="390" /><di:waypoint x="870" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_AcceptedEnd_di" bpmnElement="Flow_Close_AcceptedEnd"><di:waypoint x="970" y="250" /><di:waypoint x="1042" y="250" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Correct_Resubmit_di" bpmnElement="Flow_Correct_Resubmit"><di:waypoint x="530" y="390" /><di:waypoint x="595" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resubmit_Validate_di" bpmnElement="Flow_Resubmit_Validate"><di:waypoint x="620" y="415" /><di:waypoint x="620" y="455" /><di:waypoint x="210" y="455" /><di:waypoint x="210" y="290" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resubmit_Correction_di" bpmnElement="Flow_Resubmit_Correction"><di:waypoint x="645" y="390" /><di:waypoint x="712" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rework_ReworkResubmit_di" bpmnElement="Flow_Rework_ReworkResubmit"><di:waypoint x="970" y="390" /><di:waypoint x="1035" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReworkResubmit_Validate_di" bpmnElement="Flow_ReworkResubmit_Validate"><di:waypoint x="1060" y="415" /><di:waypoint x="1060" y="490" /><di:waypoint x="210" y="490" /><di:waypoint x="210" y="290" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReworkResubmit_ReworkEnd_di" bpmnElement="Flow_ReworkResubmit_ReworkEnd"><di:waypoint x="1085" y="390" /><di:waypoint x="1162" y="390" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

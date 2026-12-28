@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ProductRecall_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:signal id="Sig_Recall" name="Product recall" />
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Product Recall" processRef="ProductRecall" /></bpmn:collaboration>
   <bpmn:process id="ProductRecall" name="Product Recall" isExecutable="true"><bpmn:documentation>A defect is reported in a batch. Quality investigates while the warehouse goes on shipping; when Quality decides on a recall it throws the signal &quot;Product recall&quot; for that batch only (its matching key is the product and batch), so the shipping of that batch stops, and every unshipped order of the batch is held, whether or not the shipping had finished.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Quality" name="Quality"><bpmn:flowNodeRef>Investigate</bpmn:flowNodeRef><bpmn:flowNodeRef>Recall</bpmn:flowNodeRef><bpmn:flowNodeRef>Cleared</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Reported</bpmn:flowNodeRef><bpmn:flowNodeRef>Split</bpmn:flowNodeRef><bpmn:flowNodeRef>Announce</bpmn:flowNodeRef><bpmn:flowNodeRef>Hold</bpmn:flowNodeRef><bpmn:flowNodeRef>Held</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Warehouse" name="Warehouse"><bpmn:flowNodeRef>Recalled</bpmn:flowNodeRef><bpmn:flowNodeRef>Ship</bpmn:flowNodeRef><bpmn:flowNodeRef>Stop</bpmn:flowNodeRef><bpmn:flowNodeRef>Shipped</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Reported" name="Defect reported"><bpmn:documentation>A defect is reported in a product batch.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="product" label="Product" type="string" /><camunda:formField id="batch" label="Batch" type="string" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Reported_Split</bpmn:outgoing></bpmn:startEvent>
     <bpmn:parallelGateway id="Split"><bpmn:documentation>Quality investigates while the warehouse goes on shipping the pending orders.</bpmn:documentation><bpmn:incoming>Flow_Reported_Split</bpmn:incoming><bpmn:outgoing>Flow_Split_Investigate</bpmn:outgoing><bpmn:outgoing>Flow_Split_Ship</bpmn:outgoing></bpmn:parallelGateway>
     <bpmn:userTask id="Investigate" name="Quality investigates" camunda:candidateGroups="Quality"><bpmn:documentation>Quality tests samples of the batch and decides whether it must be recalled.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="recall" label="Recall the batch" type="boolean" /><camunda:formField id="finding" label="Finding" type="string" /></camunda:formData></bpmn:extensionElements><bpmn:incoming>Flow_Split_Investigate</bpmn:incoming><bpmn:outgoing>Flow_Investigate_Recall</bpmn:outgoing></bpmn:userTask>
@@ -26,89 +28,33 @@
     <bpmn:sequenceFlow id="Flow_Hold_Held" sourceRef="Hold" targetRef="Held"></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_ProductRecall">
-    <bpmndi:BPMNPlane id="BPMNPlane_ProductRecall" bpmnElement="ProductRecall">
-      <bpmndi:BPMNShape id="Reported_di" bpmnElement="Reported">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
-        <dc:Bounds x="200" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate">
-        <dc:Bounds x="325" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Recall_di" bpmnElement="Recall" isMarkerVisible="true">
-        <dc:Bounds x="500" y="45" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Cleared_di" bpmnElement="Cleared">
-        <dc:Bounds x="657" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Ship_di" bpmnElement="Ship">
-        <dc:Bounds x="325" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Stop_di" bpmnElement="Stop">
-        <dc:Bounds x="357" y="232" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shipped_di" bpmnElement="Shipped">
-        <dc:Bounds x="507" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Announce_di" bpmnElement="Announce">
-        <dc:Bounds x="807" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Recalled_di" bpmnElement="Recalled">
-        <dc:Bounds x="507" y="332" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold">
-        <dc:Bounds x="900" y="170" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Held_di" bpmnElement="Held">
-        <dc:Bounds x="1057" y="192" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Reported_Split_di" bpmnElement="Flow_Reported_Split">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="200" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Investigate_di" bpmnElement="Flow_Split_Investigate">
-        <di:waypoint x="250" y="70" />
-        <di:waypoint x="325" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Split_Ship_di" bpmnElement="Flow_Split_Ship">
-        <di:waypoint x="225" y="95" />
-        <di:waypoint x="225" y="210" />
-        <di:waypoint x="325" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Investigate_Recall_di" bpmnElement="Flow_Investigate_Recall">
-        <di:waypoint x="425" y="70" />
-        <di:waypoint x="500" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Recall_Cleared_di" bpmnElement="Flow_Recall_Cleared">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="657" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Recall_Announce_di" bpmnElement="Flow_Recall_Announce">
-        <di:waypoint x="550" y="70" />
-        <di:waypoint x="600" y="70" />
-        <di:waypoint x="600" y="140" />
-        <di:waypoint x="750" y="140" />
-        <di:waypoint x="750" y="210" />
-        <di:waypoint x="807" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Ship_Shipped_di" bpmnElement="Flow_Ship_Shipped">
-        <di:waypoint x="425" y="210" />
-        <di:waypoint x="507" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Stop_Recalled_di" bpmnElement="Flow_Stop_Recalled">
-        <di:waypoint x="375" y="268" />
-        <di:waypoint x="375" y="350" />
-        <di:waypoint x="507" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Announce_Hold_di" bpmnElement="Flow_Announce_Hold">
-        <di:waypoint x="843" y="210" />
-        <di:waypoint x="900" y="210" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Hold_Held_di" bpmnElement="Flow_Hold_Held">
-        <di:waypoint x="1000" y="210" />
-        <di:waypoint x="1057" y="210" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_ProductRecall" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="20" y="40" width="1180" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Quality_di" bpmnElement="Lane_Quality" isHorizontal="true"><dc:Bounds x="50" y="40" width="1150" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="160" width="1150" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Warehouse_di" bpmnElement="Lane_Warehouse" isHorizontal="true"><dc:Bounds x="50" y="280" width="1150" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reported_di" bpmnElement="Reported"><dc:Bounds x="122" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="95" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split"><dc:Bounds x="275" y="195" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Investigate_di" bpmnElement="Investigate"><dc:Bounds x="410" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recall_di" bpmnElement="Recall" isMarkerVisible="true"><dc:Bounds x="595" y="75" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="649" y="47" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Announce_di" bpmnElement="Announce"><dc:Bounds x="762" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="735" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recalled_di" bpmnElement="Recalled"><dc:Bounds x="602" y="442" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="575" y="483" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cleared_di" bpmnElement="Cleared"><dc:Bounds x="762" y="82" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="735" y="123" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ship_di" bpmnElement="Ship"><dc:Bounds x="410" y="300" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stop_di" bpmnElement="Stop"><dc:Bounds x="442" y="362" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="482" y="398" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold"><dc:Bounds x="890" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shipped_di" bpmnElement="Shipped"><dc:Bounds x="602" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="575" y="363" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Held_di" bpmnElement="Held"><dc:Bounds x="1082" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Reported_Split_di" bpmnElement="Flow_Reported_Split"><di:waypoint x="158" y="220" /><di:waypoint x="275" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Investigate_di" bpmnElement="Flow_Split_Investigate"><di:waypoint x="300" y="195" /><di:waypoint x="300" y="100" /><di:waypoint x="410" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Split_Ship_di" bpmnElement="Flow_Split_Ship"><di:waypoint x="300" y="245" /><di:waypoint x="300" y="340" /><di:waypoint x="410" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Investigate_Recall_di" bpmnElement="Flow_Investigate_Recall"><di:waypoint x="510" y="100" /><di:waypoint x="595" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Recall_Cleared_di" bpmnElement="Flow_Recall_Cleared"><di:waypoint x="645" y="100" /><di:waypoint x="762" y="100" /><bpmndi:BPMNLabel><dc:Bounds x="651" y="83" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Recall_Announce_di" bpmnElement="Flow_Recall_Announce"><di:waypoint x="620" y="125" /><di:waypoint x="620" y="220" /><di:waypoint x="762" y="220" /><bpmndi:BPMNLabel><dc:Bounds x="624" y="129" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Announce_Hold_di" bpmnElement="Flow_Announce_Hold"><di:waypoint x="798" y="220" /><di:waypoint x="890" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ship_Shipped_di" bpmnElement="Flow_Ship_Shipped"><di:waypoint x="510" y="340" /><di:waypoint x="602" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Stop_Recalled_di" bpmnElement="Flow_Stop_Recalled"><di:waypoint x="460" y="398" /><di:waypoint x="460" y="460" /><di:waypoint x="602" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hold_Held_di" bpmnElement="Flow_Hold_Held"><di:waypoint x="990" y="220" /><di:waypoint x="1082" y="220" /></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

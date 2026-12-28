@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="LicenseRenewal_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="License Renewal" processRef="LicenseRenewal" /></bpmn:collaboration>
   <bpmn:process id="LicenseRenewal" name="License Renewal" isExecutable="true">
     <bpmn:documentation>A license renewal checks eligibility, routes eligible renewals for review, and issues an approved renewal; an ineligible or rejected renewal is closed and the holder told.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_LicensingOfficer" name="LicensingOfficer"><bpmn:flowNodeRef>Review</bpmn:flowNodeRef><bpmn:flowNodeRef>Decision</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Eligibility</bpmn:flowNodeRef><bpmn:flowNodeRef>Eligible</bpmn:flowNodeRef><bpmn:flowNodeRef>Issue</bpmn:flowNodeRef><bpmn:flowNodeRef>Renewed</bpmn:flowNodeRef><bpmn:flowNodeRef>TellRejected</bpmn:flowNodeRef><bpmn:flowNodeRef>TellIneligible</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef><bpmn:flowNodeRef>Ineligible</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Renewal requested"></bpmn:startEvent>
     <bpmn:serviceTask id="Eligibility" name="Validate renewal eligibility" camunda:delegateExpression="government.validateRenewal"><bpmn:documentation>Checks the licence holder is eligible to renew.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="eligible">${output.eligible}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Eligible" name="Eligible for renewal?" default="Flow_Eligible_Ineligible" />
@@ -24,23 +26,32 @@
     <bpmn:sequenceFlow id="Flow_TellRejected_Rejected" sourceRef="TellRejected" targetRef="Rejected"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Issue_Renewed" sourceRef="Issue" targetRef="Renewed"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_LicenseRenewal"><bpmndi:BPMNPlane id="BPMNPlane_LicenseRenewal" bpmnElement="LicenseRenewal">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Eligibility_di" bpmnElement="Eligibility"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Eligible_di" bpmnElement="Eligible" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="760" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Issue_di" bpmnElement="Issue"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Renewed_di" bpmnElement="Renewed"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1100" y="217" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Ineligible_di" bpmnElement="Ineligible"><dc:Bounds x="760" y="347" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_Eligibility_di" bpmnElement="Flow_Start_Eligibility"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Eligibility_Eligible_di" bpmnElement="Flow_Eligibility_Eligible"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Eligible_Review_di" bpmnElement="Flow_Eligible_Review"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Eligible_Ineligible_di" bpmnElement="Flow_Eligible_Ineligible"><di:waypoint x="445" y="100" /><di:waypoint x="445" y="365" /><di:waypoint x="590" y="365" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Review_Decision_di" bpmnElement="Flow_Review_Decision"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decision_Issue_di" bpmnElement="Flow_Decision_Issue"><di:waypoint x="810" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decision_Rejected_di" bpmnElement="Flow_Decision_Rejected"><di:waypoint x="785" y="100" /><di:waypoint x="785" y="235" /><di:waypoint x="930" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Issue_Renewed_di" bpmnElement="Flow_Issue_Renewed"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-  <bpmndi:BPMNShape id="TellRejected_di" bpmnElement="TellRejected"><dc:Bounds x="930" y="200" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNShape id="TellIneligible_di" bpmnElement="TellIneligible"><dc:Bounds x="590" y="330" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNEdge id="Flow_TellRejected_Rejected_di" bpmnElement="Flow_TellRejected_Rejected"><di:waypoint x="1040" y="235" /><di:waypoint x="1100" y="235" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_TellIneligible_Ineligible_di" bpmnElement="Flow_TellIneligible_Ineligible"><di:waypoint x="700" y="365" /><di:waypoint x="760" y="365" /></bpmndi:BPMNEdge></bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_LicenseRenewal">
+    <bpmndi:BPMNPlane id="BPMNPlane_LicenseRenewal" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="20" y="40" width="1180" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_LicensingOfficer_di" bpmnElement="Lane_LicensingOfficer" isHorizontal="true"><dc:Bounds x="50" y="40" width="1150" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="160" width="1150" height="360" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="95" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Eligibility_di" bpmnElement="Eligibility"><dc:Bounds x="250" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Eligible_di" bpmnElement="Eligible" isMarkerVisible="true"><dc:Bounds x="435" y="195" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="489" y="167" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="570" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="755" y="75" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="809" y="47" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Issue_di" bpmnElement="Issue"><dc:Bounds x="890" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Renewed_di" bpmnElement="Renewed"><dc:Bounds x="1082" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellRejected_di" bpmnElement="TellRejected"><dc:Bounds x="890" y="300" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellIneligible_di" bpmnElement="TellIneligible"><dc:Bounds x="570" y="420" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1082" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="363" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ineligible_di" bpmnElement="Ineligible"><dc:Bounds x="762" y="442" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="735" y="483" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Eligibility_di" bpmnElement="Flow_Start_Eligibility"><di:waypoint x="158" y="220" /><di:waypoint x="250" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Eligibility_Eligible_di" bpmnElement="Flow_Eligibility_Eligible"><di:waypoint x="350" y="220" /><di:waypoint x="435" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Eligible_Review_di" bpmnElement="Flow_Eligible_Review"><di:waypoint x="460" y="195" /><di:waypoint x="460" y="100" /><di:waypoint x="570" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Eligible_Ineligible_di" bpmnElement="Flow_Eligible_Ineligible"><di:waypoint x="460" y="245" /><di:waypoint x="460" y="460" /><di:waypoint x="570" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellIneligible_Ineligible_di" bpmnElement="Flow_TellIneligible_Ineligible"><di:waypoint x="670" y="460" /><di:waypoint x="762" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Decision_di" bpmnElement="Flow_Review_Decision"><di:waypoint x="670" y="100" /><di:waypoint x="755" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Issue_di" bpmnElement="Flow_Decision_Issue"><di:waypoint x="805" y="100" /><di:waypoint x="848" y="100" /><di:waypoint x="848" y="220" /><di:waypoint x="890" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Rejected_di" bpmnElement="Flow_Decision_Rejected"><di:waypoint x="780" y="125" /><di:waypoint x="780" y="340" /><di:waypoint x="890" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellRejected_Rejected_di" bpmnElement="Flow_TellRejected_Rejected"><di:waypoint x="990" y="340" /><di:waypoint x="1082" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Issue_Renewed_di" bpmnElement="Flow_Issue_Renewed"><di:waypoint x="990" y="220" /><di:waypoint x="1082" y="220" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

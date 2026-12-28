@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Design_definitions" targetNamespace="https://omniworkflow.com/library">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Design" processRef="Design" /></bpmn:collaboration>
   <bpmn:process id="Design" name="Design" isExecutable="true">
     <bpmn:documentation>Controlled engineering design: validate the requirements baseline, develop a versioned artifact, review and revise as needed, verify independent release controls, and publish only an explicitly approved revision. A rejected design is reported to the requester and designer with the findings; a release that is blocked or not confirmed is reported to the design owner, who reconciles it. Service implementations and authority checks are supplied by the host.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Requester" name="Requester"><bpmn:flowNodeRef>Clarify</bpmn:flowNodeRef><bpmn:flowNodeRef>Clarified</bpmn:flowNodeRef><bpmn:flowNodeRef>Withdrawn</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Designer" name="Designer"><bpmn:flowNodeRef>Develop</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Requirements</bpmn:flowNodeRef><bpmn:flowNodeRef>Complete</bpmn:flowNodeRef><bpmn:flowNodeRef>ResetReview</bpmn:flowNodeRef><bpmn:flowNodeRef>ArtifactValid</bpmn:flowNodeRef><bpmn:flowNodeRef>NotifyRejection</bpmn:flowNodeRef><bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef><bpmn:flowNodeRef>VerifyRelease</bpmn:flowNodeRef><bpmn:flowNodeRef>Authorized</bpmn:flowNodeRef><bpmn:flowNodeRef>Publish</bpmn:flowNodeRef><bpmn:flowNodeRef>Published</bpmn:flowNodeRef><bpmn:flowNodeRef>Designed</bpmn:flowNodeRef><bpmn:flowNodeRef>ReportHold</bpmn:flowNodeRef><bpmn:flowNodeRef>Hold</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_EngineeringLead" name="EngineeringLead"><bpmn:flowNodeRef>Review</bpmn:flowNodeRef><bpmn:flowNodeRef>ReviewOutcome</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Design requested"><bpmn:documentation>Requester identifies a project, scope and requirements baseline.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="project" label="Project ID" type="string"/><camunda:formField id="scope" label="Design scope" type="string"/><camunda:formField id="requirementsRef" label="Requirements baseline ID" type="string"/></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Requirements" name="Validate baseline" camunda:delegateExpression="engineering.checkRequirements"><bpmn:documentation>Host validates the referenced baseline belongs to the project, is approved, and covers the requested scope; returns complete only when all checks pass.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="project">${data.project}</camunda:inputParameter><camunda:inputParameter name="scope">${data.scope}</camunda:inputParameter><camunda:inputParameter name="requirementsRef">${data.requirementsRef}</camunda:inputParameter><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Requirements valid?" default="F_Complete_Clarify"><bpmn:documentation>Proceed only with explicit validation and a nonempty project, scope and baseline reference.</bpmn:documentation></bpmn:exclusiveGateway>
@@ -47,50 +49,57 @@
     <bpmn:sequenceFlow id="F_NotifyRejection_Rejected" sourceRef="NotifyRejection" targetRef="Rejected"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="F_ReportHold_Hold" sourceRef="ReportHold" targetRef="Hold"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_Design"><bpmndi:BPMNPlane id="BPMNPlane_Design" bpmnElement="Design">
-    <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="60" y="160" width="36" height="36"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Requirements_di" bpmnElement="Requirements"><dc:Bounds x="180" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="350" y="160" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Clarify_di" bpmnElement="Clarify"><dc:Bounds x="350" y="330" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Clarified_di" bpmnElement="Clarified" isMarkerVisible="true"><dc:Bounds x="180" y="330" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Withdrawn_di" bpmnElement="Withdrawn"><dc:Bounds x="60" y="330" width="36" height="36"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Develop_di" bpmnElement="Develop"><dc:Bounds x="500" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="ResetReview_di" bpmnElement="ResetReview"><dc:Bounds x="665" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="ArtifactValid_di" bpmnElement="ArtifactValid" isMarkerVisible="true"><dc:Bounds x="830" y="160" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="970" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="ReviewOutcome_di" bpmnElement="ReviewOutcome" isMarkerVisible="true"><dc:Bounds x="1140" y="160" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="NotifyRejection_di" bpmnElement="NotifyRejection"><dc:Bounds x="1230" y="10" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1400" y="28" width="36" height="36"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="VerifyRelease_di" bpmnElement="VerifyRelease"><dc:Bounds x="1290" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="1460" y="160" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish"><dc:Bounds x="1600" y="160" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Published_di" bpmnElement="Published" isMarkerVisible="true"><dc:Bounds x="1760" y="160" width="50" height="50"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Designed_di" bpmnElement="Designed"><dc:Bounds x="1900" y="160" width="36" height="36"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="ReportHold_di" bpmnElement="ReportHold"><dc:Bounds x="1418" y="340" width="120" height="72"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold"><dc:Bounds x="1600" y="358" width="36" height="36"/></bpmndi:BPMNShape>
-    <bpmndi:BPMNEdge id="F_Start_Requirements_di" bpmnElement="F_Start_Requirements"><di:waypoint x="96" y="178"/><di:waypoint x="180" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Requirements_Complete_di" bpmnElement="F_Requirements_Complete"><di:waypoint x="300" y="196"/><di:waypoint x="350" y="185"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Complete_Develop_di" bpmnElement="F_Complete_Develop"><di:waypoint x="400" y="185"/><di:waypoint x="500" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Complete_Clarify_di" bpmnElement="F_Complete_Clarify"><di:waypoint x="375" y="210"/><di:waypoint x="410" y="330"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Clarify_Clarified_di" bpmnElement="F_Clarify_Clarified"><di:waypoint x="350" y="366"/><di:waypoint x="230" y="355"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Clarified_Requirements_di" bpmnElement="F_Clarified_Requirements"><di:waypoint x="205" y="330"/><di:waypoint x="205" y="257"/><di:waypoint x="240" y="257"/><di:waypoint x="240" y="232"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Clarified_Withdrawn_di" bpmnElement="F_Clarified_Withdrawn"><di:waypoint x="180" y="355"/><di:waypoint x="96" y="348"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Develop_ResetReview_di" bpmnElement="F_Develop_ResetReview"><di:waypoint x="620" y="196"/><di:waypoint x="665" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ResetReview_ArtifactValid_di" bpmnElement="F_ResetReview_ArtifactValid"><di:waypoint x="785" y="196"/><di:waypoint x="830" y="185"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ArtifactValid_Review_di" bpmnElement="F_ArtifactValid_Review"><di:waypoint x="880" y="185"/><di:waypoint x="970" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ArtifactValid_Develop_di" bpmnElement="F_ArtifactValid_Develop"><di:waypoint x="855" y="210"/><di:waypoint x="855" y="270"/><di:waypoint x="560" y="270"/><di:waypoint x="560" y="232"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Review_ReviewOutcome_di" bpmnElement="F_Review_ReviewOutcome"><di:waypoint x="1090" y="196"/><di:waypoint x="1140" y="185"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ReviewOutcome_VerifyRelease_di" bpmnElement="F_ReviewOutcome_VerifyRelease"><di:waypoint x="1190" y="185"/><di:waypoint x="1290" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ReviewOutcome_Develop_di" bpmnElement="F_ReviewOutcome_Develop"><di:waypoint x="1165" y="210"/><di:waypoint x="1165" y="300"/><di:waypoint x="560" y="300"/><di:waypoint x="560" y="232"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ReviewOutcome_Rejected_di" bpmnElement="F_ReviewOutcome_Rejected"><di:waypoint x="1165" y="160"/><di:waypoint x="1165" y="46"/><di:waypoint x="1230" y="46"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_NotifyRejection_Rejected_di" bpmnElement="F_NotifyRejection_Rejected"><di:waypoint x="1350" y="46"/><di:waypoint x="1400" y="46"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ReviewOutcome_Hold_di" bpmnElement="F_ReviewOutcome_Hold"><di:waypoint x="1165" y="210"/><di:waypoint x="1165" y="376"/><di:waypoint x="1418" y="376"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_VerifyRelease_Authorized_di" bpmnElement="F_VerifyRelease_Authorized"><di:waypoint x="1410" y="196"/><di:waypoint x="1460" y="185"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Authorized_Publish_di" bpmnElement="F_Authorized_Publish"><di:waypoint x="1510" y="185"/><di:waypoint x="1600" y="196"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Authorized_Hold_di" bpmnElement="F_Authorized_Hold"><di:waypoint x="1485" y="210"/><di:waypoint x="1485" y="340"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Publish_Published_di" bpmnElement="F_Publish_Published"><di:waypoint x="1720" y="196"/><di:waypoint x="1760" y="185"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Published_Designed_di" bpmnElement="F_Published_Designed"><di:waypoint x="1810" y="185"/><di:waypoint x="1900" y="178"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_Published_Hold_di" bpmnElement="F_Published_Hold"><di:waypoint x="1785" y="210"/><di:waypoint x="1785" y="440"/><di:waypoint x="1478" y="440"/><di:waypoint x="1478" y="412"/></bpmndi:BPMNEdge>
-    <bpmndi:BPMNEdge id="F_ReportHold_Hold_di" bpmnElement="F_ReportHold_Hold"><di:waypoint x="1538" y="376"/><di:waypoint x="1600" y="376"/></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Design">
+    <bpmndi:BPMNPlane id="BPMNPlane_Design" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="0" y="40" width="2020" height="720" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Requester_di" bpmnElement="Lane_Requester" isHorizontal="true"><dc:Bounds x="30" y="40" width="1990" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Designer_di" bpmnElement="Lane_Designer" isHorizontal="true"><dc:Bounds x="30" y="180" width="1990" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="30" y="320" width="1990" height="260" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_EngineeringLead_di" bpmnElement="Lane_EngineeringLead" isHorizontal="true"><dc:Bounds x="30" y="580" width="1990" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="72" y="372" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Requirements_di" bpmnElement="Requirements"><dc:Bounds x="160" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="325" y="365" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clarify_di" bpmnElement="Clarify"><dc:Bounds x="430" y="70" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clarified_di" bpmnElement="Clarified" isMarkerVisible="true"><dc:Bounds x="595" y="85" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Withdrawn_di" bpmnElement="Withdrawn"><dc:Bounds x="722" y="92" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Develop_di" bpmnElement="Develop"><dc:Bounds x="470" y="210" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ResetReview_di" bpmnElement="ResetReview"><dc:Bounds x="630" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ArtifactValid_di" bpmnElement="ArtifactValid" isMarkerVisible="true"><dc:Bounds x="795" y="365" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="837.8" y="345" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="900" y="610" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewOutcome_di" bpmnElement="ReviewOutcome" isMarkerVisible="true"><dc:Bounds x="1065" y="625" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="989" y="618" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotifyRejection_di" bpmnElement="NotifyRejection"><dc:Bounds x="1040" y="470" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"><dc:Bounds x="1212" y="492" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="VerifyRelease_di" bpmnElement="VerifyRelease"><dc:Bounds x="1300" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="1465" y="365" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1445" y="349" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish"><dc:Bounds x="1570" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Published_di" bpmnElement="Published" isMarkerVisible="true"><dc:Bounds x="1735" y="365" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1715" y="335" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Designed_di" bpmnElement="Designed"><dc:Bounds x="1882" y="372" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReportHold_di" bpmnElement="ReportHold"><dc:Bounds x="1570" y="470" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Hold_di" bpmnElement="Hold"><dc:Bounds x="1742" y="492" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Start_Requirements_di" bpmnElement="F_Start_Requirements"><di:waypoint x="108" y="390" /><di:waypoint x="160" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Requirements_Complete_di" bpmnElement="F_Requirements_Complete"><di:waypoint x="260" y="390" /><di:waypoint x="325" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Complete_Develop_di" bpmnElement="F_Complete_Develop"><di:waypoint x="375" y="390" /><di:waypoint x="495" y="390" /><di:waypoint x="495" y="290" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Complete_Clarify_di" bpmnElement="F_Complete_Clarify"><di:waypoint x="350" y="365" /><di:waypoint x="350" y="110" /><di:waypoint x="430" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Clarify_Clarified_di" bpmnElement="F_Clarify_Clarified"><di:waypoint x="530" y="110" /><di:waypoint x="595" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Clarified_Requirements_di" bpmnElement="F_Clarified_Requirements"><di:waypoint x="620" y="85" /><di:waypoint x="620" y="55" /><di:waypoint x="210" y="55" /><di:waypoint x="210" y="350" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Clarified_Withdrawn_di" bpmnElement="F_Clarified_Withdrawn"><di:waypoint x="645" y="110" /><di:waypoint x="722" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Develop_ResetReview_di" bpmnElement="F_Develop_ResetReview"><di:waypoint x="570" y="250" /><di:waypoint x="680" y="250" /><di:waypoint x="680" y="350" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ResetReview_ArtifactValid_di" bpmnElement="F_ResetReview_ArtifactValid"><di:waypoint x="730" y="390" /><di:waypoint x="795" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ArtifactValid_Review_di" bpmnElement="F_ArtifactValid_Review"><di:waypoint x="820" y="415" /><di:waypoint x="820" y="650" /><di:waypoint x="900" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ArtifactValid_Develop_di" bpmnElement="F_ArtifactValid_Develop"><di:waypoint x="820" y="365" /><di:waypoint x="820" y="195" /><di:waypoint x="520" y="195" /><di:waypoint x="520" y="210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Review_ReviewOutcome_di" bpmnElement="F_Review_ReviewOutcome"><di:waypoint x="1000" y="650" /><di:waypoint x="1065" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReviewOutcome_VerifyRelease_di" bpmnElement="F_ReviewOutcome_VerifyRelease"><di:waypoint x="1115" y="650" /><di:waypoint x="1350" y="650" /><di:waypoint x="1350" y="430" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReviewOutcome_Develop_di" bpmnElement="F_ReviewOutcome_Develop"><di:waypoint x="1090" y="675" /><di:waypoint x="1090" y="715" /><di:waypoint x="545" y="715" /><di:waypoint x="545" y="290" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReviewOutcome_Rejected_di" bpmnElement="F_ReviewOutcome_Rejected"><di:waypoint x="1090" y="625" /><di:waypoint x="1090" y="550" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReviewOutcome_Hold_di" bpmnElement="F_ReviewOutcome_Hold"><di:waypoint x="1102.5" y="662.5" /><di:waypoint x="1102.5" y="740" /><di:waypoint x="1620" y="740" /><di:waypoint x="1620" y="550" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_VerifyRelease_Authorized_di" bpmnElement="F_VerifyRelease_Authorized"><di:waypoint x="1400" y="390" /><di:waypoint x="1465" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Authorized_Publish_di" bpmnElement="F_Authorized_Publish"><di:waypoint x="1515" y="390" /><di:waypoint x="1570" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Authorized_Hold_di" bpmnElement="F_Authorized_Hold"><di:waypoint x="1490" y="415" /><di:waypoint x="1490" y="510" /><di:waypoint x="1570" y="510" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Publish_Published_di" bpmnElement="F_Publish_Published"><di:waypoint x="1670" y="390" /><di:waypoint x="1735" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Published_Designed_di" bpmnElement="F_Published_Designed"><di:waypoint x="1785" y="390" /><di:waypoint x="1882" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Published_Hold_di" bpmnElement="F_Published_Hold"><di:waypoint x="1760" y="415" /><di:waypoint x="1760" y="450" /><di:waypoint x="1620" y="450" /><di:waypoint x="1620" y="470" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_NotifyRejection_Rejected_di" bpmnElement="F_NotifyRejection_Rejected"><di:waypoint x="1140" y="510" /><di:waypoint x="1212" y="510" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReportHold_Hold_di" bpmnElement="F_ReportHold_Hold"><di:waypoint x="1670" y="510" /><di:waypoint x="1742" y="510" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

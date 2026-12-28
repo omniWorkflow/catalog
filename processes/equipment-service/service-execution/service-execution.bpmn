@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="ServiceExecution_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Service Execution" processRef="ServiceExecution" /></bpmn:collaboration>
   <bpmn:process id="ServiceExecution" name="Service Execution" isExecutable="true">
     <bpmn:documentation>A technician checks in, authorization is verified, the service is performed and captured, and the work order is closed; unauthorized work is stopped and the technician told.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_Technician" name="Technician"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>CheckIn</bpmn:flowNodeRef><bpmn:flowNodeRef>Perform</bpmn:flowNodeRef><bpmn:flowNodeRef>Capture</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Authorize</bpmn:flowNodeRef><bpmn:flowNodeRef>Authorized</bpmn:flowNodeRef><bpmn:flowNodeRef>Close</bpmn:flowNodeRef><bpmn:flowNodeRef>Completed</bpmn:flowNodeRef><bpmn:flowNodeRef>TellStopped</bpmn:flowNodeRef><bpmn:flowNodeRef>Stopped</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Work order assigned"><bpmn:extensionElements><camunda:formData><camunda:formField id="workOrder" label="Work order" type="string" /><camunda:formField id="technician" label="Technician" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:userTask id="CheckIn" name="Check in at site" camunda:candidateGroups="Technician"><bpmn:documentation>The technician checks in on arriving at the site.</bpmn:documentation></bpmn:userTask>
     <bpmn:serviceTask id="Authorize" name="Authorize work" camunda:delegateExpression="field.authorizeWork"><bpmn:documentation>The field service system checks the work on the work order is authorized before anything is done.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="workOrder">${data.workOrder}</camunda:inputParameter><camunda:outputParameter name="authorized">${output.authorized}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
@@ -22,25 +24,30 @@
     <bpmn:sequenceFlow id="Flow_Capture_Close" sourceRef="Capture" targetRef="Close"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Close_Completed" sourceRef="Close" targetRef="Completed"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_ServiceExecution"><bpmndi:BPMNPlane id="BPMNPlane_ServiceExecution" bpmnElement="ServiceExecution">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CheckIn_di" bpmnElement="CheckIn"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Authorize_di" bpmnElement="Authorize"><dc:Bounds x="420" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="590" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Perform_di" bpmnElement="Perform"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Capture_di" bpmnElement="Capture"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1100" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Completed_di" bpmnElement="Completed"><dc:Bounds x="1270" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TellStopped_di" bpmnElement="TellStopped"><dc:Bounds x="560" y="200" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Stopped_di" bpmnElement="Stopped"><dc:Bounds x="760" y="217" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_CheckIn_di" bpmnElement="Flow_Start_CheckIn"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CheckIn_Authorize_di" bpmnElement="Flow_CheckIn_Authorize"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Authorize_Authorized_di" bpmnElement="Flow_Authorize_Authorized"><di:waypoint x="530" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Authorized_Perform_di" bpmnElement="Flow_Authorized_Perform"><di:waypoint x="640" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Authorized_TellStopped_di" bpmnElement="Flow_Authorized_TellStopped"><di:waypoint x="615" y="100" /><di:waypoint x="615" y="200" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_TellStopped_Stopped_di" bpmnElement="Flow_TellStopped_Stopped"><di:waypoint x="670" y="235" /><di:waypoint x="760" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Perform_Capture_di" bpmnElement="Flow_Perform_Capture"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Capture_Close_di" bpmnElement="Flow_Capture_Close"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Close_Completed_di" bpmnElement="Flow_Close_Completed"><di:waypoint x="1210" y="85" /><di:waypoint x="1270" y="85" /></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ServiceExecution">
+    <bpmndi:BPMNPlane id="BPMNPlane_ServiceExecution" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="20" y="40" width="1340" height="360" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Technician_di" bpmnElement="Lane_Technician" isHorizontal="true"><dc:Bounds x="50" y="40" width="1310" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="160" width="1310" height="240" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="82" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="95" y="123" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckIn_di" bpmnElement="CheckIn"><dc:Bounds x="250" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorize_di" bpmnElement="Authorize"><dc:Bounds x="410" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Authorized_di" bpmnElement="Authorized" isMarkerVisible="true"><dc:Bounds x="595" y="195" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="649" y="167" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Perform_di" bpmnElement="Perform"><dc:Bounds x="730" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Capture_di" bpmnElement="Capture"><dc:Bounds x="890" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1050" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Completed_di" bpmnElement="Completed"><dc:Bounds x="1242" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1215" y="243" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellStopped_di" bpmnElement="TellStopped"><dc:Bounds x="730" y="300" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stopped_di" bpmnElement="Stopped"><dc:Bounds x="922" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="895" y="363" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_CheckIn_di" bpmnElement="Flow_Start_CheckIn"><di:waypoint x="158" y="100" /><di:waypoint x="250" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CheckIn_Authorize_di" bpmnElement="Flow_CheckIn_Authorize"><di:waypoint x="350" y="100" /><di:waypoint x="380" y="100" /><di:waypoint x="380" y="220" /><di:waypoint x="410" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorize_Authorized_di" bpmnElement="Flow_Authorize_Authorized"><di:waypoint x="510" y="220" /><di:waypoint x="595" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_Perform_di" bpmnElement="Flow_Authorized_Perform"><di:waypoint x="620" y="195" /><di:waypoint x="620" y="100" /><di:waypoint x="730" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Authorized_TellStopped_di" bpmnElement="Flow_Authorized_TellStopped"><di:waypoint x="620" y="245" /><di:waypoint x="620" y="340" /><di:waypoint x="730" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellStopped_Stopped_di" bpmnElement="Flow_TellStopped_Stopped"><di:waypoint x="830" y="340" /><di:waypoint x="922" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Perform_Capture_di" bpmnElement="Flow_Perform_Capture"><di:waypoint x="830" y="100" /><di:waypoint x="890" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Capture_Close_di" bpmnElement="Flow_Capture_Close"><di:waypoint x="990" y="100" /><di:waypoint x="1020" y="100" /><di:waypoint x="1020" y="220" /><di:waypoint x="1050" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Completed_di" bpmnElement="Flow_Close_Completed"><di:waypoint x="1150" y="220" /><di:waypoint x="1242" y="220" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

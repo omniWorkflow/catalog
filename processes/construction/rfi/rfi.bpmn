@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="RFI_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="RFI" processRef="RFI" /></bpmn:collaboration>
   <bpmn:process id="RFI" name="RFI" isExecutable="true">
     <bpmn:documentation>A construction request for information is checked for completeness, drafted and approved when complete, or returned to the requester for clarification; a clarified request is submitted again as a new RFI.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_ProjectEngineer" name="ProjectEngineer"><bpmn:flowNodeRef>Draft</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ProjectManager" name="ProjectManager"><bpmn:flowNodeRef>Approve</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Complete</bpmn:flowNodeRef><bpmn:flowNodeRef>Clarify</bpmn:flowNodeRef><bpmn:flowNodeRef>Waiting</bpmn:flowNodeRef><bpmn:flowNodeRef>Publish</bpmn:flowNodeRef><bpmn:flowNodeRef>Answered</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="RFI submitted"></bpmn:startEvent>
     <bpmn:serviceTask id="Check" name="Check RFI completeness" camunda:delegateExpression="construction.checkRfi"><bpmn:documentation>Checks the request for information is complete.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="RFI complete?" default="Flow_Complete_Clarify" />
@@ -20,23 +22,29 @@
     <bpmn:sequenceFlow id="Flow_Publish_Answered" sourceRef="Publish" targetRef="Answered"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Clarify_Waiting" sourceRef="Clarify" targetRef="Waiting"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_RFI"><bpmndi:BPMNPlane id="BPMNPlane_RFI" bpmnElement="RFI">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Draft_di" bpmnElement="Draft"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Clarify_di" bpmnElement="Clarify"><dc:Bounds x="1270" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Waiting_di" bpmnElement="Waiting"><dc:Bounds x="80" y="220" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_Check_di" bpmnElement="Flow_Start_Check"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Check_Complete_di" bpmnElement="Flow_Check_Complete"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Complete_Draft_di" bpmnElement="Flow_Complete_Draft"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Complete_Clarify_di" bpmnElement="Flow_Complete_Clarify"><di:waypoint x="470" y="85" /><di:waypoint x="1270" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Draft_Approve_di" bpmnElement="Flow_Draft_Approve"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Approve_Publish_di" bpmnElement="Flow_Approve_Publish"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Publish_Answered_di" bpmnElement="Flow_Publish_Answered"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Clarify_Waiting_di" bpmnElement="Flow_Clarify_Waiting"><di:waypoint x="1380" y="85" /><di:waypoint x="80" y="255" /></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_RFI">
+    <bpmndi:BPMNPlane id="BPMNPlane_RFI" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="100" y="40" width="1058" height="480" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ProjectEngineer_di" bpmnElement="Lane_ProjectEngineer" isHorizontal="true"><dc:Bounds x="130" y="40" width="1028" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ProjectManager_di" bpmnElement="Lane_ProjectManager" isHorizontal="true"><dc:Bounds x="130" y="200" width="1028" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="130" y="360" width="1028" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="182" y="422" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="155" y="463" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Check_di" bpmnElement="Check"><dc:Bounds x="280" y="400" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="455" y="415" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="435" y="470" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Clarify_di" bpmnElement="Clarify"><dc:Bounds x="580" y="400" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Waiting_di" bpmnElement="Waiting"><dc:Bounds x="762" y="422" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="735" y="463" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Draft_di" bpmnElement="Draft"><dc:Bounds x="550" y="80" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve"><dc:Bounds x="700" y="240" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish"><dc:Bounds x="880" y="400" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Answered_di" bpmnElement="Answered"><dc:Bounds x="1062" y="422" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1035" y="463" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Check_di" bpmnElement="Flow_Start_Check"><di:waypoint x="218" y="440" /><di:waypoint x="280" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Check_Complete_di" bpmnElement="Flow_Check_Complete"><di:waypoint x="380" y="440" /><di:waypoint x="455" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_Draft_di" bpmnElement="Flow_Complete_Draft"><di:waypoint x="480" y="415" /><di:waypoint x="480" y="120" /><di:waypoint x="550" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_Clarify_di" bpmnElement="Flow_Complete_Clarify"><di:waypoint x="505" y="440" /><di:waypoint x="580" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Draft_Approve_di" bpmnElement="Flow_Draft_Approve"><di:waypoint x="650" y="120" /><di:waypoint x="750" y="120" /><di:waypoint x="750" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approve_Publish_di" bpmnElement="Flow_Approve_Publish"><di:waypoint x="800" y="280" /><di:waypoint x="930" y="280" /><di:waypoint x="930" y="400" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Publish_Answered_di" bpmnElement="Flow_Publish_Answered"><di:waypoint x="980" y="440" /><di:waypoint x="1062" y="440" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Clarify_Waiting_di" bpmnElement="Flow_Clarify_Waiting"><di:waypoint x="680" y="440" /><di:waypoint x="762" y="440" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="EmergencyResponse_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Emergency Response" processRef="EmergencyResponse" /></bpmn:collaboration>
   <bpmn:process id="EmergencyResponse" name="Emergency Response" isExecutable="true">
     <bpmn:documentation>An emergency is classified, critical incidents (and any the classification cannot decide) page the on-call team and coordinate recovery, while noncritical incidents follow standard support routing.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_IncidentCommander" name="IncidentCommander"><bpmn:flowNodeRef>Coordinate</bpmn:flowNodeRef><bpmn:flowNodeRef>Recover</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Classify</bpmn:flowNodeRef><bpmn:flowNodeRef>Critical</bpmn:flowNodeRef><bpmn:flowNodeRef>Page</bpmn:flowNodeRef><bpmn:flowNodeRef>Close</bpmn:flowNodeRef><bpmn:flowNodeRef>Resolved</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_ServiceDesk" name="ServiceDesk"><bpmn:flowNodeRef>Standard</bpmn:flowNodeRef><bpmn:flowNodeRef>Routed</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Incident reported"><bpmn:extensionElements><camunda:formData><camunda:formField id="incidentId" label="Incident" type="string" /><camunda:formField id="site" label="Site" type="string" /><camunda:formField id="description" label="What happened" type="string" /></camunda:formData></bpmn:extensionElements></bpmn:startEvent>
     <bpmn:serviceTask id="Classify" name="Classify incident" camunda:delegateExpression="field.classifyIncident"><bpmn:documentation>Assesses the reported incident and says whether it is critical; an incident it cannot classify is handled as critical.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:inputParameter name="incidentId">${data.incidentId}</camunda:inputParameter><camunda:inputParameter name="site">${data.site}</camunda:inputParameter><camunda:inputParameter name="description">${data.description}</camunda:inputParameter><camunda:outputParameter name="critical">${output.critical}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Critical" name="Critical incident?" default="Flow_Critical_Page" />
@@ -22,25 +24,31 @@
     <bpmn:sequenceFlow id="Flow_Close_Resolved" sourceRef="Close" targetRef="Resolved"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_Standard_Routed" sourceRef="Standard" targetRef="Routed"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_EmergencyResponse"><bpmndi:BPMNPlane id="BPMNPlane_EmergencyResponse" bpmnElement="EmergencyResponse">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Classify_di" bpmnElement="Classify"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Critical_di" bpmnElement="Critical" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Page_di" bpmnElement="Page"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Coordinate_di" bpmnElement="Coordinate"><dc:Bounds x="760" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Recover_di" bpmnElement="Recover"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1100" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Resolved_di" bpmnElement="Resolved"><dc:Bounds x="1270" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Standard_di" bpmnElement="Standard"><dc:Bounds x="80" y="220" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Routed_di" bpmnElement="Routed"><dc:Bounds x="250" y="220" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_Classify_di" bpmnElement="Flow_Start_Classify"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Classify_Critical_di" bpmnElement="Flow_Classify_Critical"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Critical_Page_di" bpmnElement="Flow_Critical_Page"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Critical_Standard_di" bpmnElement="Flow_Critical_Standard"><di:waypoint x="470" y="85" /><di:waypoint x="80" y="255" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Page_Coordinate_di" bpmnElement="Flow_Page_Coordinate"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Coordinate_Recover_di" bpmnElement="Flow_Coordinate_Recover"><di:waypoint x="870" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Recover_Close_di" bpmnElement="Flow_Recover_Close"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Close_Resolved_di" bpmnElement="Flow_Close_Resolved"><di:waypoint x="1210" y="85" /><di:waypoint x="1270" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Standard_Routed_di" bpmnElement="Flow_Standard_Routed"><di:waypoint x="190" y="255" /><di:waypoint x="250" y="255" /></bpmndi:BPMNEdge>
-  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_EmergencyResponse">
+    <bpmndi:BPMNPlane id="BPMNPlane_EmergencyResponse" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="20" y="40" width="1340" height="400" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IncidentCommander_di" bpmnElement="Lane_IncidentCommander" isHorizontal="true"><dc:Bounds x="50" y="40" width="1310" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="160" width="1310" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ServiceDesk_di" bpmnElement="Lane_ServiceDesk" isHorizontal="true"><dc:Bounds x="50" y="300" width="1310" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="222" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="95" y="263" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Classify_di" bpmnElement="Classify"><dc:Bounds x="250" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Critical_di" bpmnElement="Critical" isMarkerVisible="true"><dc:Bounds x="435" y="215" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="415" y="182" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Page_di" bpmnElement="Page"><dc:Bounds x="570" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Coordinate_di" bpmnElement="Coordinate"><dc:Bounds x="730" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recover_di" bpmnElement="Recover"><dc:Bounds x="890" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close"><dc:Bounds x="1050" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Resolved_di" bpmnElement="Resolved"><dc:Bounds x="1242" y="222" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1215" y="263" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Standard_di" bpmnElement="Standard"><dc:Bounds x="570" y="320" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Routed_di" bpmnElement="Routed"><dc:Bounds x="762" y="342" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="735" y="383" width="90" height="42" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Classify_di" bpmnElement="Flow_Start_Classify"><di:waypoint x="158" y="240" /><di:waypoint x="250" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Classify_Critical_di" bpmnElement="Flow_Classify_Critical"><di:waypoint x="350" y="240" /><di:waypoint x="435" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Critical_Page_di" bpmnElement="Flow_Critical_Page"><di:waypoint x="485" y="240" /><di:waypoint x="570" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Critical_Standard_di" bpmnElement="Flow_Critical_Standard"><di:waypoint x="460" y="265" /><di:waypoint x="460" y="360" /><di:waypoint x="570" y="360" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Page_Coordinate_di" bpmnElement="Flow_Page_Coordinate"><di:waypoint x="670" y="240" /><di:waypoint x="700" y="240" /><di:waypoint x="700" y="100" /><di:waypoint x="730" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Coordinate_Recover_di" bpmnElement="Flow_Coordinate_Recover"><di:waypoint x="830" y="100" /><di:waypoint x="890" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Recover_Close_di" bpmnElement="Flow_Recover_Close"><di:waypoint x="990" y="100" /><di:waypoint x="1020" y="100" /><di:waypoint x="1020" y="240" /><di:waypoint x="1050" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Close_Resolved_di" bpmnElement="Flow_Close_Resolved"><di:waypoint x="1150" y="240" /><di:waypoint x="1242" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Standard_Routed_di" bpmnElement="Flow_Standard_Routed"><di:waypoint x="670" y="360" /><di:waypoint x="762" y="360" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

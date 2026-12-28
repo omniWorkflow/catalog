@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="PermitApplication_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Permit Application" processRef="PermitApplication" /></bpmn:collaboration>
   <bpmn:process id="PermitApplication" name="Permit Application" isExecutable="true">
     <bpmn:documentation>A permit application is checked for completeness, reviewed for approval, and issued when approved; for an incomplete one the applicant is asked for the missing documents, which are checked again when they come; a denied application, or one whose documents are not sent, is closed and the applicant told.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_PermitOfficer" name="PermitOfficer"><bpmn:flowNodeRef>Review</bpmn:flowNodeRef><bpmn:flowNodeRef>Decision</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>Validate</bpmn:flowNodeRef><bpmn:flowNodeRef>Complete</bpmn:flowNodeRef><bpmn:flowNodeRef>Issue</bpmn:flowNodeRef><bpmn:flowNodeRef>Issued</bpmn:flowNodeRef><bpmn:flowNodeRef>Denied</bpmn:flowNodeRef><bpmn:flowNodeRef>TellIncomplete</bpmn:flowNodeRef><bpmn:flowNodeRef>TellDenied</bpmn:flowNodeRef><bpmn:flowNodeRef>Incomplete</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Applicant" name="Applicant"><bpmn:flowNodeRef>Missing</bpmn:flowNodeRef><bpmn:flowNodeRef>Sent</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Start" name="Permit application submitted"></bpmn:startEvent>
     <bpmn:serviceTask id="Validate" name="Validate permit application" camunda:delegateExpression="government.validatePermit"><bpmn:documentation>Checks the permit application is complete.</bpmn:documentation><bpmn:extensionElements><camunda:inputOutput><camunda:outputParameter name="complete">${output.complete}</camunda:outputParameter></camunda:inputOutput></bpmn:extensionElements></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Complete" name="Application complete?" default="Flow_Complete_Missing" />
@@ -29,25 +31,38 @@
     <bpmn:sequenceFlow id="Flow_Sent_TellIncomplete" sourceRef="Sent" targetRef="TellIncomplete"></bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_TellIncomplete_Incomplete" sourceRef="TellIncomplete" targetRef="Incomplete"></bpmn:sequenceFlow>
   </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_PermitApplication"><bpmndi:BPMNPlane id="BPMNPlane_PermitApplication" bpmnElement="PermitApplication">
-      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="80" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate"><dc:Bounds x="250" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="420" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="590" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="760" y="50" width="50" height="50" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Issue_di" bpmnElement="Issue"><dc:Bounds x="930" y="50" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Issued_di" bpmnElement="Issued"><dc:Bounds x="1100" y="50" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Denied_di" bpmnElement="Denied"><dc:Bounds x="1100" y="217" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Missing_di" bpmnElement="Missing"><dc:Bounds x="590" y="360" width="110" height="70" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Incomplete_di" bpmnElement="Incomplete"><dc:Bounds x="1100" y="377" width="36" height="36" /></bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate"><di:waypoint x="116" y="85" /><di:waypoint x="250" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Validate_Complete_di" bpmnElement="Flow_Validate_Complete"><di:waypoint x="360" y="85" /><di:waypoint x="420" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Complete_Review_di" bpmnElement="Flow_Complete_Review"><di:waypoint x="470" y="85" /><di:waypoint x="590" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Complete_Missing_di" bpmnElement="Flow_Complete_Missing"><di:waypoint x="445" y="100" /><di:waypoint x="445" y="395" /><di:waypoint x="590" y="395" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Review_Decision_di" bpmnElement="Flow_Review_Decision"><di:waypoint x="700" y="85" /><di:waypoint x="760" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decision_Issue_di" bpmnElement="Flow_Decision_Issue"><di:waypoint x="810" y="85" /><di:waypoint x="930" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Decision_Denied_di" bpmnElement="Flow_Decision_Denied"><di:waypoint x="785" y="100" /><di:waypoint x="785" y="235" /><di:waypoint x="930" y="235" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Issue_Issued_di" bpmnElement="Flow_Issue_Issued"><di:waypoint x="1040" y="85" /><di:waypoint x="1100" y="85" /></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Missing_Incomplete_di" bpmnElement="Flow_Missing_Incomplete"><di:waypoint x="700" y="395" /><di:waypoint x="760" y="395" /></bpmndi:BPMNEdge>
-  <bpmndi:BPMNShape id="TellDenied_di" bpmnElement="TellDenied"><dc:Bounds x="930" y="200" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent" isMarkerVisible="true"><dc:Bounds x="760" y="370" width="50" height="50" /></bpmndi:BPMNShape><bpmndi:BPMNShape id="TellIncomplete_di" bpmnElement="TellIncomplete"><dc:Bounds x="930" y="360" width="110" height="70" /></bpmndi:BPMNShape><bpmndi:BPMNEdge id="Flow_TellDenied_Denied_di" bpmnElement="Flow_TellDenied_Denied"><di:waypoint x="1040" y="235" /><di:waypoint x="1100" y="235" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_Sent_Validate_di" bpmnElement="Flow_Sent_Validate"><di:waypoint x="785" y="420" /><di:waypoint x="785" y="460" /><di:waypoint x="305" y="460" /><di:waypoint x="305" y="120" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_Sent_TellIncomplete_di" bpmnElement="Flow_Sent_TellIncomplete"><di:waypoint x="810" y="395" /><di:waypoint x="930" y="395" /></bpmndi:BPMNEdge><bpmndi:BPMNEdge id="Flow_TellIncomplete_Incomplete_di" bpmnElement="Flow_TellIncomplete_Incomplete"><di:waypoint x="1040" y="395" /><di:waypoint x="1100" y="395" /></bpmndi:BPMNEdge></bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_PermitApplication">
+    <bpmndi:BPMNPlane id="BPMNPlane_PermitApplication" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="20" y="40" width="1180" height="620" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PermitOfficer_di" bpmnElement="Lane_PermitOfficer" isHorizontal="true"><dc:Bounds x="50" y="40" width="1150" height="120" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="50" y="160" width="1150" height="360" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Applicant_di" bpmnElement="Lane_Applicant" isHorizontal="true"><dc:Bounds x="50" y="520" width="1150" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="122" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="95" y="243" width="90" height="42" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate"><dc:Bounds x="250" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="435" y="195" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="489" y="167" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="570" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_di" bpmnElement="Decision" isMarkerVisible="true"><dc:Bounds x="755" y="75" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="809" y="47" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Issue_di" bpmnElement="Issue"><dc:Bounds x="890" y="180" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Issued_di" bpmnElement="Issued"><dc:Bounds x="1082" y="202" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="243" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Denied_di" bpmnElement="Denied"><dc:Bounds x="1082" y="322" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="363" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Missing_di" bpmnElement="Missing"><dc:Bounds x="570" y="540" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sent_di" bpmnElement="Sent" isMarkerVisible="true"><dc:Bounds x="755" y="555" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="809" y="605" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellIncomplete_di" bpmnElement="TellIncomplete"><dc:Bounds x="890" y="420" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TellDenied_di" bpmnElement="TellDenied"><dc:Bounds x="890" y="300" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Incomplete_di" bpmnElement="Incomplete"><dc:Bounds x="1082" y="442" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1055" y="483" width="90" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate"><di:waypoint x="158" y="220" /><di:waypoint x="250" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Validate_Complete_di" bpmnElement="Flow_Validate_Complete"><di:waypoint x="350" y="220" /><di:waypoint x="435" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_Review_di" bpmnElement="Flow_Complete_Review"><di:waypoint x="460" y="195" /><di:waypoint x="460" y="100" /><di:waypoint x="570" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Complete_Missing_di" bpmnElement="Flow_Complete_Missing"><di:waypoint x="460" y="245" /><di:waypoint x="460" y="580" /><di:waypoint x="570" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Review_Decision_di" bpmnElement="Flow_Review_Decision"><di:waypoint x="670" y="100" /><di:waypoint x="755" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Issue_di" bpmnElement="Flow_Decision_Issue"><di:waypoint x="805" y="100" /><di:waypoint x="848" y="100" /><di:waypoint x="848" y="220" /><di:waypoint x="890" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Decision_Denied_di" bpmnElement="Flow_Decision_Denied"><di:waypoint x="780" y="125" /><di:waypoint x="780" y="340" /><di:waypoint x="890" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellDenied_Denied_di" bpmnElement="Flow_TellDenied_Denied"><di:waypoint x="990" y="340" /><di:waypoint x="1082" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Issue_Issued_di" bpmnElement="Flow_Issue_Issued"><di:waypoint x="990" y="220" /><di:waypoint x="1082" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Missing_Incomplete_di" bpmnElement="Flow_Missing_Incomplete"><di:waypoint x="670" y="580" /><di:waypoint x="755" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sent_Validate_di" bpmnElement="Flow_Sent_Validate"><di:waypoint x="780" y="605" /><di:waypoint x="780" y="640" /><di:waypoint x="300" y="640" /><di:waypoint x="300" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sent_TellIncomplete_di" bpmnElement="Flow_Sent_TellIncomplete"><di:waypoint x="805" y="580" /><di:waypoint x="848" y="580" /><di:waypoint x="848" y="460" /><di:waypoint x="890" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TellIncomplete_Incomplete_di" bpmnElement="Flow_TellIncomplete_Incomplete"><di:waypoint x="990" y="460" /><di:waypoint x="1082" y="460" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
 </bpmn:definitions>

@@ -2,7 +2,9 @@
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" id="EventPlanning_definitions" targetNamespace="https://omniworkflow.com/library" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI">
   <bpmn:escalation id="Esc_OverBudget" name="Over budget" escalationCode="OVER_BUDGET" />
   <bpmn:escalation id="Esc_NoVenue" name="No venue" escalationCode="NO_VENUE" />
+  <bpmn:collaboration id="Collaboration"><bpmn:participant id="Pool" name="Event Planning" processRef="EventPlanning" /></bpmn:collaboration>
   <bpmn:process id="EventPlanning" name="Event Planning" isExecutable="true"><bpmn:documentation>An event is prepared: its venue, then its catering. Preparing it escalates what it cannot settle itself: a venue over budget goes to the sponsor while the work goes on (a non-interrupting escalation); no venue free stops the preparation and a new date is chosen (an interrupting one), for which the event is prepared again, unless the organiser cancels it.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet"><bpmn:lane id="Lane_System" name="System"><bpmn:flowNodeRef>Planned</bpmn:flowNodeRef><bpmn:flowNodeRef>Invite</bpmn:flowNodeRef><bpmn:flowNodeRef>Ready</bpmn:flowNodeRef><bpmn:flowNodeRef>EventCancelled</bpmn:flowNodeRef><bpmn:flowNodeRef>Reviewed</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Organiser" name="Organiser"><bpmn:flowNodeRef>Prepare</bpmn:flowNodeRef><bpmn:flowNodeRef>PStart</bpmn:flowNodeRef><bpmn:flowNodeRef>Venue</bpmn:flowNodeRef><bpmn:flowNodeRef>Free</bpmn:flowNodeRef><bpmn:flowNodeRef>NoVenue</bpmn:flowNodeRef><bpmn:flowNodeRef>Budget</bpmn:flowNodeRef><bpmn:flowNodeRef>OverBudget</bpmn:flowNodeRef><bpmn:flowNodeRef>BudgetJoin</bpmn:flowNodeRef><bpmn:flowNodeRef>Catering</bpmn:flowNodeRef><bpmn:flowNodeRef>PEnd</bpmn:flowNodeRef><bpmn:flowNodeRef>CatchOver</bpmn:flowNodeRef><bpmn:flowNodeRef>CatchNoVenue</bpmn:flowNodeRef><bpmn:flowNodeRef>NewDate</bpmn:flowNodeRef><bpmn:flowNodeRef>Replan</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Sponsor" name="Sponsor"><bpmn:flowNodeRef>Sponsor</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
     <bpmn:startEvent id="Planned" name="Event planned"><bpmn:documentation>An event is planned: its name, date and budget.</bpmn:documentation><bpmn:extensionElements><camunda:formData><camunda:formField id="eventName" label="Event" type="string" /><camunda:formField id="date" label="Date" type="date" /><camunda:formField id="budget" label="Budget" type="long" /></camunda:formData></bpmn:extensionElements><bpmn:outgoing>Flow_Planned_Prepare</bpmn:outgoing></bpmn:startEvent>
     <bpmn:subProcess id="Prepare" name="Prepare the event"><bpmn:documentation>The venue and the catering; it escalates what it cannot settle on its own.</bpmn:documentation><bpmn:incoming>Flow_Planned_Prepare</bpmn:incoming><bpmn:incoming>Flow_Replan_Prepare</bpmn:incoming><bpmn:outgoing>Flow_Prepare_Invite</bpmn:outgoing>
       <bpmn:startEvent id="PStart"><bpmn:documentation>Preparing the event starts with its venue.</bpmn:documentation><bpmn:outgoing>Flow_PStart_Venue</bpmn:outgoing></bpmn:startEvent>
@@ -44,149 +46,49 @@
     <bpmn:sequenceFlow id="Flow_Replan_EventCancelled" name="Cancel" sourceRef="Replan" targetRef="EventCancelled"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.cancelEvent == true</bpmn:conditionExpression></bpmn:sequenceFlow>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_EventPlanning">
-    <bpmndi:BPMNPlane id="BPMNPlane_EventPlanning" bpmnElement="EventPlanning">
-      <bpmndi:BPMNShape id="Planned_di" bpmnElement="Planned">
-        <dc:Bounds x="57" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Prepare_di" bpmnElement="Prepare" isExpanded="true">
-        <dc:Bounds x="175" y="30" width="1300" height="360" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CatchOver_di" bpmnElement="CatchOver">
-        <dc:Bounds x="590.3333333333333" y="372" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="CatchNoVenue_di" bpmnElement="CatchNoVenue">
-        <dc:Bounds x="1023.6666666666665" y="372" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Invite_di" bpmnElement="Invite">
-        <dc:Bounds x="1525" y="30" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Ready_di" bpmnElement="Ready">
-        <dc:Bounds x="1707" y="52" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NewDate_di" bpmnElement="NewDate">
-        <dc:Bounds x="1525" y="450" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Replan_di" bpmnElement="Replan" isMarkerVisible="true">
-        <dc:Bounds x="1675" y="465" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EventCancelled_di" bpmnElement="EventCancelled">
-        <dc:Bounds x="1807" y="472" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Sponsor_di" bpmnElement="Sponsor">
-        <dc:Bounds x="1525" y="590" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed">
-        <dc:Bounds x="1707" y="612" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_Planned_Prepare_di" bpmnElement="Flow_Planned_Prepare">
-        <di:waypoint x="93" y="70" />
-        <di:waypoint x="175" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Prepare_Invite_di" bpmnElement="Flow_Prepare_Invite">
-        <di:waypoint x="1475" y="70" />
-        <di:waypoint x="1525" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CatchOver_Sponsor_di" bpmnElement="Flow_CatchOver_Sponsor">
-        <di:waypoint x="608.3333333333333" y="408" />
-        <di:waypoint x="608.3333333333333" y="630" />
-        <di:waypoint x="1525" y="630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_CatchNoVenue_NewDate_di" bpmnElement="Flow_CatchNoVenue_NewDate">
-        <di:waypoint x="1041.6666666666665" y="408" />
-        <di:waypoint x="1041.6666666666665" y="490" />
-        <di:waypoint x="1525" y="490" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Invite_Ready_di" bpmnElement="Flow_Invite_Ready">
-        <di:waypoint x="1625" y="70" />
-        <di:waypoint x="1707" y="70" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NewDate_Replan_di" bpmnElement="Flow_NewDate_Replan">
-        <di:waypoint x="1625" y="490" />
-        <di:waypoint x="1675" y="490" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Replan_Prepare_di" bpmnElement="Flow_Replan_Prepare">
-        <di:waypoint x="1700" y="465" />
-        <di:waypoint x="1700" y="430" />
-        <di:waypoint x="1400" y="430" />
-        <di:waypoint x="1400" y="390" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Replan_EventCancelled_di" bpmnElement="Flow_Replan_EventCancelled">
-        <di:waypoint x="1725" y="490" />
-        <di:waypoint x="1807" y="490" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Sponsor_Reviewed_di" bpmnElement="Flow_Sponsor_Reviewed">
-        <di:waypoint x="1625" y="630" />
-        <di:waypoint x="1707" y="630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="PStart_di" bpmnElement="PStart">
-        <dc:Bounds x="282" y="122" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Venue_di" bpmnElement="Venue">
-        <dc:Bounds x="400" y="100" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Free_di" bpmnElement="Free" isMarkerVisible="true">
-        <dc:Bounds x="575" y="115" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Budget_di" bpmnElement="Budget" isMarkerVisible="true">
-        <dc:Bounds x="725" y="115" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BudgetJoin_di" bpmnElement="BudgetJoin" isMarkerVisible="true">
-        <dc:Bounds x="1025" y="115" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Catering_di" bpmnElement="Catering">
-        <dc:Bounds x="1150" y="100" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="PEnd_di" bpmnElement="PEnd">
-        <dc:Bounds x="1332" y="122" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="NoVenue_di" bpmnElement="NoVenue">
-        <dc:Bounds x="732" y="262" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="OverBudget_di" bpmnElement="OverBudget">
-        <dc:Bounds x="882" y="262" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_PStart_Venue_di" bpmnElement="Flow_PStart_Venue">
-        <di:waypoint x="318" y="140" />
-        <di:waypoint x="400" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Venue_Free_di" bpmnElement="Flow_Venue_Free">
-        <di:waypoint x="500" y="140" />
-        <di:waypoint x="575" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Free_Budget_di" bpmnElement="Flow_Free_Budget">
-        <di:waypoint x="625" y="140" />
-        <di:waypoint x="725" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Free_NoVenue_di" bpmnElement="Flow_Free_NoVenue">
-        <di:waypoint x="600" y="165" />
-        <di:waypoint x="600" y="280" />
-        <di:waypoint x="732" y="280" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Budget_BudgetJoin_di" bpmnElement="Flow_Budget_BudgetJoin">
-        <di:waypoint x="775" y="140" />
-        <di:waypoint x="1025" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Budget_OverBudget_di" bpmnElement="Flow_Budget_OverBudget">
-        <di:waypoint x="775" y="140" />
-        <di:waypoint x="825" y="140" />
-        <di:waypoint x="825" y="210" />
-        <di:waypoint x="825" y="210" />
-        <di:waypoint x="825" y="280" />
-        <di:waypoint x="882" y="280" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_BudgetJoin_Catering_di" bpmnElement="Flow_BudgetJoin_Catering">
-        <di:waypoint x="1075" y="140" />
-        <di:waypoint x="1150" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Catering_PEnd_di" bpmnElement="Flow_Catering_PEnd">
-        <di:waypoint x="1250" y="140" />
-        <di:waypoint x="1332" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_OverBudget_BudgetJoin_di" bpmnElement="Flow_OverBudget_BudgetJoin">
-        <di:waypoint x="918" y="280" />
-        <di:waypoint x="1050" y="280" />
-        <di:waypoint x="1050" y="165" />
-      </bpmndi:BPMNEdge>
+    <bpmndi:BPMNPlane id="BPMNPlane_EventPlanning" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="100" y="40" width="1908" height="780" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="130" y="40" width="1878" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Organiser_di" bpmnElement="Lane_Organiser" isHorizontal="true"><dc:Bounds x="130" y="200" width="1878" height="460" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sponsor_di" bpmnElement="Lane_Sponsor" isHorizontal="true"><dc:Bounds x="130" y="660" width="1878" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Prepare_di" bpmnElement="Prepare" isExpanded="true"><dc:Bounds x="280" y="230" width="1040" height="245" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planned_di" bpmnElement="Planned"><dc:Bounds x="182" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="155" y="70" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Invite_di" bpmnElement="Invite"><dc:Bounds x="1430" y="80" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ready_di" bpmnElement="Ready"><dc:Bounds x="1612" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1585" y="143" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EventCancelled_di" bpmnElement="EventCancelled"><dc:Bounds x="1762" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1735" y="70" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reviewed_di" bpmnElement="Reviewed"><dc:Bounds x="1912" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1885" y="70" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PStart_di" bpmnElement="PStart"><dc:Bounds x="312" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Venue_di" bpmnElement="Venue"><dc:Bounds x="400" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Free_di" bpmnElement="Free" isMarkerVisible="true"><dc:Bounds x="575" y="290" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="555" y="258" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Budget_di" bpmnElement="Budget" isMarkerVisible="true"><dc:Bounds x="725" y="290" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="705" y="258" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BudgetJoin_di" bpmnElement="BudgetJoin" isMarkerVisible="true"><dc:Bounds x="925" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catering_di" bpmnElement="Catering"><dc:Bounds x="1050" y="275" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PEnd_di" bpmnElement="PEnd"><dc:Bounds x="1232" y="297" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1205" y="338" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoVenue_di" bpmnElement="NoVenue"><dc:Bounds x="582" y="397" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="555" y="438" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="OverBudget_di" bpmnElement="OverBudget"><dc:Bounds x="732" y="397" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="705" y="438" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NewDate_di" bpmnElement="NewDate"><dc:Bounds x="1430" y="505" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Replan_di" bpmnElement="Replan" isMarkerVisible="true"><dc:Bounds x="1605" y="520" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1585" y="488" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sponsor_di" bpmnElement="Sponsor"><dc:Bounds x="600" y="700" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchOver_di" bpmnElement="CatchOver"><dc:Bounds x="482" y="457" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="402" y="495" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchNoVenue_di" bpmnElement="CatchNoVenue"><dc:Bounds x="1032" y="457" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="952" y="495" width="90" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PStart_Venue_di" bpmnElement="Flow_PStart_Venue"><di:waypoint x="348" y="315" /><di:waypoint x="400" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Venue_Free_di" bpmnElement="Flow_Venue_Free"><di:waypoint x="500" y="315" /><di:waypoint x="575" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Free_Budget_di" bpmnElement="Flow_Free_Budget"><di:waypoint x="625" y="315" /><di:waypoint x="725" y="315" /><bpmndi:BPMNLabel><dc:Bounds x="633" y="297" width="26" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Free_NoVenue_di" bpmnElement="Flow_Free_NoVenue"><di:waypoint x="600" y="340" /><di:waypoint x="600" y="397" /><bpmndi:BPMNLabel><dc:Bounds x="605" y="346" width="19" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Budget_BudgetJoin_di" bpmnElement="Flow_Budget_BudgetJoin"><di:waypoint x="775" y="315" /><di:waypoint x="925" y="315" /><bpmndi:BPMNLabel><dc:Bounds x="783" y="297" width="45" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Budget_OverBudget_di" bpmnElement="Flow_Budget_OverBudget"><di:waypoint x="750" y="340" /><di:waypoint x="750" y="397" /><bpmndi:BPMNLabel><dc:Bounds x="755" y="346" width="32" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OverBudget_BudgetJoin_di" bpmnElement="Flow_OverBudget_BudgetJoin"><di:waypoint x="768" y="415" /><di:waypoint x="950" y="415" /><di:waypoint x="950" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BudgetJoin_Catering_di" bpmnElement="Flow_BudgetJoin_Catering"><di:waypoint x="975" y="315" /><di:waypoint x="1050" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Catering_PEnd_di" bpmnElement="Flow_Catering_PEnd"><di:waypoint x="1150" y="315" /><di:waypoint x="1232" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Planned_Prepare_di" bpmnElement="Flow_Planned_Prepare"><di:waypoint x="218" y="120" /><di:waypoint x="240" y="120" /><di:waypoint x="240" y="315" /><di:waypoint x="280" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prepare_Invite_di" bpmnElement="Flow_Prepare_Invite"><di:waypoint x="1320" y="315" /><di:waypoint x="1480" y="315" /><di:waypoint x="1480" y="160" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invite_Ready_di" bpmnElement="Flow_Invite_Ready"><di:waypoint x="1530" y="120" /><di:waypoint x="1612" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchOver_Sponsor_di" bpmnElement="Flow_CatchOver_Sponsor"><di:waypoint x="500" y="493" /><di:waypoint x="500" y="740" /><di:waypoint x="600" y="740" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sponsor_Reviewed_di" bpmnElement="Flow_Sponsor_Reviewed"><di:waypoint x="700" y="740" /><di:waypoint x="1930" y="740" /><di:waypoint x="1930" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CatchNoVenue_NewDate_di" bpmnElement="Flow_CatchNoVenue_NewDate"><di:waypoint x="1050" y="493" /><di:waypoint x="1050" y="545" /><di:waypoint x="1430" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NewDate_Replan_di" bpmnElement="Flow_NewDate_Replan"><di:waypoint x="1530" y="545" /><di:waypoint x="1605" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Replan_Prepare_di" bpmnElement="Flow_Replan_Prepare"><di:waypoint x="1630" y="570" /><di:waypoint x="1630" y="615" /><di:waypoint x="920" y="615" /><di:waypoint x="920" y="475" /><bpmndi:BPMNLabel><dc:Bounds x="1635" y="576" width="58" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Replan_EventCancelled_di" bpmnElement="Flow_Replan_EventCancelled"><di:waypoint x="1655" y="545" /><di:waypoint x="1780" y="545" /><di:waypoint x="1780" y="138" /><bpmndi:BPMNLabel><dc:Bounds x="1663" y="527" width="45" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
