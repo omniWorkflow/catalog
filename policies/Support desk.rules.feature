@@ -25,3 +25,17 @@ Feature: Support desk
     When the task is created
     And the task is completed by "Ana"
     Then no timers are waiting
+
+  Scenario: Not taken in 4 hours: the agent it went to is reminded
+    Given a task with "customer" = "acme" and "subject" = "Cannot sign in"
+    And it is Monday 9:00
+    When the task is created
+    And 4 hours pass
+    Then "Ana" is reminded
+
+  Scenario: Taken within 4 hours: no reminder waits, only the deadline
+    Given a task with "customer" = "acme" and "subject" = "Cannot sign in"
+    And it is Monday 9:00
+    When the task is created
+    And the task is claimed by "Ana"
+    Then 1 timer is waiting

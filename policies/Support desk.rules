@@ -1,5 +1,5 @@
-# Who works a ticket: the agent with the fewest open tickets, the one who had it before preferred; reminded until
-# someone takes it; a ticket not worked in 2 working days goes to the support lead. Attached to Support Ticket's agent
+# Who works a ticket: the agent with the fewest open tickets, the one who had it before preferred; that agent is
+# reminded after 4 hours if it is not yet taken; a ticket not worked in 2 working days goes to the support lead. Attached to Support Ticket's agent
 # tasks (owf:policy="Support desk").
 Policy: Support desk
 
@@ -15,10 +15,10 @@ Rule: Who takes it
     or to the 'support lead' if there is none
   and <set due date> to 1 working day
 
-Rule: Remind until someone takes it
+Rule: Remind if not yet taken
   on 4 hours after <task created>
     until <task claimed>
-  then <remind> ${actors.candidate}
+  then <remind> ${actors.assignee}
 
 Rule: Not worked in time
   on 2 working days after <task created>

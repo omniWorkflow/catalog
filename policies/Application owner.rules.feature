@@ -6,10 +6,12 @@ Feature: Application owner
       | Tom  | AppOwner | Wiki        |
       | Ann  | Staff    |             |
 
-  Scenario: The application's owner approves
+  Scenario: The application's owner approves, in 2 working days
     Given a task with "application" = "Ledger" and "level" = "read" and "accessFor" = "Ann"
+    And it is Monday 9:00
     When the task is created
     Then it is assigned to "Olga"
+    And it is due in 2 working days
 
   Scenario: Admin access: high priority, Security told
     Given a task with "application" = "Wiki" and "level" = "admin" and "accessFor" = "Ann"

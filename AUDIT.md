@@ -100,7 +100,13 @@ The tool reads the model's structure and data. These need knowing what the busin
   the request states is in the model, and a change to what the model does for the business is in the request too.
 
 For each policy: its thresholds and roles agree with the models that attach it; every rule, and every row of a
-table, has a scenario; a denial is tested.
+table, has a scenario; a denial is tested. And:
+
+- **What a rule does is checked, not only that it ran.** The tests' coverage counts a rule reached; a scenario must
+  say what it did (who is reminded, the priority, the due date). A reminder to `${actors.candidate}` on a task the
+  policy assigns to one person reminded no one, and every test passed.
+- **No one acts on their own case (R8).** A policy that chooses among a group (auditors, approvers) keeps out the
+  person the case is about: a rule that sends their own to the group instead, and a denial when they ask to complete it.
 
 ## Triage
 

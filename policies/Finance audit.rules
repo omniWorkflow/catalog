@@ -1,10 +1,17 @@
 # Who audits a claim or an invoice in Finance: the auditor with the fewest open tasks; a large amount first. Only an
-# auditor completes it; with no auditor to be found, the FinanceAudit role. Attached to Expense Claim's audit (owf:policy="Finance audit").
+# auditor completes it; with no auditor to be found, the FinanceAudit role. No one audits their own claim: an auditor's
+# own goes to the FinanceAudit role, for another auditor to take, and they are denied it. The one who claims is the actor
+# of the process's start event (owf:actor="requestor"). Attached to Expense Claim's audit (owf:policy="Finance audit").
 Policy: Finance audit
 
 Definitions:
   - 'auditor' : a resource whose @groups includes "FinanceAudit"
   - 'large amount' : when ${data.amount} > 5000
+
+Rule: An auditor's own claim
+  on <task created>
+    if @groups-of ${actors.requestor} includes "FinanceAudit"
+      then <assign> to role "FinanceAudit"
 
 Rule: Who audits
   on <task created>
@@ -23,4 +30,9 @@ Rule: Who audits
 Rule: Auditors only
   on <completion requested>
     if ${user} is not a 'auditor'
+      then <deny>
+
+Rule: Not your own claim
+  on <completion requested>
+    if ${user} is ${actors.requestor}
       then <deny>

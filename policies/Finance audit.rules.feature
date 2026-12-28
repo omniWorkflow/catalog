@@ -17,7 +17,8 @@ Feature: Finance audit
     Given a task with "amount" = 9000
     And it is Monday 9:00
     When the task is created
-    Then it is high
+    Then it is assigned to "Fiona"
+    And it is high
     And it is due in 2 working days
 
   Scenario: Only an auditor completes it
@@ -33,3 +34,18 @@ Feature: Finance audit
     And a task with "amount" = 400
     When the task is created
     Then it is assigned to "FinanceAudit"
+
+  Scenario: An auditor's own claim: to the other auditors, and not theirs to complete
+    Given a task with "amount" = 400 and "actors.requestor" = "Fiona"
+    When the task is created
+    Then it is assigned to "FinanceAudit"
+    When "Fiona" asks to complete the task
+    Then it is denied
+
+  Scenario: A large claim of an auditor's own: still high priority, in 2 working days
+    Given a task with "amount" = 9000 and "actors.requestor" = "Sam"
+    And it is Monday 9:00
+    When the task is created
+    Then it is assigned to "FinanceAudit"
+    And it is high
+    And it is due in 2 working days
