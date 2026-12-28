@@ -55,6 +55,7 @@ Severity: **error** blocks the merge; **warning** is resolved or accepted with a
 | M12 | An end no scenario checks (info); a model with no tests (warning) | That outcome is untested | A scenario that ends there |
 | M13 | A policy the model attaches that does not exist | The policy is silently not applied | Add the policy, or fix the name |
 | M14 | No business request (`<name>.txt`), or an empty one | Nothing says what was asked for; the model can not be made again from it | Write it ([AGENTS.md](AGENTS.md), The business request) |
+| M15 | A wait on a person or a message with no deadline, reminder or escalation: no timer on it or around it, no timed rule in its policy, no timer it races | The case can wait for ever | Add a reminder, an escalation or a lapse, or accept it with the reason (who chases it outside the model) |
 
 ### Policies
 

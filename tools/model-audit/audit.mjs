@@ -117,7 +117,8 @@ export function readModel(source, file = '') {
     const documentation = all(doc, 'documentation').map(textOf).join('\n');
     // the numbers the logic uses (conditions, scripts, inputs): a rule's figure, not a deadline
     const numbers = new Set([...flows.map(f => f.condition ?? ''), ...all(doc, 'script').map(textOf), ...all(doc, 'inputParameter').map(textOf)].flatMap(t => [...t.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])/g)].map(m => Number(m[1]))));
-    return { file, nodes, flows, writes, reads, fields, policies, timers, documentation, numbers, label, processes: processes.length };
+    const processPolicies = processes.flatMap(p => (p.attrs.policy ?? '').split(',').map(s => s.trim()).filter(Boolean));
+    return { file, nodes, flows, writes, reads, fields, policies, processPolicies, timers, documentation, numbers, label, processes: processes.length };
 }
 
 // ---------------------------------------------------------------- conditions: a simple reading of comparisons
@@ -384,6 +385,29 @@ export function auditModel(model, ctx = {}) {
 
     // M13 a policy the model names and the catalog does not have
     for (const p of model.policies) if (ctx.policyNames && !ctx.policyNames.has(p)) add('M13', 'error', `the model attaches the policy '${p}', and there is no ${p}.rules`);
+
+    // M15 a wait with no way out: a person's task, a receive task or a message catch with no timer on it or on a
+    // sub-process around it, no timed rule (a reminder, an escalation) in its policy, and no timer it races at an
+    // event-based gateway: the case can wait for ever
+    {
+        const timed = new Set(model.timers.map(t => t.owner));
+        const timerOnto = new Set([...nodes.values()].filter(n => n.type === 'boundaryEvent' && timed.has(n.id)).map(n => n.el.attrs.attachedToRef));
+        const names = [...model.policies];
+        const timedRule = p => /\bon\s+\d+[^\n]*\b(after|before)\b|<remind>|<escalate>/i.test(ctx.policyTexts?.[names.indexOf(p)] ?? '');
+        const hasWayOut = n => {
+            if (timerOnto.has(n.id)) return true;
+            for (let el = n.el.parent; el && el.name !== 'process'; el = el.parent) if (timerOnto.has(el.attrs.id)) return true;
+            if ([...(n.policies ?? []), ...(model.processPolicies ?? [])].some(timedRule)) return true;
+            // a catch at an event-based gateway that also waits on a timer
+            return n.in.some(f => { const g = nodes.get(f.from); return g?.type === 'eventBasedGateway' && g.out.some(o => timed.has(o.to)); });
+        };
+        for (const n of nodes.values()) {
+            const waits = ['userTask', 'receiveTask', 'manualTask'].includes(n.type)
+                || (n.type === 'intermediateCatchEvent' && (all(n.el, 'messageEventDefinition').length || all(n.el, 'signalEventDefinition').length));
+            if (waits && !hasWayOut(n))
+                add('M15', 'warning', `${model.label(n)} waits ${n.type === 'userTask' || n.type === 'manualTask' ? 'on a person' : 'for an answer from outside'} with no deadline, reminder or escalation (no timer on it or around it, no timed rule in its policy): the case can wait for ever`, n.id);
+        }
+    }
 
     // M14 no business request (<name>.txt): what a user would ask for, from which an AI should make this model again
     if ('request' in ctx && !String(ctx.request ?? '').trim())

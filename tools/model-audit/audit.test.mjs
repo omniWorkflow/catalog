@@ -156,3 +156,25 @@ test('M8: a repeating timer (R6/PT4H) keeps its period ("every 4 hours")', () =>
     assert.ok(!checks(m, { page: 'A reminder every 4 hours.' }).includes('M8'));
     assert.ok(checks(m, { page: 'Escalated after 2 days.' }).includes('M8'), 'another period is still not kept');
 });
+
+test('M15: a wait on a person or a message with no deadline, reminder or escalation', () => {
+    const timer = (id, on, cancel = 'false') => `<bpmn:boundaryEvent id="${id}" attachedToRef="${on}" cancelActivity="${cancel}"><bpmn:timerEventDefinition><bpmn:timeDuration>P2D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>`;
+    const at = (source, ctx) => auditModel(readModel(source), { feature: 'Scenario: x', ...ctx }).filter(f => f.check === 'M15').map(f => f.at);
+    // a person's task, a receive task and a message catch, none with a timer
+    const open = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="Approve"/><bpmn:receiveTask id="Reply"/><bpmn:intermediateCatchEvent id="Paid"><bpmn:messageEventDefinition/></bpmn:intermediateCatchEvent><bpmn:endEvent id="E"/>`,
+        [['S', 'Approve'], ['Approve', 'Reply'], ['Reply', 'Paid'], ['Paid', 'E']]);
+    assert.deepEqual(at(open), ['Approve', 'Reply', 'Paid']);
+    // ways out: a timer on it (a reminder counts), one on the sub-process around it, a timed rule in its policy, a race
+    // with a timer at an event-based gateway
+    const out = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="Approve"/>${timer('Remind', 'Approve')}
+        <bpmn:subProcess id="Sub"><bpmn:startEvent id="SS"/><bpmn:userTask id="Inner"/><bpmn:endEvent id="SE"/>
+          <bpmn:sequenceFlow id="i1" sourceRef="SS" targetRef="Inner"/><bpmn:sequenceFlow id="i2" sourceRef="Inner" targetRef="SE"/></bpmn:subProcess>${timer('Late', 'Sub', 'true')}
+        <bpmn:userTask id="Ruled" owf:policy="Chased" xmlns:owf="http://omniworkflow.com/schema/owf/1.0"/>
+        <bpmn:eventBasedGateway id="G"/><bpmn:intermediateCatchEvent id="Answer"><bpmn:messageEventDefinition/></bpmn:intermediateCatchEvent>
+        <bpmn:intermediateCatchEvent id="Lapse"><bpmn:timerEventDefinition><bpmn:timeDuration>P7D</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>
+        <bpmn:endEvent id="E"/><bpmn:endEvent id="E2"/>`,
+        [['S', 'Approve'], ['Approve', 'Sub'], ['Sub', 'Ruled'], ['Ruled', 'G'], ['G', 'Answer'], ['G', 'Lapse'], ['Answer', 'E'], ['Lapse', 'E2'], ['Remind', 'E2'], ['Late', 'E2']]);
+    assert.deepEqual(at(out, { policyTexts: ['Rule: Chase\n  on 3 working days after <task created>\n    then <escalate> to the \'next manager up\''] }), []);
+    // a policy that only sets a due date is not a way out
+    assert.deepEqual(at(out, { policyTexts: ['Rule: Due\n  on <task created>\n  then <set due date> to 2 working days'] }), ['Ruled']);
+});
