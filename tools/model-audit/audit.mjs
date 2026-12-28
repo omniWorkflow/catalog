@@ -99,6 +99,8 @@ export function readModel(source, file = '') {
         for (const i of all(n.el, 'inputParameter')) for (const r of readsOf(textOf(i))) note(reads, r, n.id);
         for (const s of all(n.el, 'script')) { for (const w of writesOfScript(textOf(s))) note(writes, w, n.id); for (const r of readsOf(textOf(s).replace(/\bdata\s*\.\s*[\w$]+\s*(?:[-+*/%]?=(?!=))/g, ''))) note(reads, r, n.id); }
         if (n.el.attrs.resultVariable) note(writes, n.el.attrs.resultVariable, n.id);
+        // a start event's initiator: the engine sets that field to the user who starts the case
+        if (n.type === 'startEvent' && n.el.attrs.initiator) note(writes, n.el.attrs.initiator, n.id);
         for (const [k, v] of Object.entries(n.el.attrs)) if (/\$\{|data\./.test(v) && !['id', 'name'].includes(k)) for (const r of readsOf(v)) note(reads, r, n.id);
         for (const t of [...all(n.el, 'timeDuration'), ...all(n.el, 'timeDate'), ...all(n.el, 'timeCycle'), ...all(n.el, 'loopCardinality'), ...all(n.el, 'completionCondition')]) for (const r of readsOf(textOf(t))) note(reads, r, n.id);
         if (n.el.attrs.collection) for (const r of readsOf(n.el.attrs.collection)) note(reads, r, n.id);
@@ -331,7 +333,8 @@ export function auditModel(model, ctx = {}) {
     const title = /^title:\s*"?([^"\n]*)"?/m.exec(ctx.page ?? '')?.[1] ?? '';
     const claims = (page + '\n' + model.documentation).split(title).join(title ? ' ' : '').replace(/[\w.-]+\.(bpmn|feature|md|rules|svg|txt)\b/g, ' ');
     const titleWords = new Set(title.toLowerCase().split(/[^a-z-]+/).filter(w => w.length > 3));
-    const timerHours = model.timers.map(t => t.kind === 'timeDuration' ? hoursOf(t.value) : null).filter(h => h != null);
+    // a duration's period, and a cycle's (R6/PT4H: every 4 hours)
+    const timerHours = model.timers.map(t => t.kind === 'timeDuration' ? hoursOf(t.value) : t.kind === 'timeCycle' ? hoursOf(String(t.value).split('/').pop()) : null).filter(h => h != null);
     const hasCycle = model.timers.some(t => t.kind === 'timeCycle' || t.kind === 'timeDate');
     const seen = new Set();
     for (const m of claims.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty|sixty|ninety|forty-eight|seventy-two|twenty-four)[\s-]+(working[\s-]+|business[\s-]+|calendar[\s-]+)?(minute|hour|day|week|month|year)s?\b/gi)) {

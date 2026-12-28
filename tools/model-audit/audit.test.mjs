@@ -145,3 +145,14 @@ test('M14: a model with no business request (<name>.txt), or an empty one', () =
     assert.ok(!checks(m, { request: 'Hello\n\nWe need a process for greeting visitors.' }).includes('M14'));
     assert.ok(!checks(m).includes('M14'), 'not asked: a file audited on its own');
 });
+
+test('M10: a start event\'s camunda:initiator sets its field (the user who starts the case)', () => {
+    const m = bpmn(`<bpmn:startEvent id="S" camunda:initiator="requester"/><bpmn:userTask id="T" camunda:assignee="\${data.requester}"/><bpmn:endEvent id="E"/>`, [['S', 'T'], ['T', 'E']]);
+    assert.ok(!checks(m).includes('M10'));
+});
+
+test('M8: a repeating timer (R6/PT4H) keeps its period ("every 4 hours")', () => {
+    const m = bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="A"/><bpmn:boundaryEvent id="R" attachedToRef="A" cancelActivity="false"><bpmn:timerEventDefinition><bpmn:timeCycle>R6/PT4H</bpmn:timeCycle></bpmn:timerEventDefinition></bpmn:boundaryEvent><bpmn:endEvent id="E"/>`, [['S', 'A'], ['A', 'E']]);
+    assert.ok(!checks(m, { page: 'A reminder every 4 hours.' }).includes('M8'));
+    assert.ok(checks(m, { page: 'Escalated after 2 days.' }).includes('M8'), 'another period is still not kept');
+});
