@@ -193,3 +193,15 @@ test('M16: a task for a role is in the lane of that role, named exactly as its g
     // a task with no role, or one by expression, outside lanes: not this check's
     assert.deepEqual(at(bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="F"/><bpmn:userTask id="G" camunda:candidateGroups="\${data.team}"/><bpmn:endEvent id="E"/>`, [['S', 'F'], ['F', 'G'], ['G', 'E']])), []);
 });
+
+test('M17: an element\'s documentation is its first child, as BPMN orders it', () => {
+    const at = source => auditModel(readModel(source), { feature: 'Scenario: x' }).filter(f => f.check === 'M17').map(f => [f.at, f.severity]);
+    const model = body => `<?xml version="1.0"?><bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL">
+      <bpmn:process id="P" isExecutable="true">${body}</bpmn:process></bpmn:definitions>`;
+    // the process's lanes before its documentation: a reader of the description finds none
+    assert.deepEqual(at(model(`<bpmn:laneSet id="LS"/><bpmn:documentation>What it does</bpmn:documentation><bpmn:startEvent id="S"/>`)), [['P', 'error']]);
+    // a task's: after its extensions
+    assert.deepEqual(at(model(`<bpmn:documentation>x</bpmn:documentation><bpmn:userTask id="T"><bpmn:extensionElements/><bpmn:documentation>y</bpmn:documentation></bpmn:userTask>`)), [['T', 'error']]);
+    // first, or none: fine
+    assert.deepEqual(at(model(`<bpmn:documentation>x</bpmn:documentation><bpmn:laneSet id="LS"/><bpmn:userTask id="T"><bpmn:documentation>y</bpmn:documentation><bpmn:extensionElements/></bpmn:userTask><bpmn:endEvent id="E"/>`)), []);
+});

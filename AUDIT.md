@@ -57,6 +57,7 @@ Severity: **error** blocks the merge; **warning** is resolved or accepted with a
 | M14 | No business request (`<name>.txt`), or an empty one | Nothing says what was asked for; the model can not be made again from it | Write it ([AGENTS.md](AGENTS.md), The business request) |
 | M15 | A wait on a person or a message with no deadline, reminder or escalation: no timer on it or around it, no timed rule in its policy, no timer it races | The case can wait for ever | Add a reminder, an escalation or a lapse, or accept it with the reason (who chases it outside the model) |
 | M16 | A task for a role in no lane, or in a lane not named exactly as its group; a task for one person in a lane | OWF offers a lane's tasks to the group of the lane's name too: another group may take it | Put it in the lane named as its group (`AppOwner`, not `App Owner`) |
+| M17 | An element's documentation that is not its first child (a process's after its lanes, say) | Not valid BPMN: a reader that looks for the description where BPMN puts it finds none, as the catalog site did | Move the documentation first in the element |
 
 ### Policies
 

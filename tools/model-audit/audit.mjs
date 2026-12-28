@@ -120,7 +120,9 @@ export function readModel(source, file = '') {
     // lanes: each one's name and the elements in it (a nested lane's elements are its parent's too)
     const lanes = all(doc, 'lane').map(l => ({ id: l.attrs.id, name: (l.attrs.name ?? '').trim(), refs: new Set(kids(l, 'flowNodeRef').map(r => textOf(r).trim())) }));
     const processPolicies = processes.flatMap(p => (p.attrs.policy ?? '').split(',').map(s => s.trim()).filter(Boolean));
-    return { file, nodes, flows, writes, reads, fields, policies, processPolicies, lanes, timers, documentation, numbers, label, processes: processes.length };
+    // elements whose documentation is not their first child (BPMN orders documentation first: a reader looking there misses it)
+    const docsOutOfPlace = all(doc).filter(el => el.children.some((c, i) => i > 0 && c.name === 'documentation')).map(el => el.attrs.id ?? el.name);
+    return { file, nodes, flows, writes, reads, fields, policies, processPolicies, lanes, timers, documentation, numbers, label, processes: processes.length, docsOutOfPlace };
 }
 
 // ---------------------------------------------------------------- conditions: a simple reading of comparisons
@@ -429,6 +431,11 @@ export function auditModel(model, ctx = {}) {
                 add('M16', 'warning', `${model.label(n)} is for ${groups.join(', ')} and is in the lane '${in_.map(l => l.name).join("', '")}': OWF offers it to the lane's group too; name the lane as the group`, n.id);
         }
     }
+
+    // M17 documentation out of place: BPMN puts an element's documentation before anything else in it; a model with its
+    // lanes or extensions first is not valid BPMN, and a reader that looks for the description where it belongs finds none
+    for (const id of model.docsOutOfPlace ?? [])
+        add('M17', 'error', `the documentation of ${nodes.has(id) ? model.label(nodes.get(id)) : id} is not its first child: BPMN puts it before anything else in the element, where a reader looks for it`, id);
 
     // M14 no business request (<name>.txt): what a user would ask for, from which an AI should make this model again
     if ('request' in ctx && !String(ctx.request ?? '').trim())
