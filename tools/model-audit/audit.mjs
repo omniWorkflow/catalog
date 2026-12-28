@@ -117,8 +117,10 @@ export function readModel(source, file = '') {
     const documentation = all(doc, 'documentation').map(textOf).join('\n');
     // the numbers the logic uses (conditions, scripts, inputs): a rule's figure, not a deadline
     const numbers = new Set([...flows.map(f => f.condition ?? ''), ...all(doc, 'script').map(textOf), ...all(doc, 'inputParameter').map(textOf)].flatMap(t => [...t.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])/g)].map(m => Number(m[1]))));
+    // lanes: each one's name and the elements in it (a nested lane's elements are its parent's too)
+    const lanes = all(doc, 'lane').map(l => ({ id: l.attrs.id, name: (l.attrs.name ?? '').trim(), refs: new Set(kids(l, 'flowNodeRef').map(r => textOf(r).trim())) }));
     const processPolicies = processes.flatMap(p => (p.attrs.policy ?? '').split(',').map(s => s.trim()).filter(Boolean));
-    return { file, nodes, flows, writes, reads, fields, policies, processPolicies, timers, documentation, numbers, label, processes: processes.length };
+    return { file, nodes, flows, writes, reads, fields, policies, processPolicies, lanes, timers, documentation, numbers, label, processes: processes.length };
 }
 
 // ---------------------------------------------------------------- conditions: a simple reading of comparisons
@@ -406,6 +408,25 @@ export function auditModel(model, ctx = {}) {
                 || (n.type === 'intermediateCatchEvent' && (all(n.el, 'messageEventDefinition').length || all(n.el, 'signalEventDefinition').length));
             if (waits && !hasWayOut(n))
                 add('M15', 'warning', `${model.label(n)} waits ${n.type === 'userTask' || n.type === 'manualTask' ? 'on a person' : 'for an answer from outside'} with no deadline, reminder or escalation (no timer on it or around it, no timed rule in its policy): the case can wait for ever`, n.id);
+        }
+    }
+
+    // M16 lanes and roles: OWF offers a user task in a lane to the group of the lane's name too, so a task for a role is
+    // in the lane named exactly as its group; a task for one person in a lane is offered to the lane's group as well
+    {
+        const lanes = model.lanes ?? [];
+        for (const n of nodes.values()) {
+            if (n.type !== 'userTask') continue;
+            const groups = (n.el.attrs.candidateGroups ?? '').split(',').map(g => g.trim()).filter(g => g && !/[$#{]/.test(g));
+            const person = n.el.attrs.assignee || n.el.attrs.candidateUsers;
+            const in_ = lanes.filter(l => l.refs.has(n.id));
+            if (!in_.length) {
+                if (groups.length) add('M16', 'warning', `${model.label(n)} is for ${groups.join(', ')} and is in no lane: give each role that acts its own lane, named as its group`, n.id);
+                continue;
+            }
+            if (person && !groups.length) add('M16', 'warning', `${model.label(n)} is for one person (${person}) and is in the lane '${in_.map(l => l.name).join("', '")}': OWF offers it to that group too`, n.id);
+            else if (groups.length && !in_.some(l => groups.includes(l.name)))
+                add('M16', 'warning', `${model.label(n)} is for ${groups.join(', ')} and is in the lane '${in_.map(l => l.name).join("', '")}': OWF offers it to the lane's group too; name the lane as the group`, n.id);
         }
     }
 

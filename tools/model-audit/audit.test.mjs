@@ -178,3 +178,18 @@ test('M15: a wait on a person or a message with no deadline, reminder or escalat
     // a policy that only sets a due date is not a way out
     assert.deepEqual(at(out, { policyTexts: ['Rule: Due\n  on <task created>\n  then <set due date> to 2 working days'] }), ['Ruled']);
 });
+
+test('M16: a task for a role is in the lane of that role, named exactly as its group', () => {
+    const at = source => auditModel(readModel(source), { feature: 'Scenario: x' }).filter(f => f.check === 'M16').map(f => f.at);
+    const pool = (lanes, tasks) => `<?xml version="1.0"?><bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn">
+      <bpmn:process id="P" isExecutable="true"><bpmn:laneSet id="LS">${lanes}</bpmn:laneSet>${tasks}</bpmn:process></bpmn:definitions>`;
+    const lane = (name, ...refs) => `<bpmn:lane id="L_${name.replace(/\W/g, '')}" name="${name}">${refs.map(r => `<bpmn:flowNodeRef>${r}</bpmn:flowNodeRef>`).join('')}</bpmn:lane>`;
+    // in the lane of its group: fine; a lane named otherwise ("App Owner" for AppOwner) offers it to another group too
+    assert.deepEqual(at(pool(lane('AppOwner', 'A') + lane('App Owner', 'B'), `<bpmn:userTask id="A" camunda:candidateGroups="AppOwner"/><bpmn:userTask id="B" camunda:candidateGroups="AppOwner"/>`)), ['B']);
+    // a task for one person in a lane: the lane's group may take it too
+    assert.deepEqual(at(pool(lane('Requester', 'C'), `<bpmn:userTask id="C" camunda:assignee="\${data.requester}"/>`)), ['C']);
+    // roles that act and no lanes at all: each task named once
+    assert.deepEqual(at(bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="D" camunda:candidateGroups="Manager"/><bpmn:endEvent id="E"/>`, [['S', 'D'], ['D', 'E']])), ['D']);
+    // a task with no role, or one by expression, outside lanes: not this check's
+    assert.deepEqual(at(bpmn(`<bpmn:startEvent id="S"/><bpmn:userTask id="F"/><bpmn:userTask id="G" camunda:candidateGroups="\${data.team}"/><bpmn:endEvent id="E"/>`, [['S', 'F'], ['F', 'G'], ['G', 'E']])), []);
+});
