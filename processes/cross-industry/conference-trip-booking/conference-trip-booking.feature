@@ -30,6 +30,7 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "ann" |
       | conference | "DevCon" |
@@ -69,9 +70,11 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "bob" |
       | conference | "DevCon" |
+      And user:tester @login with role of "TravelDesk"
       And @invoke element:Desk in :c
         | hotel | "Inn" |
     Then @check :c passed element:Full
@@ -109,9 +112,11 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "cy" |
       | conference | "DevCon" |
+      And user:tester @login with role of "TravelDesk"
       And @invoke element:Desk in :c
         | hotel | "" |
     Then @check :c passed element:CancelFlight
@@ -149,9 +154,11 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "fay" |
       | conference | "DevCon" |
+      And user:tester @login with role of "TravelDesk"
       And @invoke element:Desk in :c
     Then @check :c passed element:CancelFlight
       And @check :c passed element:CancelPlace
@@ -188,6 +195,7 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "di" |
       | conference | "DevCon" |
@@ -227,6 +235,7 @@ Feature: Conference Trip Booking
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:conference-trip-booking as :c
       | traveller | "ed" |
       | conference | "DevCon" |

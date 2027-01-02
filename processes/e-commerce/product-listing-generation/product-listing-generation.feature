@@ -18,9 +18,11 @@ Feature: Product Listing Generation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-listing-generation as :c
       | sku | "K-1" |
       | sheet | "kettle…" |
+      And user:tester @login with role of "Merchandiser"
       And @invoke element:Approve in :c
         | decision | "approve" |
     Then @check :c passed element:Live
@@ -46,9 +48,11 @@ Feature: Product Listing Generation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-listing-generation as :c
       | sku | "B-2" |
       | sheet | "blender…" |
+      And user:tester @login with role of "Merchandiser"
       And @invoke element:Fill in :c
         | specs | "1.5l, 800W" |
       And @invoke element:Approve in :c
@@ -76,9 +80,11 @@ Feature: Product Listing Generation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-listing-generation as :c
       | sku | "T-3" |
       | sheet | "toaster…" |
+      And user:tester @login with role of "Merchandiser"
       And @invoke element:Approve in :c
         | decision | "reject" |
     Then @check :c passed element:Write 2 times

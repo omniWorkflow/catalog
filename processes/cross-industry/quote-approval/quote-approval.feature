@@ -10,11 +10,13 @@ Feature: Quote Approval
       """javascript
       return {"quoteNumber":"Q-1"};
       """
+    And user:tester @login with role of "System"
     When @start process:quote-approval as :c
       | customer | "Acme" |
       | sku | "W-1" |
       | quantity | 10 |
       | discount | 5 |
+      And user:tester @login with role of "Customer"
       And @invoke element:Customer in :c
         | response | "accept" |
     Then @check :c passed element:Won
@@ -31,25 +33,34 @@ Feature: Quote Approval
       """javascript
       return {"quoteNumber":"Q-2"};
       """
+    And user:tester @login with role of "System"
     When @start process:quote-approval as :c
       | customer | "Beta" |
       | sku | "W-2" |
       | quantity | 100 |
       | discount | 20 |
+      And user:tester @login with role of "SalesManager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Customer in :c
         | response | "revise" |
+      And user:tester @login with role of "SalesRep"
       And @invoke element:Rework in :c
         | discount | 30 |
+      And user:tester @login with role of "SalesManager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Finance in :c
         | decision | "reject" |
+      And user:tester @login with role of "SalesRep"
       And @invoke element:Rework in :c
         | discount | 25 |
+      And user:tester @login with role of "SalesManager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Customer in :c
         | response | "accept" |
     Then @check :c passed element:Finance
@@ -67,17 +78,22 @@ Feature: Quote Approval
       """javascript
       return {"quoteNumber":"Q-3"};
       """
+    And user:tester @login with role of "System"
     When @start process:quote-approval as :c
       | customer | "Gamma" |
       | sku | "W-3" |
       | quantity | 5 |
       | discount | 40 |
+      And user:tester @login with role of "SalesManager"
       And @invoke element:Manager in :c
         | decision | "reject" |
+      And user:tester @login with role of "SalesRep"
       And @invoke element:Rework in :c
         | discount | 28 |
+      And user:tester @login with role of "SalesManager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Finance in :c
         | decision | "approve" |
       And @invoke element:Lapse in :c

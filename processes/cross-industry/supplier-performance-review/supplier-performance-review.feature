@@ -10,8 +10,10 @@ Feature: Supplier Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-performance-review as :c
       | supplier | "Boxco" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Rate in :c
         | buyerRating | 5 |
     Then @check :c passed element:Preferred
@@ -29,8 +31,10 @@ Feature: Supplier Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-performance-review as :c
       | supplier | "Deskco" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Rate in :c
         | buyerRating | 3 |
       And @invoke element:Plan in :c
@@ -54,8 +58,10 @@ Feature: Supplier Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-performance-review as :c
       | supplier | "Servo" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Rate in :c
         | buyerRating | 3 |
       And @invoke element:Plan in :c
@@ -63,6 +69,7 @@ Feature: Supplier Performance Review
       And @invoke element:PlanRuns in :c
       And @invoke element:Wait in :c
         | improved | false |
+      And user:tester @login with role of "CategoryManager"
       And @invoke element:Category in :c
         | decision | "keep" |
     Then @check :c passed element:Watch
@@ -77,10 +84,13 @@ Feature: Supplier Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-performance-review as :c
       | supplier | "Slowco" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Rate in :c
         | buyerRating | 1 |
+      And user:tester @login with role of "CategoryManager"
       And @invoke element:Category in :c
         | decision | "exit" |
     Then @check :c passed element:Exited

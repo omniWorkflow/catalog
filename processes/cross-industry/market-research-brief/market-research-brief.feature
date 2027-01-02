@@ -26,8 +26,10 @@ Feature: Market Research Brief
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:market-research-brief as :c
       | market | "Home batteries" |
+      And user:tester @login with role of "Analyst"
       And @invoke element:Review in :c
         | decision | "reject" |
         | comments | "Add installers" |
@@ -65,8 +67,10 @@ Feature: Market Research Brief
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:market-research-brief as :c
       | market | "Space tourism" |
+      And user:tester @login with role of "Analyst"
       And @invoke element:Review in :c
         | decision | "reject" |
         | comments | "No sources" |

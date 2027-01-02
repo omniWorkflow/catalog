@@ -14,6 +14,7 @@ Feature: Goods Receipt
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:goods-receipt as :c
       | poNumber | "PO-1" |
       | received | 100 |
@@ -35,9 +36,11 @@ Feature: Goods Receipt
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:goods-receipt as :c
       | poNumber | "PO-2" |
       | received | 99 |
+      And user:tester @login with role of "Quality"
       And @invoke element:Sample in :c
         | lotOk | true |
     Then @check :c passed element:Sample
@@ -58,11 +61,14 @@ Feature: Goods Receipt
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:goods-receipt as :c
       | poNumber | "PO-3" |
       | received | 110 |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Buyer in :c
         | acceptDiff | true |
+      And user:tester @login with role of "Quality"
       And @invoke element:Sample in :c
         | lotOk | false |
     Then @check :c passed element:Buyer
@@ -83,9 +89,11 @@ Feature: Goods Receipt
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:goods-receipt as :c
       | poNumber | "PO-4" |
       | received | 50 |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Buyer in :c
         | acceptDiff | false |
     Then @check :c passed element:Returned

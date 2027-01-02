@@ -3,9 +3,11 @@ Feature: Incident Investigation
   logs show the cause; then the report is written.
 
   Scenario: All three steps, in the investigator's order
+    Given user:tester @login with role of "System"
     When @start process:incident-investigation as :i
       | summary | "Server room flooded" |
       | severity | "high" |
+      And user:tester @login with role of "Investigator"
       And @invoke element:Evidence in :i
         | items | 12 |
       And @invoke element:Interview in :i
@@ -19,9 +21,11 @@ Feature: Incident Investigation
       And @check :i status is "end"
 
   Scenario: The logs show the cause first: the rest is not needed
+    Given user:tester @login with role of "System"
     When @start process:incident-investigation as :i
       | summary | "Orders lost" |
       | severity | "low" |
+      And user:tester @login with role of "Investigator"
       And @invoke element:Logs in :i
         | causeFound | true |
     Then @check :i element:Report status is "wait"

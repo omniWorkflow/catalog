@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn2:definitions xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+<bpmn2:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
   <bpmn2:collaboration id="Collaboration_07fl126">
     <bpmn2:participant id="Participant_037wpf8" name="Expenses" processRef="Process_1" />
   </bpmn2:collaboration>
@@ -32,6 +32,11 @@
       <bpmn2:incoming>SequenceFlow_07c9c10</bpmn2:incoming>
     </bpmn2:endEvent>
     <bpmn2:userTask id="UserTask_15cxksq" name="Submit Claim"><bpmn2:documentation>The employee submits the expense claim.</bpmn2:documentation>
+      <bpmn2:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="amount" label="Amount" type="long" />
+        </camunda:formData>
+      </bpmn2:extensionElements>
       <bpmn2:incoming>SequenceFlow_0846xgj</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_05jihqv</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1ptyxti</bpmn2:outgoing>
@@ -40,6 +45,11 @@
       <bpmn2:outgoing>SequenceFlow_0846xgj</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:userTask id="UserTask_1ol4fws" name="Approve Claim"><bpmn2:documentation>The manager approves or rejects the claim.</bpmn2:documentation>
+      <bpmn2:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="approved" label="Approved" type="boolean" />
+        </camunda:formData>
+      </bpmn2:extensionElements>
       <bpmn2:incoming>SequenceFlow_1ptyxti</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_05g6gi9</bpmn2:outgoing>
     </bpmn2:userTask>
@@ -56,12 +66,22 @@
       <bpmn2:outgoing>SequenceFlow_152phgu</bpmn2:outgoing>
     </bpmn2:userTask>
     <bpmn2:userTask id="UserTask_19lc7mm" name="Resubmit"><bpmn2:documentation>The employee decides to resubmit a rejected claim or cancel it.</bpmn2:documentation>
+      <bpmn2:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="resubmit" label="Resubmit" type="boolean" />
+        </camunda:formData>
+      </bpmn2:extensionElements>
       <bpmn2:incoming>SequenceFlow_1aoz9tr</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_19tdlsw</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_05jihqv</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_04kjfk3</bpmn2:outgoing>
     </bpmn2:userTask>
     <bpmn2:userTask id="UserTask_07xphjx" name="Financial Review"><bpmn2:documentation>Finance reviews the approved claim and accepts it (reviewed) or rejects it; a claim Finance does not accept goes back to the employee.</bpmn2:documentation>
+      <bpmn2:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="reviewed" label="Reviewed" type="boolean" />
+        </camunda:formData>
+      </bpmn2:extensionElements>
       <bpmn2:incoming>SequenceFlow_14vjjfp</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15f2eq0</bpmn2:outgoing>
     </bpmn2:userTask>

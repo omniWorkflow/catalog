@@ -18,12 +18,14 @@ Feature: Subscription Cancellation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-cancellation as :c
       | customer | "C-1" |
       | reason | "price" |
       | tenureMonths | 24 |
       | monthlyPrice | 30 |
       | daysLeft | 10 |
+      And user:tester @login with role of "RetentionAgent"
       And @invoke element:Retention in :c
         | accepted | true |
     Then @check :c passed element:Discount
@@ -48,6 +50,7 @@ Feature: Subscription Cancellation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-cancellation as :c
       | customer | "C-2" |
       | reason | "not-using" |
@@ -77,12 +80,14 @@ Feature: Subscription Cancellation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-cancellation as :c
       | customer | "C-3" |
       | reason | "price" |
       | tenureMonths | 18 |
       | monthlyPrice | 30 |
       | daysLeft | 0 |
+      And user:tester @login with role of "RetentionAgent"
       And @invoke element:Retention in :c
         | accepted | false |
     Then @check :c passed element:Cancelled

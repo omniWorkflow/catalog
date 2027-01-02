@@ -10,11 +10,14 @@ Feature: Support Ticket
       """javascript
       return {};
       """
+    And user:tester @login with role of "Agent"
     When @start process:support-ticket as :c
       | customer | "ann" |
       | subject | "Password" |
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Respond in :c
         | status | "solved" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Solved in :c
         | confirmed | true |
     Then @check :c passed element:Survey
@@ -32,16 +35,22 @@ Feature: Support Ticket
       """javascript
       return {};
       """
+    And user:tester @login with role of "Agent"
     When @start process:support-ticket as :c
       | customer | "bob" |
       | subject | "Sync fails" |
       And @invoke element:Breach in :c
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Respond in :c
         | status | "waiting" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Customer in :c
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Work in :c
         | status | "escalate" |
+      And user:tester @login with role of "Tier2"
       And @invoke element:Tier2 in :c
+      And user:tester @login with role of "Customer"
       And @invoke element:Solved in :c
         | confirmed | true |
     Then @check :c passed element:TellLead
@@ -60,13 +69,17 @@ Feature: Support Ticket
       """javascript
       return {};
       """
+    And user:tester @login with role of "Agent"
     When @start process:support-ticket as :c
       | customer | "cy" |
       | subject | "Slow" |
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Respond in :c
         | status | "solved" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Solved in :c
         | confirmed | false |
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Work in :c
         | status | "waiting" |
       And @invoke element:Silent in :c
@@ -83,9 +96,11 @@ Feature: Support Ticket
       """javascript
       return {};
       """
+    And user:tester @login with role of "Agent"
     When @start process:support-ticket as :c
       | customer | "dee" |
       | subject | "Invoice copy" |
+      And user:tester @login with role of "Support Lead"
       And @invoke element:Respond in :c
         | status | "solved" |
       And @invoke element:ConfirmSilent in :c

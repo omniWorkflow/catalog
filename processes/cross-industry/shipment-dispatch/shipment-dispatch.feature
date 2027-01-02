@@ -14,9 +14,11 @@ Feature: Shipment Dispatch
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:shipment-dispatch as :c
       | carrier | "FastCo" |
       | dangerous | false |
+      And user:tester @login with role of "Dock"
       And @invoke element:Collect in :c
     Then @check :c passed element:Gone
       And @check :c passed element:Declare 0 times
@@ -36,12 +38,15 @@ Feature: Shipment Dispatch
       """javascript
       return {"carrier":"NextCo"};
       """
+    And user:tester @login with role of "System"
     When @start process:shipment-dispatch as :c
       | carrier | "SlowCo" |
       | dangerous | true |
+      And user:tester @login with role of "DgSpecialist"
       And @invoke element:Declare in :c
         | unNumber | "UN1263" |
       And @invoke element:Missed in :c
+      And user:tester @login with role of "Dock"
       And @invoke element:Collect in :c
     Then @check :c passed element:Declare
       And @check :c passed element:Rebook
@@ -63,6 +68,7 @@ Feature: Shipment Dispatch
       """javascript
       return {"carrier":"NextCo"};
       """
+    And user:tester @login with role of "System"
     When @start process:shipment-dispatch as :c
       | carrier | "SlowCo" |
       | dangerous | false |
@@ -70,6 +76,7 @@ Feature: Shipment Dispatch
       And @invoke element:Missed in :c
       And @invoke element:Missed in :c
     Then @check :c passed element:Rebook 2 times
+    And user:tester @login with role of "Dock"
     When @invoke element:DockDecides in :c
         | decision | "hold" |
     Then @check :c passed element:HeldOver
@@ -90,12 +97,14 @@ Feature: Shipment Dispatch
       """javascript
       return {"carrier":"NextCo"};
       """
+    And user:tester @login with role of "System"
     When @start process:shipment-dispatch as :c
       | carrier | "SlowCo" |
       | dangerous | false |
       And @invoke element:Missed in :c
       And @invoke element:Missed in :c
       And @invoke element:Missed in :c
+      And user:tester @login with role of "Dock"
       And @invoke element:DockDecides in :c
         | decision | "rebook" |
       And @invoke element:Collect in :c

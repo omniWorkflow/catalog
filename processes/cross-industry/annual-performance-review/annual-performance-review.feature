@@ -10,11 +10,13 @@ Feature: Annual Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "Employee"
     When @start process:annual-performance-review as :c
       | employee | "maria.garcia" |
       | year | 2026 |
       And @invoke element:SelfAssess in :c
         | selfRating | 4 |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerRates in :c
         | rating | 4 |
       And @invoke element:Meeting in :c
@@ -33,16 +35,20 @@ Feature: Annual Performance Review
       """javascript
       return {};
       """
+    And user:tester @login with role of "Employee"
     When @start process:annual-performance-review as :c
       | employee | "tom.lee" |
       | year | 2026 |
       And @invoke element:Reminder in :c
       And @invoke element:SelfAssess in :c
         | selfRating | 4 |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerRates in :c
         | rating | 1 |
+      And user:tester @login with role of "HR"
       And @invoke element:Calibrate in :c
         | rating | 2 |
+      And user:tester @login with role of "Manager"
       And @invoke element:Meeting in :c
       And @invoke element:ImprovementPlan in :c
     Then @check :c passed element:Remind

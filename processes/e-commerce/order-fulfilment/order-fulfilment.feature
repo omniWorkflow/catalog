@@ -22,11 +22,14 @@ Feature: Order Fulfilment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:order-fulfilment as :c
       | orderNumber | "SO-1" |
       | postcode | "M1" |
+      And user:tester @login with role of "Picker"
       And @invoke element:Pick in :c
         | pickOk | true |
+      And user:tester @login with role of "Packer"
       And @invoke element:Pack in :c
         | weightKg | 2 |
     Then @check :c passed element:Shipped
@@ -56,13 +59,16 @@ Feature: Order Fulfilment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:order-fulfilment as :c
       | orderNumber | "SO-2" |
       | postcode | "B2" |
+      And user:tester @login with role of "Picker"
       And @invoke element:Pick in :c
         | pickOk | false |
       And @invoke element:Pick in :c
         | pickOk | true |
+      And user:tester @login with role of "Packer"
       And @invoke element:Pack in :c
         | weightKg | 9 |
     Then @check :c passed element:SplitShip
@@ -92,9 +98,11 @@ Feature: Order Fulfilment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:order-fulfilment as :c
       | orderNumber | "SO-3" |
       | postcode | "M4" |
+      And user:tester @login with role of "Picker"
       And @invoke element:Pick in :c
         | pickOk | false |
       And @invoke element:Pick in :c

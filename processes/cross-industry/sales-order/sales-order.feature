@@ -26,6 +26,7 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Acme" |
       | amount | 500 |
@@ -60,13 +61,17 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Beta" |
       | amount | 9000 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Control in :c
         | decision | "prepay" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Prepay in :c
         | paid | true |
+      And user:tester @login with role of "Customer"
       And @invoke element:Consent in :c
         | agree | true |
     Then @check :c passed element:Prepay
@@ -99,11 +104,14 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Gamma" |
       | amount | 9000 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Control in :c
         | decision | "release" |
+      And user:tester @login with role of "Customer"
       And @invoke element:Consent in :c
         | agree | false |
     Then @check :c passed element:CancelReservation
@@ -137,9 +145,11 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Delta" |
       | amount | 9000 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Control in :c
         | decision | "prepay" |
       And @invoke element:Unpaid in :c
@@ -173,9 +183,11 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Eps" |
       | amount | 9000 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Control in :c
         | decision | "cancel" |
     Then @check :c passed element:TellCustomer
@@ -208,11 +220,14 @@ Feature: Sales Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:sales-order as :c
       | customer | "Zeta" |
       | amount | 9000 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Control in :c
         | decision | "prepay" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Prepay in :c
         | paid | false |
     Then @check :c passed element:Reserve 0 times

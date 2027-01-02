@@ -22,9 +22,11 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-1" |
       | fault | "No power" |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "repair" |
       And @invoke element:Repair in :c
@@ -57,9 +59,11 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-2" |
       | fault | "Cracked" |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "replace" |
     Then @check :c passed element:Replaced
@@ -87,11 +91,14 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-3" |
       | fault | "Noise" |
+      And user:tester @login with role of "Customer"
       And @invoke element:CustomerAccepts in :c
         | acceptQuote | true |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "no-fault" |
     Then @check :c passed element:Quote
@@ -121,9 +128,11 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-4" |
       | fault | "Screen" |
+      And user:tester @login with role of "Customer"
       And @invoke element:CustomerAccepts in :c
         | acceptQuote | false |
     Then @check :c passed element:NoRepair
@@ -150,9 +159,11 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-5" |
       | fault | "No power" |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "repair" |
       And @invoke element:Repair in :c
@@ -184,11 +195,14 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-6" |
       | fault | "Noise" |
+      And user:tester @login with role of "Customer"
       And @invoke element:CustomerAccepts in :c
         | acceptQuote | true |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "repair" |
       And @invoke element:Repair in :c
@@ -218,11 +232,14 @@ Feature: Warranty Claim
       """javascript
       return {"charged":true};
       """
+    And user:tester @login with role of "System"
     When @start process:warranty-claim as :c
       | serial | "SN-7" |
       | fault | "Cracked" |
+      And user:tester @login with role of "Customer"
       And @invoke element:CustomerAccepts in :c
         | acceptQuote | true |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | diagnosis | "replace" |
     Then @check :c passed element:ChargeReplacement

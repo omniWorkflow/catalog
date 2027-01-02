@@ -10,6 +10,7 @@ Feature: Quality Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "Inspector"
     When @start process:quality-inspection as :c
       | batch | "B-1" |
       And @invoke element:Inspect in :c
@@ -27,11 +28,14 @@ Feature: Quality Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "Inspector"
     When @start process:quality-inspection as :c
       | batch | "B-2" |
       And @invoke element:Inspect in :c
         | result | "minor" |
+      And user:tester @login with role of "Production"
       And @invoke element:Rework in :c
+      And user:tester @login with role of "Inspector"
       And @invoke element:Inspect in :c
         | result | "pass" |
     Then @check :c passed element:Rework
@@ -48,13 +52,17 @@ Feature: Quality Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "Inspector"
     When @start process:quality-inspection as :c
       | batch | "B-3" |
       And @invoke element:Inspect in :c
         | result | "minor" |
+      And user:tester @login with role of "Production"
       And @invoke element:Rework in :c
+      And user:tester @login with role of "Inspector"
       And @invoke element:Inspect in :c
         | result | "minor" |
+      And user:tester @login with role of "QualityManager"
       And @invoke element:Manager in :c
         | disposition | "concession" |
     Then @check :c passed element:Manager
@@ -71,12 +79,15 @@ Feature: Quality Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "Inspector"
     When @start process:quality-inspection as :c
       | batch | "B-4" |
       And @invoke element:Inspect in :c
         | result | "major" |
+      And user:tester @login with role of "QualityManager"
       And @invoke element:Manager in :c
         | disposition | "scrap" |
+      And user:tester @login with role of "QualityEngineer"
       And @invoke element:Capa in :c
         | rootCause | "Worn tool" |
     Then @check :c passed element:Capa
@@ -93,15 +104,18 @@ Feature: Quality Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "Inspector"
     When @start process:quality-inspection as :c
       | batch | "B-5" |
       And @invoke element:Inspect in :c
         | result | "major" |
+      And user:tester @login with role of "QualityManager"
       And @invoke element:Manager in :c
     Then @check :c passed element:Release 0 times
       And @check :c passed element:Scrap 0 times
     When @invoke element:Manager in :c
         | disposition | "scrap" |
+      And user:tester @login with role of "QualityEngineer"
       And @invoke element:Capa in :c
         | rootCause | "Contaminated resin" |
     Then @check :c passed element:Manager 2 times

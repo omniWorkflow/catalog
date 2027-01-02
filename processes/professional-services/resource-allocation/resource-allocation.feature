@@ -10,7 +10,9 @@ Feature: Resource Allocation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:resource-allocation as :c
+    And user:tester @login with role of "ProjectManager"
     And @invoke element:Confirm in :c
     Then @check :c passed element:Allocated
       And @check :c status is "end"
@@ -24,7 +26,9 @@ Feature: Resource Allocation
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:resource-allocation as :c
+    And user:tester @login with role of "PortfolioManager"
     And @invoke element:Escalate in :c
     Then @check :c passed element:Shortage
       And @check :c passed element:Reserve 0 times

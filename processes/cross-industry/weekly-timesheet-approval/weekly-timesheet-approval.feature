@@ -6,6 +6,7 @@ Feature: Weekly Timesheet Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:weekly-timesheet-approval as :c
       | employee | "david.kim" |
       | hours | 38 |
@@ -18,13 +19,17 @@ Feature: Weekly Timesheet Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:weekly-timesheet-approval as :c
       | employee | "david.kim" |
       | hours | 90 |
+      And user:tester @login with role of "Employee"
       And @invoke element:Correct in :c
         | hours | 46 |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerApproves in :c
         | decision | "reject" |
+      And user:tester @login with role of "Employee"
       And @invoke element:Correct in :c
         | hours | 40 |
     Then @check :c passed element:Correct
@@ -38,10 +43,12 @@ Feature: Weekly Timesheet Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:weekly-timesheet-approval as :c
       | employee | "lisa.wang" |
       | hours | 45 |
       And @invoke element:Escalate in :c
+      And user:tester @login with role of "DeputyManager"
       And @invoke element:DeputyApproves in :c
         | decision | "approve" |
     Then @check :c passed element:DeputyApproves

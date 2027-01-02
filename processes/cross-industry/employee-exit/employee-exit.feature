@@ -14,14 +14,17 @@ Feature: Employee Exit
       """javascript
       return {};
       """
+    And user:tester @login with role of "IT"
     When @start process:employee-exit as :c
       | employee | "ana.ruiz" |
       | lastDay | "2026-12-31" |
       | wantsInterview | true |
       And @invoke element:ReturnEquipment in :c
         | returned | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Handover in :c
         | handedOver | true |
+      And user:tester @login with role of "HR"
       And @invoke element:ExitInterview in :c
         | feedback | "Good team" |
     Then @check :c passed element:ExitInterview
@@ -43,12 +46,14 @@ Feature: Employee Exit
       """javascript
       return {};
       """
+    And user:tester @login with role of "IT"
     When @start process:employee-exit as :c
       | employee | "tom.lee" |
       | lastDay | "2027-01-15" |
       | wantsInterview | false |
       And @invoke element:ReturnEquipment in :c
         | returned | false |
+      And user:tester @login with role of "Manager"
       And @invoke element:Handover in :c
         | handedOver | true |
     Then @check :c passed element:Deduct
@@ -70,12 +75,14 @@ Feature: Employee Exit
       """javascript
       return {};
       """
+    And user:tester @login with role of "IT"
     When @start process:employee-exit as :c
       | employee | "kim.cho" |
       | lastDay | "2027-02-28" |
       | wantsInterview | false |
       And @invoke element:ReturnEquipment in :c
         | returned | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Handover in :c
         | handedOver | false |
     Then @check :c passed element:FinalPay 0 times

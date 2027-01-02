@@ -14,6 +14,7 @@ Feature: Monthly Report Distribution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:monthly-report-distribution as :c
       | month | "2026-11" |
     Then @check :c passed element:Sent
@@ -35,8 +36,10 @@ Feature: Monthly Report Distribution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:monthly-report-distribution as :c
       | month | "2026-10" |
+      And user:tester @login with role of "ReportingAnalyst"
       And @invoke element:Chase in :c
         | missingSources | 0 |
     Then @check :c passed element:Chase
@@ -57,9 +60,11 @@ Feature: Monthly Report Distribution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:monthly-report-distribution as :c
       | month | "2026-09" |
       And @invoke element:OneDay in :c
+      And user:tester @login with role of "Controller"
       And @invoke element:Controller in :c
         | decision | "approve" |
     Then @check :c passed element:Controller
@@ -80,10 +85,13 @@ Feature: Monthly Report Distribution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:monthly-report-distribution as :c
       | month | "2026-08" |
+      And user:tester @login with role of "ReportingAnalyst"
       And @invoke element:Chase in :c
         | missingSources | 1 |
+      And user:tester @login with role of "Controller"
       And @invoke element:Controller in :c
         | decision | "reject" |
     Then @check :c passed element:Held

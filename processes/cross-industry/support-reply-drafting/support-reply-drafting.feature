@@ -14,9 +14,11 @@ Feature: Support Reply Drafting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:support-reply-drafting as :c
       | customer | "ann" |
       | message | "Where is my order?" |
+      And user:tester @login with role of "SupportAgent"
       And @invoke element:Check in :c
     Then @check :c passed element:Check
       And @check :c passed element:Sent
@@ -38,9 +40,11 @@ Feature: Support Reply Drafting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:support-reply-drafting as :c
       | customer | "bob" |
       | message | "Complaint" |
+      And user:tester @login with role of "SupportAgent"
       And @invoke element:Write in :c
         | draft | "Dear Bob…" |
     Then @check :c passed element:Write
@@ -63,9 +67,11 @@ Feature: Support Reply Drafting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:support-reply-drafting as :c
       | customer | "cy" |
       | message | "Refund?" |
+      And user:tester @login with role of "SupportAgent"
       And @invoke element:Check in :c
     Then @check :c passed element:Check
       And @check :c passed element:Write 0 times

@@ -10,12 +10,15 @@ Feature: Budget Request Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:budget-request-approval as :c
       | department | "IT" |
       | amount | 20000 |
       | purpose | "Laptops" |
+      And user:tester @login with role of "FinanceAnalyst"
       And @invoke element:FinanceReview in :c
         | recommendation | "support" |
+      And user:tester @login with role of "DepartmentHead"
       And @invoke element:DeptHead in :c
         | decision | "approve" |
     Then @check :c passed element:Allocated
@@ -34,15 +37,19 @@ Feature: Budget Request Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:budget-request-approval as :c
       | department | "Ops" |
       | amount | 80000 |
       | purpose | "" |
+      And user:tester @login with role of "Requester"
       And @invoke element:ReturnToAuthor in :c
         | purpose | "New warehouse racking" |
         | amount | 80000 |
+      And user:tester @login with role of "FinanceAnalyst"
       And @invoke element:FinanceReview in :c
         | recommendation | "support" |
+      And user:tester @login with role of "ExecutiveCommittee"
       And @invoke element:Committee in :c
         | decision | "reject" |
     Then @check :c passed element:ReturnToAuthor
@@ -60,10 +67,12 @@ Feature: Budget Request Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:budget-request-approval as :c
       | department | "Sales" |
       | amount | 5000 |
       | purpose | "Team event" |
+      And user:tester @login with role of "FinanceAnalyst"
       And @invoke element:FinanceReview in :c
         | recommendation | "decline" |
     Then @check :c passed element:Inform
@@ -80,6 +89,7 @@ Feature: Budget Request Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:budget-request-approval as :c
       | department | "HR" |
       | amount | 0 |

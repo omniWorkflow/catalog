@@ -18,7 +18,9 @@ Feature: Change Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-order as :c
+    And user:tester @login with role of "ProjectManager"
     And @invoke element:Approve in :c
       | approved | true |
     Then @check :c passed element:Applied
@@ -41,7 +43,9 @@ Feature: Change Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-order as :c
+    And user:tester @login with role of "ProjectManager"
     And @invoke element:Approve in :c
       | approved | false |
     Then @check :c passed element:NotifyRejected
@@ -65,6 +69,7 @@ Feature: Change Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-order as :c
     Then @check :c passed element:Applied
       And @check :c status is "end"
@@ -86,5 +91,6 @@ Feature: Change Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-order as :c
     Then @check :c element:Approve status is "wait"

@@ -14,11 +14,13 @@ Feature: Dispatch
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:dispatch as :c
       | requestId | "SR-1" |
       | customer | "Acme Foods" |
       | site | "Leeds depot" |
       | skill | "refrigeration" |
+    And user:tester @login with role of "Dispatcher"
     And @invoke element:Confirm in :c
     Then @check :c passed element:Notify
       And @check :c passed element:Dispatched
@@ -39,6 +41,7 @@ Feature: Dispatch
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:dispatch as :c
       | requestId | "SR-2" |
       | customer | "Acme Foods" |

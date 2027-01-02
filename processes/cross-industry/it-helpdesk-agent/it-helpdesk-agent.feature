@@ -18,6 +18,7 @@ Feature: IT Helpdesk Agent
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:it-helpdesk-agent as :c
       | user | "ann" |
       | question | "Locked out of VPN" |
@@ -45,9 +46,11 @@ Feature: IT Helpdesk Agent
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:it-helpdesk-agent as :c
       | user | "bob" |
       | question | "Printer?" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Human in :c
     Then @check :c passed element:Handled
       And @check :c passed element:Reply 0 times
@@ -71,9 +74,11 @@ Feature: IT Helpdesk Agent
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:it-helpdesk-agent as :c
       | user | "cy" |
       | question | "Legal question" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Human in :c
     Then @check :c passed element:Handled
       And @check :c data.turns is 1
@@ -96,6 +101,7 @@ Feature: IT Helpdesk Agent
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:it-helpdesk-agent as :c
       | user | "di" |
       | question | "VPN password expired" |
@@ -122,10 +128,12 @@ Feature: IT Helpdesk Agent
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:it-helpdesk-agent as :c
       | user | "ed" |
       | question | "Who approves software?" |
     Then @check :c passed element:Reply 0 times
+    And user:tester @login with role of "ServiceDesk"
     When @invoke element:Human in :c
     Then @check :c passed element:Handled
       And @check :c status is "end"

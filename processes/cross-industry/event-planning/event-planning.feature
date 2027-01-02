@@ -10,9 +10,11 @@ Feature: Event Planning
       """
 
   Scenario: Within budget: prepared and invited, no escalation
+    Given user:tester @login with role of "System"
     When @start process:event-planning as :e
       | eventName | "Launch" |
       | budget | 5000 |
+      And user:tester @login with role of "Organiser"
       And @invoke element:Venue in :e
         | venueFree | true |
         | cost | 3000 |
@@ -25,9 +27,11 @@ Feature: Event Planning
       And @check :e status is "end"
 
   Scenario: Over budget: the sponsor reviews it while the catering is ordered
+    Given user:tester @login with role of "System"
     When @start process:event-planning as :e
       | eventName | "Gala" |
       | budget | 5000 |
+      And user:tester @login with role of "Organiser"
       And @invoke element:Venue in :e
         | venueFree | true |
         | cost | 7000 |
@@ -36,6 +40,7 @@ Feature: Event Planning
       And @check :e element:Catering status is "wait"
     When @invoke element:Catering in :e
         | guests | 200 |
+      And user:tester @login with role of "Sponsor"
       And @invoke element:Sponsor in :e
         | newBudget | 7000 |
     Then @check :e passed element:Ready
@@ -43,9 +48,11 @@ Feature: Event Planning
       And @check :e status is "end"
 
   Scenario: No venue: the preparation stops, a new date is chosen and the event is planned again
+    Given user:tester @login with role of "System"
     When @start process:event-planning as :e
       | eventName | "Summit" |
       | budget | 5000 |
+      And user:tester @login with role of "Organiser"
       And @invoke element:Venue in :e
         | venueFree | false |
     Then @check :e passed element:NoVenue
@@ -65,9 +72,11 @@ Feature: Event Planning
       And @check :e status is "end"
 
   Scenario: No venue on any date: the organiser cancels the event instead
+    Given user:tester @login with role of "System"
     When @start process:event-planning as :e
       | eventName | "Retreat" |
       | budget | 5000 |
+      And user:tester @login with role of "Organiser"
       And @invoke element:Venue in :e
         | venueFree | false |
       And @invoke element:NewDate in :e

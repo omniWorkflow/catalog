@@ -14,6 +14,7 @@ Feature: Stock Replenishment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:stock-replenishment as :c
       | sku | "BOLT" |
     Then @check :c passed element:Fine
@@ -33,8 +34,10 @@ Feature: Stock Replenishment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:stock-replenishment as :c
       | sku | "NUT" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Confirm in :c
         | eta | "2026-12-10" |
     Then @check :c passed element:Ordered
@@ -56,11 +59,14 @@ Feature: Stock Replenishment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:stock-replenishment as :c
       | sku | "MOTOR" |
+      And user:tester @login with role of "Planner"
       And @invoke element:Planner in :c
         | quantity | 20 |
       And @invoke element:Chase in :c
+      And user:tester @login with role of "Supplier"
       And @invoke element:Confirm in :c
         | eta | "2026-12-20" |
     Then @check :c passed element:Planner
@@ -83,10 +89,13 @@ Feature: Stock Replenishment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:stock-replenishment as :c
       | sku | "PUMP" |
+      And user:tester @login with role of "Planner"
       And @invoke element:Planner in :c
         | quantity | 10 |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Confirm in :c
         | eta | "2026-12-22" |
     Then @check :c passed element:Planner

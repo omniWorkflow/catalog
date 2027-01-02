@@ -14,7 +14,9 @@ Feature: Permit Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:permit-application as :c
+    And user:tester @login with role of "PermitOfficer"
     And @invoke element:Review in :c
       | approved | true |
     Then @check :c passed element:Issued
@@ -33,7 +35,9 @@ Feature: Permit Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:permit-application as :c
+    And user:tester @login with role of "PermitOfficer"
     And @invoke element:Review in :c
       | approved | false |
     Then @check :c passed element:TellDenied
@@ -53,7 +57,9 @@ Feature: Permit Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:permit-application as :c
+    And user:tester @login with role of "Applicant"
     And @invoke element:Missing in :c
       | documentsSent | false |
     Then @check :c passed element:TellIncomplete
@@ -74,10 +80,13 @@ Feature: Permit Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:permit-application as :c
+    And user:tester @login with role of "Applicant"
     And @invoke element:Missing in :c
       | documentsSent | true |
     Then @check :c passed element:Validate 2 times
+    And user:tester @login with role of "PermitOfficer"
     When @invoke element:Review in :c
       | approved | true |
     Then @check :c passed element:Issued

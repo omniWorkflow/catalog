@@ -10,6 +10,7 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-1" |
       | value | 30000 |
@@ -31,20 +32,25 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-2" |
       | value | 150000 |
       | supplier | "Cloudco" |
       And @invoke element:Decide in :c
         | decision | "renegotiate" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Negotiate in :c
         | agreed | true |
         | value | 140000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | legalOk | false |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Negotiate in :c
         | agreed | true |
         | value | 120000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | legalOk | true |
     Then @check :c passed element:Legal
@@ -61,12 +67,14 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-3" |
       | value | 50000 |
       | supplier | "Servo" |
       And @invoke element:Decide in :c
         | decision | "renegotiate" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Negotiate in :c
         | agreed | false |
     Then @check :c passed element:Ended
@@ -82,6 +90,7 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-4" |
       | value | 50000 |
@@ -101,6 +110,7 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-5" |
       | value | 10000 |
@@ -120,11 +130,13 @@ Feature: Contract Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "ContractOwner"
     When @start process:contract-renewal as :c
       | contract | "K-6" |
       | supplier | "Unknownco" |
       And @invoke element:Decide in :c
         | decision | "renew" |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | legalOk | true |
     Then @check :c passed element:Legal

@@ -30,8 +30,10 @@ Feature: Software Release
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:software-release as :c
       | version | "2.1.0" |
+      And user:tester @login with role of "ProductOwner"
       And @invoke element:SignOff in :c
         | decision | "approve" |
     Then @check :c passed element:Released
@@ -67,14 +69,19 @@ Feature: Software Release
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:software-release as :c
       | version | "2.2.0" |
+      And user:tester @login with role of "Developer"
       And @invoke element:Fix in :c
         | version | "2.2.1" |
+      And user:tester @login with role of "ProductOwner"
       And @invoke element:SignOff in :c
         | decision | "reject" |
+      And user:tester @login with role of "Developer"
       And @invoke element:Fix in :c
         | version | "2.2.2" |
+      And user:tester @login with role of "ProductOwner"
       And @invoke element:SignOff in :c
         | decision | "approve" |
     Then @check :c passed element:Fix

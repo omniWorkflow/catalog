@@ -3,6 +3,7 @@ Feature: pizza
   late a second time, the order is cancelled.
 
   Scenario: The pizza comes in time and is eaten
+    Given user:tester @login
     When @start process:pizza as :p
       And @invoke element:UserTask_1mku3j2 in :p
       And @invoke element:IntermediateCatchEvent_1wyy9ax in :p
@@ -12,6 +13,7 @@ Feature: pizza
       And @check :p status is "end"
 
   Scenario: Late: a complaint, then the pizza
+    Given user:tester @login
     When @start process:pizza as :p
       And @invoke element:UserTask_1mku3j2 in :p
       And @invoke element:IntermediateCatchEvent_1m0te3o in :p
@@ -22,6 +24,7 @@ Feature: pizza
       And @check :p status is "end"
 
   Scenario: Late twice: the order is cancelled
+    Given user:tester @login
     When @start process:pizza as :p
       And @invoke element:UserTask_1mku3j2 in :p
       And @invoke element:IntermediateCatchEvent_1m0te3o in :p
@@ -33,6 +36,7 @@ Feature: pizza
       And @check :p status is "end"
 
   Scenario: Late twice, the complaint made with no answer recorded: still cancelled
+    Given user:tester @login
     When @start process:pizza as :p
       And @invoke element:UserTask_1mku3j2 in :p
       And @invoke element:IntermediateCatchEvent_1m0te3o in :p

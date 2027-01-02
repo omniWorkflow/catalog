@@ -10,11 +10,13 @@ Feature: Expense Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:expense-claim as :c
       | employee | "ann" |
       | category | "meals" |
       | amount | 40 |
       | hasReceipt | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "approve" |
     Then @check :c passed element:Repaid
@@ -31,16 +33,23 @@ Feature: Expense Claim
       """javascript
       return {};
       """
+    And the resources:
+      | name  | groups       |
+      | Fiona | FinanceAudit |
+    And user:tester @login with role of "System"
     When @start process:expense-claim as :c
       | employee | "bob" |
       | category | "hotel" |
       | amount | 500 |
       | nights | 2 |
       | hasReceipt | false |
+      And user:tester @login with role of "Employee"
       And @invoke element:AddReceipt in :c
         | hasReceipt | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:Fiona @login
       And @invoke element:Finance in :c
         | amountAllowed | 400 |
     Then @check :c passed element:AddReceipt
@@ -60,11 +69,13 @@ Feature: Expense Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:expense-claim as :c
       | employee | "cy" |
       | category | "travel" |
       | amount | 120 |
       | hasReceipt | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "reject" |
     Then @check :c passed element:TellRejected
@@ -81,11 +92,13 @@ Feature: Expense Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:expense-claim as :c
       | employee | "di" |
       | category | "meals" |
       | amount | 45 |
       | hasReceipt | false |
+      And user:tester @login with role of "Employee"
       And @invoke element:AddReceipt in :c
         | hasReceipt | false |
     Then @check :c passed element:NoReceipt
@@ -103,13 +116,19 @@ Feature: Expense Claim
       """javascript
       return {};
       """
+    And the resources:
+      | name  | groups       |
+      | Fiona | FinanceAudit |
+    And user:tester @login with role of "System"
     When @start process:expense-claim as :c
       | employee | "ed" |
       | category | "travel" |
       | amount | 1200 |
       | hasReceipt | true |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:Fiona @login
       And @invoke element:Finance in :c
         | amountAllowed | 1500 |
     Then @check :c passed element:Finance

@@ -35,6 +35,7 @@ Feature: Trip Booking
       """
 
   Scenario: Confirmed: both booked, the itinerary sent
+    Given user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "ann" |
       | destination | "Lisbon" |
@@ -52,6 +53,7 @@ Feature: Trip Booking
       And @check :t status is "end"
 
   Scenario: Cancelled: each booking undone, the transaction cancelled, the traveller told
+    Given user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "bob" |
       | destination | "Oslo" |
@@ -68,6 +70,7 @@ Feature: Trip Booking
       And @check :t status is "end"
 
   Scenario: Called off before departure: the completed booking undone by compensation
+    Given user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "cy" |
       | destination | "Rome" |
@@ -86,6 +89,7 @@ Feature: Trip Booking
       And @check :t status is "end"
 
   Scenario: No decision recorded: the trip is not booked
+    Given user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "dee" |
       | destination | "Porto" |
@@ -106,6 +110,7 @@ Feature: Trip Booking
       """javascript
       return { hotelRef: null };
       """
+    And user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "eve" |
       | destination | "Vienna" |
@@ -123,6 +128,7 @@ Feature: Trip Booking
       """javascript
       return { flightRef: null };
       """
+    And user:tester @login with role of "Traveller"
     When @start process:trip-booking as :t
       | traveller | "fay" |
       | destination | "Riga" |

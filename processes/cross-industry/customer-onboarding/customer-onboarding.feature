@@ -18,14 +18,19 @@ Feature: Customer Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-onboarding as :c
       | customer | "Big" |
       | plan | "enterprise" |
+      And user:tester @login with role of "Onboarding"
       And @invoke element:Kickoff in :c
         | goals | "Roll out to 500" |
+      And user:tester @login with role of "SolutionsEngineer"
       And @invoke element:Sso in :c
+      And user:tester @login with role of "Onboarding"
       And @invoke element:Training in :c
       And @invoke element:Nudge in :c
+      And user:tester @login with role of "Customer"
       And @invoke element:Live in :c
     Then @check :c passed element:Sso
       And @check :c passed element:Csm
@@ -52,12 +57,15 @@ Feature: Customer Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-onboarding as :c
       | customer | "Small" |
       | plan | "team" |
+      And user:tester @login with role of "Onboarding"
       And @invoke element:Kickoff in :c
         | goals | "Ten users" |
       And @invoke element:Training in :c
+      And user:tester @login with role of "Customer"
       And @invoke element:Live in :c
     Then @check :c passed element:Done
       And @check :c passed element:Sso 0 times

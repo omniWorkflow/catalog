@@ -19,12 +19,15 @@ Feature: Mortgage Application
       if (input.valueDate != '2027-02-01') throw new Error('funds released without the completion date');
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:mortgage-application as :c
       | applicant | "ann" |
       | loan | 180000 |
       | income | 60000 |
+      And user:tester @login with role of "CaseOfficer"
       And @invoke element:Docs in :c
         | docsOk | true |
+      And user:tester @login with role of "Solicitor"
       And @invoke element:Solicitor in :c
         | completionDate | "2027-02-01" |
     Then @check :c passed element:Completed
@@ -49,6 +52,7 @@ Feature: Mortgage Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:mortgage-application as :c
       | applicant | "bob" |
       | loan | 400000 |
@@ -75,10 +79,12 @@ Feature: Mortgage Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:mortgage-application as :c
       | applicant | "cy" |
       | loan | 194000 |
       | income | 50000 |
+      And user:tester @login with role of "CaseOfficer"
       And @invoke element:Docs in :c
         | docsOk | true |
     Then @check :c passed element:TellRefused
@@ -104,10 +110,12 @@ Feature: Mortgage Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:mortgage-application as :c
       | applicant | "di" |
       | loan | 180000 |
       | income | 60000 |
+      And user:tester @login with role of "CaseOfficer"
       And @invoke element:Docs in :c
         | docsOk | false |
     Then @check :c passed element:TellRefused

@@ -18,8 +18,10 @@ Feature: Supplier Payment Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-payment-run as :c
       | runDate | "2026-12-11" |
+      And user:tester @login with role of "Treasury"
       And @invoke element:Release in :c
         | released | true |
     Then @check :c passed element:Remit
@@ -44,6 +46,7 @@ Feature: Supplier Payment Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-payment-run as :c
       | runDate | "2026-12-11" |
     Then @check :c passed element:NothingDue
@@ -66,8 +69,10 @@ Feature: Supplier Payment Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-payment-run as :c
       | runDate | "2026-12-18" |
+      And user:tester @login with role of "Treasury"
       And @invoke element:Prioritise in :c
         | total | 50000 |
       And @invoke element:Release in :c
@@ -94,10 +99,13 @@ Feature: Supplier Payment Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-payment-run as :c
       | runDate | "2026-12-24" |
+      And user:tester @login with role of "Treasury"
       And @invoke element:Release in :c
         | released | true |
+      And user:tester @login with role of "AccountsPayable"
       And @invoke element:FixFile in :c
         | corrected | true |
     Then @check :c passed element:FixFile
@@ -122,10 +130,13 @@ Feature: Supplier Payment Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-payment-run as :c
       | runDate | "2026-12-31" |
+      And user:tester @login with role of "Treasury"
       And @invoke element:Release in :c
         | released | true |
+      And user:tester @login with role of "AccountsPayable"
       And @invoke element:FixFile in :c
         | corrected | false |
     Then @check :c passed element:SendFile 1 times

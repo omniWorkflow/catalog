@@ -18,6 +18,7 @@ Feature: Supplier Invoice Approval
       """javascript
       return {"payDate":"2026-12-31"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Acme" |
       | invoiceNumber | "A-1" |
@@ -46,6 +47,7 @@ Feature: Supplier Invoice Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Acme" |
       | invoiceNumber | "A-1" |
@@ -73,13 +75,16 @@ Feature: Supplier Invoice Approval
       """javascript
       return {"payDate":"2027-01-15"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Build Co" |
       | invoiceNumber | "B-9" |
       | amount | 25000 |
       | orderNumber | "PO-8" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:HolderApproves in :c
         | holderDecision | "approve" |
+      And user:tester @login with role of "FinanceDirector"
       And @invoke element:DirectorApproves in :c
         | directorDecision | "approve" |
     Then @check :c passed element:DirectorApproves
@@ -103,12 +108,14 @@ Feature: Supplier Invoice Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Build Co" |
       | invoiceNumber | "B-10" |
       | amount | 3000 |
       | orderNumber | "PO-9" |
       And @invoke element:Escalate in :c
+      And user:tester @login with role of "FinanceManager"
       And @invoke element:ManagerApproves in :c
         | holderDecision | "dispute" |
     Then @check :c passed element:ManagerApproves
@@ -133,13 +140,16 @@ Feature: Supplier Invoice Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Paper Ltd" |
       | invoiceNumber | "P-3" |
       | amount | 12000 |
       | orderNumber | "PO-10" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:HolderApproves in :c
         | holderDecision | "approve" |
+      And user:tester @login with role of "FinanceDirector"
       And @invoke element:DirectorApproves in :c
         | directorDecision | "dispute" |
     Then @check :c passed element:Disputed
@@ -163,11 +173,13 @@ Feature: Supplier Invoice Approval
       """javascript
       return {"payDate":"2027-01-02"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Paper Ltd" |
       | invoiceNumber | "P-4" |
       | amount | 600 |
       | orderNumber | "PO-11" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:HolderApproves in :c
         | holderDecision | "approve" |
     Then @check :c passed element:Scheduled
@@ -191,13 +203,16 @@ Feature: Supplier Invoice Approval
       """javascript
       return {"payDate":"2027-01-20"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-invoice-approval as :c
       | supplier | "Build Co" |
       | invoiceNumber | "B-12" |
       | amount | 20100 |
       | orderNumber | "PO-9" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:HolderApproves in :c
         | holderDecision | "approve" |
+      And user:tester @login with role of "FinanceDirector"
       And @invoke element:DirectorApproves in :c
         | directorDecision | "approve" |
     Then @check :c data.withinTolerance is true

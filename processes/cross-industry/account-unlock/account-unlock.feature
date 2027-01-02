@@ -18,8 +18,10 @@ Feature: Account Unlock
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:account-unlock as :c
       | user | "ann" |
+      And user:tester @login with role of "Requester"
       And @invoke element:EnterCode in :c
         | code | "1111" |
       And @invoke element:EnterCode in :c
@@ -46,14 +48,17 @@ Feature: Account Unlock
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:account-unlock as :c
       | user | "bob" |
+      And user:tester @login with role of "Requester"
       And @invoke element:EnterCode in :c
         | code | "1" |
       And @invoke element:EnterCode in :c
         | code | "2" |
       And @invoke element:EnterCode in :c
         | code | "3" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Desk in :c
         | verified | true |
     Then @check :c passed element:Desk
@@ -78,14 +83,17 @@ Feature: Account Unlock
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:account-unlock as :c
       | user | "cy" |
+      And user:tester @login with role of "Requester"
       And @invoke element:EnterCode in :c
         | code | "1" |
       And @invoke element:EnterCode in :c
         | code | "2" |
       And @invoke element:EnterCode in :c
         | code | "3" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Desk in :c
         | verified | false |
     Then @check :c passed element:Reported
@@ -109,6 +117,7 @@ Feature: Account Unlock
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:account-unlock as :c
       | user | "dee" |
       And @invoke element:CodeTimeout in :c

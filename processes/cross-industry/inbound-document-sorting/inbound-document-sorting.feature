@@ -22,6 +22,7 @@ Feature: Inbound Document Sorting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:inbound-document-sorting as :c
       | documentId | "D-1" |
     Then @check :c passed element:Invoice
@@ -50,6 +51,7 @@ Feature: Inbound Document Sorting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:inbound-document-sorting as :c
       | documentId | "D-2" |
     Then @check :c passed element:Contract
@@ -76,8 +78,10 @@ Feature: Inbound Document Sorting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:inbound-document-sorting as :c
       | documentId | "D-3" |
+      And user:tester @login with role of "MailRoom"
       And @invoke element:Clerk in :c
         | docType | "complaint" |
     Then @check :c passed element:Clerk
@@ -106,6 +110,7 @@ Feature: Inbound Document Sorting
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:inbound-document-sorting as :c
       | documentId | "D-4" |
     Then @check :c passed element:Archive

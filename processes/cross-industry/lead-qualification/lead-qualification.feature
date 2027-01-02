@@ -18,10 +18,12 @@ Feature: Lead Qualification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:lead-qualification as :c
       | email | "cto@big.example" |
       | source | "referral" |
       | pagesViewed | 4 |
+      And user:tester @login with role of "SalesRep"
       And @invoke element:Call in :c
         | qualified | true |
     Then @check :c passed element:Opened
@@ -46,11 +48,13 @@ Feature: Lead Qualification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:lead-qualification as :c
       | email | "ops@mid.example" |
       | source | "web" |
       | pagesViewed | 10 |
       And @invoke element:Slow in :c
+      And user:tester @login with role of "SalesLead"
       And @invoke element:Lead in :c
         | qualified | false |
     Then @check :c passed element:Lead
@@ -76,6 +80,7 @@ Feature: Lead Qualification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:lead-qualification as :c
       | email | "me@small.example" |
       | source | "event" |
@@ -102,6 +107,7 @@ Feature: Lead Qualification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:lead-qualification as :c
       | email | "x@tiny.example" |
       | source | "web" |
@@ -127,11 +133,13 @@ Feature: Lead Qualification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:lead-qualification as :c
       | email | "ceo@huge.example" |
       | source | "referral" |
     Then @check :c data.score is 60
       And @check :c passed element:Archive 0 times
+    And user:tester @login with role of "SalesRep"
     When @invoke element:Call in :c
         | qualified | true |
     Then @check :c passed element:Opened

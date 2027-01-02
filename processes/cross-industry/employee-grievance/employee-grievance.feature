@@ -6,11 +6,13 @@ Feature: Employee Grievance
       """javascript
       return {};
       """
+    And user:tester @login with role of "HR"
     When @start process:employee-grievance as :c
       | employee | "ana.ruiz" |
       | category | "other" |
       And @invoke element:Triage in :c
         | severity | "minor" |
+      And user:tester @login with role of "Manager"
       And @invoke element:Informal in :c
         | resolved | true |
       And @invoke element:WindowClosed in :c
@@ -24,17 +26,22 @@ Feature: Employee Grievance
       """javascript
       return {};
       """
+    And user:tester @login with role of "HR"
     When @start process:employee-grievance as :c
       | employee | "tom.lee" |
       | category | "conduct" |
       And @invoke element:Triage in :c
         | severity | "serious" |
+      And user:tester @login with role of "Investigator"
       And @invoke element:Investigate in :c
         | finding | "upheld" |
+      And user:tester @login with role of "HR"
       And @invoke element:TakeAction in :c
         | action | "Written warning" |
+      And user:tester @login with role of "Employee"
       And @invoke element:AppealWindow in :c
         | appeal | true |
+      And user:tester @login with role of "AppealPanel"
       And @invoke element:Panel in :c
         | panelDecision | "outcome-stands" |
     Then @check :c passed element:TakeAction
@@ -49,15 +56,19 @@ Feature: Employee Grievance
       """javascript
       return {};
       """
+    And user:tester @login with role of "HR"
     When @start process:employee-grievance as :c
       | employee | "lisa.wang" |
       | category | "pay" |
       And @invoke element:Triage in :c
         | severity | "minor" |
+      And user:tester @login with role of "Manager"
       And @invoke element:Informal in :c
         | resolved | false |
+      And user:tester @login with role of "Investigator"
       And @invoke element:Investigate in :c
         | finding | "not-upheld" |
+      And user:tester @login with role of "Employee"
       And @invoke element:AppealWindow in :c
         | appeal | false |
     Then @check :c passed element:Investigate
@@ -71,17 +82,22 @@ Feature: Employee Grievance
       """javascript
       return {};
       """
+    And user:tester @login with role of "HR"
     When @start process:employee-grievance as :c
       | employee | "sam.ito" |
       | category | "safety" |
       And @invoke element:Triage in :c
         | severity | "serious" |
+      And user:tester @login with role of "Investigator"
       And @invoke element:Investigate in :c
         | finding | "not-upheld" |
+      And user:tester @login with role of "Employee"
       And @invoke element:AppealWindow in :c
         | appeal | true |
+      And user:tester @login with role of "AppealPanel"
       And @invoke element:Panel in :c
         | panelDecision | "overturned" |
+      And user:tester @login with role of "HR"
       And @invoke element:ActOnAppeal in :c
         | appealAction | "Safety procedure changed" |
     Then @check :c passed element:TakeAction 0 times

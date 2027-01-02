@@ -18,8 +18,10 @@ Feature: Payroll Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:payroll-run as :c
       | period | "2026-11" |
+      And user:tester @login with role of "FinanceManager"
       And @invoke element:Approve in :c
         | approved | true |
     Then @check :c passed element:Pay
@@ -47,16 +49,21 @@ Feature: Payroll Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:payroll-run as :c
       | period | "2026-12" |
+      And user:tester @login with role of "PayrollAdmin"
       And @invoke element:ChaseManagers in :c
         | chased | true |
       And @invoke element:ReviewExceptions in :c
         | reviewed | true |
+      And user:tester @login with role of "FinanceManager"
       And @invoke element:Approve in :c
         | approved | false |
+      And user:tester @login with role of "PayrollAdmin"
       And @invoke element:ReviewExceptions in :c
         | reviewed | true |
+      And user:tester @login with role of "FinanceManager"
       And @invoke element:Approve in :c
         | approved | true |
     Then @check :c passed element:ChaseManagers
@@ -81,9 +88,11 @@ Feature: Payroll Run
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:payroll-run as :c
       | period | "2027-01" |
       And @invoke element:Cutoff in :c
+      And user:tester @login with role of "CFO"
       And @invoke element:CfoApproves in :c
         | approved | true |
     Then @check :c passed element:CfoApproves

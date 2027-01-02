@@ -18,6 +18,7 @@ Feature: AI Refund Assistant
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:ai-refund-assistant as :c
       | customer | "ann" |
       | request | "Broken mug" |
@@ -42,9 +43,11 @@ Feature: AI Refund Assistant
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:ai-refund-assistant as :c
       | customer | "bob" |
       | request | "Sofa stained" |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "approve" |
         | amount | 250 |
@@ -70,9 +73,11 @@ Feature: AI Refund Assistant
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:ai-refund-assistant as :c
       | customer | "cy" |
       | request | "Didn't like it" |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "refuse" |
     Then @check :c passed element:Refused
@@ -96,11 +101,13 @@ Feature: AI Refund Assistant
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:ai-refund-assistant as :c
       | customer | "dee" |
       | request | "Bought two months ago" |
     Then @check :c passed element:Refund 0 times
       And @check :c passed element:Supervisor
+    And user:tester @login with role of "Supervisor"
     When @invoke element:Supervisor in :c
         | decision | "refuse" |
     Then @check :c passed element:TellNo

@@ -14,6 +14,7 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-1" |
       | loss | 800 |
@@ -35,11 +36,14 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-2" |
       | loss | 9000 |
+      And user:tester @login with role of "FraudInvestigator"
       And @invoke element:Investigate in :c
         | genuine | true |
+      And user:tester @login with role of "Adjuster"
       And @invoke element:Adjust in :c
         | loss | 7000 |
     Then @check :c passed element:Investigate
@@ -61,11 +65,14 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-3" |
       | loss | 500 |
+      And user:tester @login with role of "Customer"
       And @invoke element:Appeal in :c
         | appeal | true |
+      And user:tester @login with role of "ClaimsManager"
       And @invoke element:Review in :c
         | covered | true |
     Then @check :c passed element:Review
@@ -86,15 +93,20 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-4" |
       | loss | 3000 |
+      And user:tester @login with role of "FraudInvestigator"
       And @invoke element:Investigate in :c
         | genuine | false |
+      And user:tester @login with role of "Customer"
       And @invoke element:Appeal in :c
         | appeal | true |
+      And user:tester @login with role of "ClaimsManager"
       And @invoke element:Review in :c
         | covered | false |
+      And user:tester @login with role of "Customer"
       And @invoke element:Appeal in :c
         | appeal | true |
     Then @check :c passed element:Closed
@@ -115,13 +127,17 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-5" |
       | loss | 1500 |
+      And user:tester @login with role of "FraudInvestigator"
       And @invoke element:Investigate in :c
         | genuine | false |
+      And user:tester @login with role of "Customer"
       And @invoke element:Appeal in :c
         | appeal | true |
+      And user:tester @login with role of "ClaimsManager"
       And @invoke element:Review in :c
         | covered | true |
     Then @check :c passed element:Investigate 1 times
@@ -143,6 +159,7 @@ Feature: Insurance Claim
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:insurance-claim as :c
       | policy | "P-6" |
       | loss | 900 |

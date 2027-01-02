@@ -14,6 +14,7 @@ Feature: Data Breach Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "SecurityTeam"
     When @start process:data-breach-response as :c
       | summary | "Odd login" |
       And @invoke element:Contain in :c
@@ -36,6 +37,7 @@ Feature: Data Breach Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "SecurityTeam"
     When @start process:data-breach-response as :c
       | summary | "Customer list exposed" |
       And @invoke element:Contain in :c
@@ -44,8 +46,10 @@ Feature: Data Breach Response
         | personalData | true |
         | highRisk | true |
       And @invoke element:Warn in :c
+      And user:tester @login with role of "DPO"
       And @invoke element:Notify in :c
         | reference | "ICO-55" |
+      And user:tester @login with role of "SecurityTeam"
       And @invoke element:Review in :c
         | lessons | "Rotate keys" |
     Then @check :c passed element:WarnDpo
@@ -67,6 +71,7 @@ Feature: Data Breach Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "SecurityTeam"
     When @start process:data-breach-response as :c
       | summary | "Encrypted laptop lost" |
       And @invoke element:Contain in :c
@@ -74,8 +79,10 @@ Feature: Data Breach Response
         | confirmed | true |
         | personalData | true |
         | highRisk | false |
+      And user:tester @login with role of "DPO"
       And @invoke element:Notify in :c
         | reference | "ICO-56" |
+      And user:tester @login with role of "SecurityTeam"
       And @invoke element:Review in :c
         | lessons | "None" |
     Then @check :c passed element:Closed
@@ -95,6 +102,7 @@ Feature: Data Breach Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "SecurityTeam"
     When @start process:data-breach-response as :c
       | summary | "Build server compromised" |
       And @invoke element:Contain in :c
@@ -120,6 +128,7 @@ Feature: Data Breach Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "SecurityTeam"
     When @start process:data-breach-response as :c
       | summary | "Payroll file emailed out" |
       And @invoke element:Contain in :c
@@ -129,9 +138,11 @@ Feature: Data Breach Response
         | highRisk | false |
       And @invoke element:Warn in :c
       And @invoke element:Overdue in :c
+      And user:tester @login with role of "DPO"
       And @invoke element:Notify in :c
         | reference | "ICO-57" |
         | delayReason | "Scope unclear until forensics finished" |
+      And user:tester @login with role of "SecurityTeam"
       And @invoke element:Review in :c
         | lessons | "Report on partial facts" |
     Then @check :c passed element:EscalateLate

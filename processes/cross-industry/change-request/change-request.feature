@@ -18,10 +18,12 @@ Feature: Change Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-request as :c
       | title | "Patch" |
       | kind | "standard" |
       | system | "mail" |
+      And user:tester @login with role of "Engineer"
       And @invoke element:Deploy in :c
         | deployed | true |
     Then @check :c passed element:Done
@@ -46,10 +48,12 @@ Feature: Change Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-request as :c
       | title | "New schema" |
       | kind | "normal" |
       | system | "erp" |
+      And user:tester @login with role of "ChangeBoard"
       And @invoke element:Board in :c
         | decision | "reject" |
     Then @check :c passed element:NotifyRefused
@@ -74,12 +78,15 @@ Feature: Change Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-request as :c
       | title | "Hotfix" |
       | kind | "emergency" |
       | system | "web" |
+      And user:tester @login with role of "OnCallManager"
       And @invoke element:OnCall in :c
         | decision | "approve" |
+      And user:tester @login with role of "Engineer"
       And @invoke element:Deploy in :c
         | deployed | true |
       And @invoke element:Rollback in :c
@@ -106,10 +113,12 @@ Feature: Change Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:change-request as :c
       | title | "Patch" |
       | kind | "standard" |
       | system | "mail" |
+      And user:tester @login with role of "Engineer"
       And @invoke element:Deploy in :c
         | deployed | false |
     Then @check :c passed element:CloseNotDeployed

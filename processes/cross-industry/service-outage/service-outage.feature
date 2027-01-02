@@ -10,9 +10,11 @@ Feature: Service Outage
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:service-outage as :c
       | service | "Printing" |
       | priority | "P3" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:FirstLine in :c
         | restored | true |
       And @invoke element:Confirm in :c
@@ -32,14 +34,18 @@ Feature: Service Outage
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:service-outage as :c
       | service | "Payments" |
       | priority | "P1" |
       And @invoke element:ThirtyMin in :c
       And @invoke element:TwoHours in :c
+      And user:tester @login with role of "Engineering"
       And @invoke element:SecondLine in :c
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Confirm in :c
         | confirmed | true |
+      And user:tester @login with role of "Engineering"
       And @invoke element:Review in :c
         | actions | "Add failover" |
     Then @check :c passed element:Page
@@ -58,15 +64,21 @@ Feature: Service Outage
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:service-outage as :c
       | service | "Email" |
       | priority | "P2" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:FirstLine in :c
         | restored | false |
+      And user:tester @login with role of "Engineering"
       And @invoke element:SecondLine in :c
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Confirm in :c
         | confirmed | false |
+      And user:tester @login with role of "Engineering"
       And @invoke element:SecondLine in :c
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Confirm in :c
         | confirmed | true |
     Then @check :c passed element:SecondLine

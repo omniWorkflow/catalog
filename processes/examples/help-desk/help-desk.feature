@@ -3,6 +3,7 @@ Feature: help-desk
   resolution, or it is analysed again.
 
   Scenario: Resolved by general support, verified, closed
+    Given user:tester @login
     When @start process:help-desk as :h
       And @invoke element:UserTask_0uueqcd in :h
       And @invoke element:UserTask_0h2n8wu in :h
@@ -17,6 +18,7 @@ Feature: help-desk
       And @check :h status is "end"
 
   Scenario: Escalated, not resolved the first time, then resolved
+    Given user:tester @login
     When @start process:help-desk as :h
       And @invoke element:UserTask_0uueqcd in :h
       And @invoke element:UserTask_0h2n8wu in :h
@@ -36,6 +38,7 @@ Feature: help-desk
       And @check :h status is "end"
 
   Scenario: The customer does not confirm the resolution: the case is not closed
+    Given user:tester @login
     When @start process:help-desk as :h
       And @invoke element:UserTask_0uueqcd in :h
       And @invoke element:UserTask_0h2n8wu in :h

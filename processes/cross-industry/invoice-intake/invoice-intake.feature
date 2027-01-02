@@ -18,6 +18,7 @@ Feature: Invoice Intake
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:invoice-intake as :c
       | file | "inv1.pdf" |
     Then @check :c passed element:Posted
@@ -43,11 +44,14 @@ Feature: Invoice Intake
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:invoice-intake as :c
       | file | "inv2.pdf" |
+      And user:tester @login with role of "PayablesClerk"
       And @invoke element:Confirm in :c
         | total | 85 |
         | poNumber | "" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Code in :c
         | costCentre | "CC9" |
     Then @check :c passed element:Confirm
@@ -73,8 +77,10 @@ Feature: Invoice Intake
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:invoice-intake as :c
       | file | "inv3.pdf" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Buyer in :c
         | resolution | "accept" |
     Then @check :c passed element:Buyer
@@ -98,8 +104,10 @@ Feature: Invoice Intake
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:invoice-intake as :c
       | file | "inv4.pdf" |
+      And user:tester @login with role of "Buyer"
       And @invoke element:Buyer in :c
         | resolution | "dispute" |
     Then @check :c passed element:Disputed
@@ -123,9 +131,11 @@ Feature: Invoice Intake
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:invoice-intake as :c
       | file | "inv5.pdf" |
     Then @check :c passed element:Match 0 times
+    And user:tester @login with role of "BudgetHolder"
     When @invoke element:Code in :c
         | costCentre | "CC2" |
     Then @check :c passed element:Code

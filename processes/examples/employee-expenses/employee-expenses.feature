@@ -3,6 +3,7 @@ Feature: employee-expenses
   resubmit or cancel.
 
   Scenario: Approved and reviewed: paid
+    Given user:tester @login
     When @start process:employee-expenses as :e
       And @invoke element:UserTask_15cxksq in :e
         | amount | 120 |
@@ -15,6 +16,7 @@ Feature: employee-expenses
       And @check :e status is "end"
 
   Scenario: Rejected by the manager, resubmitted, then paid
+    Given user:tester @login
     When @start process:employee-expenses as :e
       And @invoke element:UserTask_15cxksq in :e
         | amount | 900 |
@@ -33,6 +35,7 @@ Feature: employee-expenses
       And @check :e status is "end"
 
   Scenario: Rejected by Finance and cancelled
+    Given user:tester @login
     When @start process:employee-expenses as :e
       And @invoke element:UserTask_15cxksq in :e
         | amount | 5000 |
@@ -48,6 +51,7 @@ Feature: employee-expenses
       And @check :e status is "end"
 
   Scenario: Finance gives no answer: not paid, back to the employee
+    Given user:tester @login
     When @start process:employee-expenses as :e
       And @invoke element:UserTask_15cxksq in :e
         | amount | 300 |

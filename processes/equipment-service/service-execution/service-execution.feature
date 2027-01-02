@@ -14,6 +14,7 @@ Feature: Service Execution
       """javascript
       return {};
       """
+    And user:tester @login with role of "Technician"
     When @start process:service-execution as :c
       | workOrder | "WO-1" |
       | technician | "tech.ravi" |
@@ -39,6 +40,7 @@ Feature: Service Execution
       """javascript
       return {};
       """
+    And user:tester @login with role of "Technician"
     When @start process:service-execution as :c
       | workOrder | "WO-2" |
       | technician | "tech.ravi" |

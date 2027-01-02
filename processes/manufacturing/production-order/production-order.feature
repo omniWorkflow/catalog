@@ -10,9 +10,11 @@ Feature: Production Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:production-order as :c
       | product | "Widget" |
       | planned | 1000 |
+      And user:tester @login with role of "Operator"
       And @invoke element:Setup in :c
       And @invoke element:Run in :c
         | good | 990 |
@@ -25,21 +27,24 @@ Feature: Production Order
   Scenario: Short of materials, rescheduled; a poor yield investigated
     Given @stub service:mrp.materialsAvailable with
       """javascript
-      return { available: !!data.rescheduled };
+      return { available: data.cancel === false };
       """
       And @stub service:erp.closeProductionOrder with
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:production-order as :c
       | product | "Gadget" |
       | planned | 200 |
+      And user:tester @login with role of "Planner"
       And @invoke element:Reschedule in :c
         | cancel | false |
-        | rescheduled | true |
+      And user:tester @login with role of "Operator"
       And @invoke element:Setup in :c
       And @invoke element:Run in :c
         | good | 170 |
+      And user:tester @login with role of "ProcessEngineer"
       And @invoke element:Investigate in :c
         | cause | "Mould wear" |
     Then @check :c passed element:Reschedule
@@ -57,9 +62,11 @@ Feature: Production Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:production-order as :c
       | product | "Old" |
       | planned | 50 |
+      And user:tester @login with role of "Planner"
       And @invoke element:Reschedule in :c
         | cancel | true |
     Then @check :c passed element:Cancelled
@@ -74,13 +81,16 @@ Feature: Production Order
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:production-order as :c
       | product | "Widget" |
       | planned | 400 |
+      And user:tester @login with role of "Operator"
       And @invoke element:Setup in :c
       And @invoke element:Run in :c
     Then @check :c passed element:Investigate
       And @check :c passed element:Closed 0 times
+    And user:tester @login with role of "ProcessEngineer"
     When @invoke element:Investigate in :c
         | cause | "Output not recorded" |
     Then @check :c passed element:Closed

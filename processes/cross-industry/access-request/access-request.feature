@@ -14,6 +14,7 @@ Feature: Access Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "Manager"
     When @start process:access-request as :c
       | accessFor | "ann" |
       | application | "crm" |
@@ -45,14 +46,17 @@ Feature: Access Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "Manager"
     When @start process:access-request as :c
       | accessFor | "bob" |
       | application | "erp" |
       | level | "admin" |
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "AppOwner"
       And @invoke element:Owner in :c
         | decision | "approve" |
+      And user:tester @login with role of "ServiceDesk"
       And @invoke element:Manual in :c
         | grantId | "M-7" |
       And @invoke element:Lapse in :c
@@ -76,6 +80,7 @@ Feature: Access Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "Manager"
     When @start process:access-request as :c
       | accessFor | "cy" |
       | application | "hr" |
@@ -100,12 +105,14 @@ Feature: Access Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "Manager"
     When @start process:access-request as :c
       | accessFor | "di" |
       | application | "erp" |
       | level | "admin" |
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "AppOwner"
       And @invoke element:Owner in :c
         | decision | "reject" |
     Then @check :c passed element:NotifyDenied
@@ -126,6 +133,7 @@ Feature: Access Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "Manager"
     When @start process:access-request as :c
       | accessFor | "ed" |
       | application | "erp" |

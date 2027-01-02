@@ -24,13 +24,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -64,16 +67,20 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "" |
+    And user:tester @login with role of "Requester"
     And @invoke element:Clarify in :c
       | requirementsRef | "REQ-4" |
       | clarifyDecision | "resubmit" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -105,10 +112,12 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Requester"
     And @invoke element:Clarify in :c
       | clarifyDecision | "withdraw" |
     Then @check :c passed element:Withdrawn
@@ -137,21 +146,26 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "revise" |
       | reviewedArtifactId | "DWG-1" |
       | reviewedRevision | "R1" |
       | reviewFindings | "Resolve clearance issue" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R2" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -184,13 +198,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "reject" |
       | reviewedArtifactId | "DWG-1" |
@@ -223,13 +240,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R2" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -262,13 +282,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-2" |
@@ -300,16 +323,19 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "" |
       | revision | "R1" |
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -341,13 +367,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |
@@ -380,13 +409,16 @@ Feature: Controlled engineering design
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design as :c
       | project | "P-01" |
       | scope | "Equipment layout" |
       | requirementsRef | "REQ-4" |
+    And user:tester @login with role of "Designer"
     And @invoke element:Develop in :c
       | artifactId | "DWG-1" |
       | revision | "R1" |
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Review in :c
       | reviewDecision | "approve" |
       | reviewedArtifactId | "DWG-1" |

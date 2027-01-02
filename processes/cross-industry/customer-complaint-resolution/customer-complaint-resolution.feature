@@ -18,9 +18,11 @@ Feature: Customer Complaint Resolution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-complaint-resolution as :c
       | customer | "C-1" |
       | severity | "normal" |
+      And user:tester @login with role of "Agent"
       And @invoke element:Agent in :c
         | resolution | "apology" |
     Then @check :c passed element:Respond
@@ -45,10 +47,12 @@ Feature: Customer Complaint Resolution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-complaint-resolution as :c
       | customer | "C-2" |
       | severity | "normal" |
       And @invoke element:Waiting in :c
+      And user:tester @login with role of "Agent"
       And @invoke element:Agent in :c
         | resolution | "credit" |
         | credit | 50 |
@@ -76,16 +80,21 @@ Feature: Customer Complaint Resolution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-complaint-resolution as :c
       | customer | "C-3" |
       | severity | "serious" |
+      And user:tester @login with role of "SeniorAgent"
       And @invoke element:SeniorAgent in :c
         | resolution | "escalate" |
+      And user:tester @login with role of "ComplaintsManager"
       And @invoke element:Manager in :c
         | resolution | "credit" |
         | credit | 900 |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "reject" |
+      And user:tester @login with role of "ComplaintsManager"
       And @invoke element:Manager in :c
         | resolution | "apology" |
     Then @check :c passed element:SeniorAgent
@@ -111,12 +120,15 @@ Feature: Customer Complaint Resolution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-complaint-resolution as :c
       | customer | "C-4" |
       | severity | "normal" |
+      And user:tester @login with role of "Agent"
       And @invoke element:Agent in :c
         | resolution | "credit" |
         | credit | 400 |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "approve" |
     Then @check :c passed element:Supervisor
@@ -141,13 +153,17 @@ Feature: Customer Complaint Resolution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-complaint-resolution as :c
       | customer | "C-5" |
       | severity | "normal" |
+      And user:tester @login with role of "Agent"
       And @invoke element:Agent in :c
         | resolution | "credit" |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "reject" |
+      And user:tester @login with role of "ComplaintsManager"
       And @invoke element:Manager in :c
         | resolution | "apology" |
     Then @check :c passed element:Supervisor

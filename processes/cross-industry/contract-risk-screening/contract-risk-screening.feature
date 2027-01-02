@@ -22,6 +22,7 @@ Feature: Contract Risk Screening
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:contract-risk-screening as :c
       | contract | "NDA-1" |
     Then @check :c passed element:Cleared
@@ -51,8 +52,10 @@ Feature: Contract Risk Screening
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:contract-risk-screening as :c
       | contract | "MSA-2" |
+      And user:tester @login with role of "ContractManager"
       And @invoke element:Manager in :c
         | decision | "approve" |
     Then @check :c passed element:Manager
@@ -82,8 +85,10 @@ Feature: Contract Risk Screening
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:contract-risk-screening as :c
       | contract | "DPA-3" |
+      And user:tester @login with role of "Legal"
       And @invoke element:Counsel in :c
         | decision | "reject" |
     Then @check :c passed element:Counsel

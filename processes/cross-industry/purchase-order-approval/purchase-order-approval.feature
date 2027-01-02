@@ -10,6 +10,7 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "Paperco" |
       | amount | 300 |
@@ -28,10 +29,12 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "Deskco" |
       | amount | 8000 |
       | costCentre | "CC2" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "approve" |
     Then @check :c passed element:Holder
@@ -48,16 +51,21 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "Servo" |
       | amount | 60000 |
       | costCentre | "CC3" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "approve" |
+      And user:tester @login with role of "CFO"
       And @invoke element:Cfo in :c
         | decision | "change" |
+      And user:tester @login with role of "Requester"
       And @invoke element:Change in :c
         | amount | 20000 |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "approve" |
     Then @check :c passed element:Cfo
@@ -75,12 +83,15 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "Servo" |
       | amount | 40000 |
       | costCentre | "CC6" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "approve" |
+      And user:tester @login with role of "CFO"
       And @invoke element:Cfo in :c
         | decision | "approve" |
     Then @check :c passed element:Cfo
@@ -96,14 +107,18 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "X" |
       | amount | 5000 |
       | costCentre | "CC4" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "change" |
+      And user:tester @login with role of "Requester"
       And @invoke element:Change in :c
         | amount | 4000 |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "reject" |
     Then @check :c passed element:TellRequester
@@ -120,12 +135,15 @@ Feature: Purchase Order Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-order-approval as :c
       | supplier | "Y" |
       | amount | 90000 |
       | costCentre | "CC5" |
+      And user:tester @login with role of "BudgetHolder"
       And @invoke element:Holder in :c
         | decision | "approve" |
+      And user:tester @login with role of "CFO"
       And @invoke element:Cfo in :c
         | decision | "reject" |
     Then @check :c passed element:TellRequester

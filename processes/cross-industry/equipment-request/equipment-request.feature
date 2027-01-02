@@ -18,9 +18,11 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:equipment-request as :c
       | employee | "ann" |
       | item | "monitor" |
+      And user:tester @login with role of "ITSupport"
       And @invoke element:Setup in :c
         | assetTag | "A-100" |
     Then @check :c passed element:Delivered
@@ -44,9 +46,11 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:equipment-request as :c
       | employee | "bob" |
       | item | "phone" |
+      And user:tester @login with role of "ITSupport"
       And @invoke element:Arrive in :c
       And @invoke element:Setup in :c
         | assetTag | "P-7" |
@@ -72,11 +76,14 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:equipment-request as :c
       | employee | "cy" |
       | item | "laptop" |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "ITSupport"
       And @invoke element:Arrive in :c
       And @invoke element:Setup in :c
         | assetTag | "L-9" |
@@ -101,9 +108,11 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:equipment-request as :c
       | employee | "di" |
       | item | "laptop" |
+      And user:tester @login with role of "Manager"
       And @invoke element:Manager in :c
         | decision | "reject" |
     Then @check :c passed element:TellDeclined
@@ -128,12 +137,15 @@ Feature: Equipment Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:equipment-request as :c
       | employee | "ed" |
       | item | "laptop" |
     Then @check :c passed element:Buy 0 times
+    And user:tester @login with role of "Manager"
     When @invoke element:Manager in :c
         | decision | "approve" |
+      And user:tester @login with role of "ITSupport"
       And @invoke element:Arrive in :c
       And @invoke element:Setup in :c
         | assetTag | "L-10" |

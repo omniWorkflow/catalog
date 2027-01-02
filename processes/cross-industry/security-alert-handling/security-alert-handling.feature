@@ -18,6 +18,7 @@ Feature: Security Alert Handling
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:security-alert-handling as :c
       | host | "kiosk-3" |
       | rule | "port scan" |
@@ -43,11 +44,14 @@ Feature: Security Alert Handling
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:security-alert-handling as :c
       | host | "db-1" |
       | rule | "ransomware" |
+      And user:tester @login with role of "SocAnalyst"
       And @invoke element:Analyst in :c
         | real | true |
+      And user:tester @login with role of "IncidentResponse"
       And @invoke element:Respond in :c
         | contained | true |
     Then @check :c passed element:Isolate
@@ -73,9 +77,11 @@ Feature: Security Alert Handling
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:security-alert-handling as :c
       | host | "laptop-7" |
       | rule | "odd login" |
+      And user:tester @login with role of "SocAnalyst"
       And @invoke element:Analyst in :c
         | real | false |
     Then @check :c passed element:Unisolate 0 times
@@ -101,9 +107,11 @@ Feature: Security Alert Handling
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:security-alert-handling as :c
       | host | "web-2" |
       | rule | "beaconing" |
+      And user:tester @login with role of "SocAnalyst"
       And @invoke element:Analyst in :c
         | real | false |
     Then @check :c passed element:Isolate
@@ -129,11 +137,14 @@ Feature: Security Alert Handling
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:security-alert-handling as :c
       | host | "db-2" |
       | rule | "lateral movement" |
+      And user:tester @login with role of "SocAnalyst"
       And @invoke element:Analyst in :c
         | real | true |
+      And user:tester @login with role of "IncidentResponse"
       And @invoke element:Respond in :c
         | contained | false |
     Then @check :c passed element:Handled 0 times

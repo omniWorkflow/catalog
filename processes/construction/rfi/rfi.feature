@@ -14,8 +14,11 @@ Feature: RFI
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:rfi as :c
+    And user:tester @login with role of "ProjectEngineer"
     And @invoke element:Draft in :c
+    And user:tester @login with role of "ProjectManager"
     And @invoke element:Approve in :c
     Then @check :c passed element:Answered
       And @check :c status is "end"
@@ -33,6 +36,7 @@ Feature: RFI
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:rfi as :c
     Then @check :c passed element:Waiting
       And @check :c status is "end"

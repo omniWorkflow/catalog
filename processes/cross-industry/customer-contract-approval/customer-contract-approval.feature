@@ -6,6 +6,7 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-1"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Acme" |
       | value | 40000 |
@@ -22,14 +23,17 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-2"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Beta" |
       | value | 900000 |
       | standardTerms | false |
       And @invoke element:Desk in :c
         | decision | "approve" |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | decision | "approve" |
+      And user:tester @login with role of "SalesDirector"
       And @invoke element:Director in :c
         | decision | "approve" |
     Then @check :c passed element:Legal
@@ -42,17 +46,21 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-3"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Gamma" |
       | value | 100000 |
       | standardTerms | false |
       And @invoke element:Desk in :c
         | decision | "approve" |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | decision | "reject" |
+      And user:tester @login with role of "AccountExecutive"
       And @invoke element:Rework in :c
         | standardTerms | true |
         | value | 100000 |
+      And user:tester @login with role of "DealDesk"
       And @invoke element:Desk in :c
         | decision | "approve" |
     Then @check :c passed element:Rework
@@ -64,22 +72,28 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-4"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Delta" |
       | value | 400000 |
       | standardTerms | true |
       And @invoke element:Desk in :c
         | decision | "reject" |
+      And user:tester @login with role of "AccountExecutive"
       And @invoke element:Rework in :c
         | standardTerms | true |
         | value | 400000 |
+      And user:tester @login with role of "DealDesk"
       And @invoke element:Desk in :c
         | decision | "approve" |
+      And user:tester @login with role of "SalesDirector"
       And @invoke element:Director in :c
         | decision | "reject" |
+      And user:tester @login with role of "AccountExecutive"
       And @invoke element:Rework in :c
         | standardTerms | true |
         | value | 240000 |
+      And user:tester @login with role of "DealDesk"
       And @invoke element:Desk in :c
         | decision | "approve" |
     Then @check :c passed element:Director
@@ -92,11 +106,13 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-5"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Epsilon" |
       | standardTerms | true |
       And @invoke element:Desk in :c
         | decision | "approve" |
+      And user:tester @login with role of "SalesDirector"
       And @invoke element:Director in :c
         | decision | "approve" |
     Then @check :c passed element:Director
@@ -108,6 +124,7 @@ Feature: Customer Contract Approval
       """javascript
       return {"envelopeId":"E-6"};
       """
+    And user:tester @login with role of "DealDesk"
     When @start process:customer-contract-approval as :c
       | customer | "Zeta" |
       | value | 250000 |

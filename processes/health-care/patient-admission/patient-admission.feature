@@ -14,13 +14,16 @@ Feature: Patient Admission
       """javascript
       return {};
       """
+    And user:tester @login with role of "TriageNurse"
     When @start process:patient-admission as :c
       | patient | "MRN-1" |
       | ward | "AMU" |
       And @invoke element:Triage in :c
         | acuity | "emergency" |
+      And user:tester @login with role of "WardClerk"
       And @invoke element:Arrive in :c
         | consent | true |
+      And user:tester @login with role of "Nurse"
       And @invoke element:Assess in :c
         | fallsRisk | true |
     Then @check :c passed element:Bed
@@ -42,16 +45,20 @@ Feature: Patient Admission
       """javascript
       return {};
       """
+    And user:tester @login with role of "TriageNurse"
     When @start process:patient-admission as :c
       | patient | "MRN-2" |
       | ward | "Ortho" |
       And @invoke element:Triage in :c
         | acuity | "planned" |
       And @invoke element:Long in :c
+      And user:tester @login with role of "BedManager"
       And @invoke element:Wait in :c
         | bed | "OR-2" |
+      And user:tester @login with role of "WardClerk"
       And @invoke element:Arrive in :c
         | consent | true |
+      And user:tester @login with role of "Nurse"
       And @invoke element:Assess in :c
         | fallsRisk | false |
     Then @check :c passed element:Escalate
@@ -72,13 +79,16 @@ Feature: Patient Admission
       """javascript
       return {};
       """
+    And user:tester @login with role of "TriageNurse"
     When @start process:patient-admission as :c
       | patient | "MRN-3" |
       | ward | "Surg" |
       And @invoke element:Triage in :c
         | acuity | "urgent" |
+      And user:tester @login with role of "BedManager"
       And @invoke element:Wait in :c
         | bed | "S-1" |
+      And user:tester @login with role of "WardClerk"
       And @invoke element:Arrive in :c
         | consent | false |
     Then @check :c passed element:NoConsent
@@ -98,6 +108,7 @@ Feature: Patient Admission
       """javascript
       return {};
       """
+    And user:tester @login with role of "TriageNurse"
     When @start process:patient-admission as :c
       | patient | "MRN-4" |
       | ward | "AMU" |
@@ -105,10 +116,13 @@ Feature: Patient Admission
         | acuity | "emergency" |
     Then @check :c passed element:Bed
       And @check :c passed element:Arrive 0 times
+    And user:tester @login with role of "BedManager"
     When @invoke element:Wait in :c
         | bed | "AMU-7" |
+      And user:tester @login with role of "WardClerk"
       And @invoke element:Arrive in :c
         | consent | true |
+      And user:tester @login with role of "Nurse"
       And @invoke element:Assess in :c
         | fallsRisk | false |
     Then @check :c passed element:Admitted

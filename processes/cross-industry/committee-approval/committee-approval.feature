@@ -10,7 +10,9 @@ Feature: Committee Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:committee-approval as :c
+    And user:tester @login with role of "CommitteeMember"
     And @invoke element:Review in :c
       | approved | true |
     Then @check :c passed element:Approved
@@ -25,11 +27,15 @@ Feature: Committee Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:committee-approval as :c
+    And user:tester @login with role of "CommitteeMember"
     And @invoke element:Review in :c
       | approved | false |
+    And user:tester @login with role of "ProposalOwner"
     And @invoke element:Changes in :c
       | withdrawn | false |
+    And user:tester @login with role of "CommitteeMember"
     And @invoke element:Review in :c
       | approved | true |
     Then @check :c passed element:Changes 1 times
@@ -47,9 +53,12 @@ Feature: Committee Approval
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:committee-approval as :c
+    And user:tester @login with role of "CommitteeMember"
     And @invoke element:Review in :c
       | approved | false |
+    And user:tester @login with role of "ProposalOwner"
     And @invoke element:Changes in :c
       | withdrawn | true |
     Then @check :c passed element:Withdrawn

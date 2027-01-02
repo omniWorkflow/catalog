@@ -14,6 +14,7 @@ Feature: Board Voting
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:board-voting as :c
     Then @check :c passed element:Approved
       And @check :c status is "end"
@@ -31,6 +32,7 @@ Feature: Board Voting
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:board-voting as :c
     Then @check :c passed element:Rejected
       And @check :c status is "end"
@@ -48,6 +50,7 @@ Feature: Board Voting
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:board-voting as :c
     Then @check :c passed element:Adjourned
       And @check :c status is "end"

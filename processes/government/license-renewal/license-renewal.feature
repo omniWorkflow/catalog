@@ -14,7 +14,9 @@ Feature: License Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:license-renewal as :c
+    And user:tester @login with role of "LicensingOfficer"
     And @invoke element:Review in :c
       | approved | true |
     Then @check :c passed element:Renewed
@@ -33,7 +35,9 @@ Feature: License Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:license-renewal as :c
+    And user:tester @login with role of "LicensingOfficer"
     And @invoke element:Review in :c
       | approved | false |
     Then @check :c passed element:TellRejected
@@ -53,6 +57,7 @@ Feature: License Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:license-renewal as :c
     Then @check :c passed element:TellIneligible
       And @check :c passed element:Review 0 times

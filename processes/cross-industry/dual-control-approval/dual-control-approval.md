@@ -53,7 +53,6 @@ In the model ([dual-control-approval.bpmn](dual-control-approval.bpmn)), each wi
 [dual-control-approval.feature](dual-control-approval.feature):
 
 - The maker tries to check it; a colleague approves
-- The maker signs in to check and types a colleague's name: it does not count
 - Returned, corrected, approved
 - The checker corrects it themselves: someone else must check it
 - Rejected: the maker is told

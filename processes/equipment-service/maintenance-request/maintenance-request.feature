@@ -22,12 +22,15 @@ Feature: Maintenance Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:maintenance-request as :c
       | asset | "Press 2" |
       | priority | "routine" |
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | needsParts | false |
       And @invoke element:Repair in :c
+      And user:tester @login with role of "Requester"
       And @invoke element:Confirm in :c
         | working | true |
     Then @check :c passed element:Fixed
@@ -56,17 +59,24 @@ Feature: Maintenance Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:maintenance-request as :c
       | asset | "Saw 1" |
       | priority | "safety" |
       And @invoke element:Slow in :c
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | needsParts | true |
+      And user:tester @login with role of "Stores"
       And @invoke element:PartsIn in :c
+      And user:tester @login with role of "Technician"
       And @invoke element:Repair in :c
+      And user:tester @login with role of "Requester"
       And @invoke element:Confirm in :c
         | working | false |
+      And user:tester @login with role of "Technician"
       And @invoke element:Repair in :c
+      And user:tester @login with role of "Requester"
       And @invoke element:Confirm in :c
         | working | true |
     Then @check :c passed element:Lockout
@@ -97,13 +107,16 @@ Feature: Maintenance Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:maintenance-request as :c
       | asset | "Fan 4" |
       | priority | "routine" |
       And @invoke element:Slow in :c
+      And user:tester @login with role of "Technician"
       And @invoke element:Diagnose in :c
         | needsParts | false |
       And @invoke element:Repair in :c
+      And user:tester @login with role of "Requester"
       And @invoke element:Confirm in :c
         | working | true |
     Then @check :c passed element:Routine
@@ -132,15 +145,18 @@ Feature: Maintenance Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:maintenance-request as :c
       | asset | "Lift 2" |
       | priority | "urgent" |
       And @invoke element:Slow in :c
     Then @check :c passed element:Escalate
       And @check :c passed element:Escalated
+    And user:tester @login with role of "Technician"
     When @invoke element:Diagnose in :c
         | needsParts | false |
       And @invoke element:Repair in :c
+      And user:tester @login with role of "Requester"
       And @invoke element:Confirm in :c
         | working | true |
     Then @check :c passed element:Lockout 0 times

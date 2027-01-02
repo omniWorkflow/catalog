@@ -18,12 +18,15 @@ Feature: Signature Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:signature-collection as :c
       | document | "Lease" |
       | counterparty | "Tenant" |
       And @invoke element:Weekly in :c
+      And user:tester @login with role of "Counterparty"
       And @invoke element:TheySign in :c
         | signed | true |
+      And user:tester @login with role of "Signatory"
       And @invoke element:WeSign in :c
         | signed | true |
     Then @check :c passed element:Remind
@@ -48,12 +51,15 @@ Feature: Signature Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:signature-collection as :c
       | document | "Licence" |
       | counterparty | "Tenant" |
       And @wait :c passed element:Remind 2 times within 10 seconds
+      And user:tester @login with role of "Counterparty"
       And @invoke element:TheySign in :c
         | signed | true |
+      And user:tester @login with role of "Signatory"
       And @invoke element:WeSign in :c
         | signed | true |
     Then @check :c passed element:Remind 2 times
@@ -78,11 +84,14 @@ Feature: Signature Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:signature-collection as :c
       | document | "NDA" |
       | counterparty | "Vendor" |
+      And user:tester @login with role of "Counterparty"
       And @invoke element:TheySign in :c
         | signed | false |
+      And user:tester @login with role of "DocumentOwner"
       And @invoke element:Owner in :c
     Then @check :c passed element:Declined
       And @check :c passed element:WeSign 0 times
@@ -105,13 +114,17 @@ Feature: Signature Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:signature-collection as :c
       | document | "SOW" |
       | counterparty | "Client" |
+      And user:tester @login with role of "Counterparty"
       And @invoke element:TheySign in :c
         | signed | true |
+      And user:tester @login with role of "Signatory"
       And @invoke element:WeSign in :c
         | signed | false |
+      And user:tester @login with role of "DocumentOwner"
       And @invoke element:Owner in :c
     Then @check :c passed element:WeSign
       And @check :c passed element:Declined
@@ -135,6 +148,7 @@ Feature: Signature Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:signature-collection as :c
       | document | "Old" |
       | counterparty | "Nobody" |

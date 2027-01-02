@@ -14,10 +14,12 @@ Feature: Emergency Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:emergency-response as :c
       | incidentId | "INC-1" |
       | site | "Plant 3" |
       | description | "Boiler pressure alarm" |
+    And user:tester @login with role of "IncidentCommander"
     And @invoke element:Coordinate in :c
     And @invoke element:Recover in :c
     Then @check :c passed element:Page
@@ -39,10 +41,12 @@ Feature: Emergency Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:emergency-response as :c
       | incidentId | "INC-2" |
       | site | "Office" |
       | description | "Printer jammed" |
+    And user:tester @login with role of "ServiceDesk"
     And @invoke element:Standard in :c
     Then @check :c passed element:Routed
       And @check :c passed element:Page 0 times
@@ -61,10 +65,12 @@ Feature: Emergency Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:emergency-response as :c
       | incidentId | "INC-3" |
       | site | "Plant 1" |
       | description | "Smoke from a switchboard" |
+    And user:tester @login with role of "IncidentCommander"
     And @invoke element:Coordinate in :c
     And @invoke element:Recover in :c
     Then @check :c passed element:Page

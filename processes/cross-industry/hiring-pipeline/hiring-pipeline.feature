@@ -18,13 +18,17 @@ Feature: Hiring Pipeline
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:hiring-pipeline as :c
       | role | "Analyst" |
       | headcountApproved | true |
+      And user:tester @login with role of "Recruiter"
       And @invoke element:Screen in :c
         | shortlisted | 3 |
+      And user:tester @login with role of "HiringManager"
       And @invoke element:Interview in :c
         | outcome | "offer" |
+      And user:tester @login with role of "Recruiter"
       And @invoke element:AwaitAnswer in :c
         | accepted | true |
     Then @check :c passed element:Hired
@@ -49,9 +53,11 @@ Feature: Hiring Pipeline
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:hiring-pipeline as :c
       | role | "Designer" |
       | headcountApproved | false |
+      And user:tester @login with role of "Finance"
       And @invoke element:GetHeadcount in :c
         | headcountApproved | false |
     Then @check :c passed element:TellCancelled
@@ -76,22 +82,28 @@ Feature: Hiring Pipeline
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:hiring-pipeline as :c
       | role | "Engineer" |
       | headcountApproved | false |
+      And user:tester @login with role of "Finance"
       And @invoke element:GetHeadcount in :c
         | headcountApproved | true |
+      And user:tester @login with role of "Recruiter"
       And @invoke element:Screen in :c
         | shortlisted | 0 |
       And @invoke element:Screen in :c
         | shortlisted | 2 |
+      And user:tester @login with role of "HiringManager"
       And @invoke element:Interview in :c
         | outcome | "offer" |
       And @invoke element:Lapsed in :c
       And @invoke element:Interview in :c
         | outcome | "offer" |
+      And user:tester @login with role of "Recruiter"
       And @invoke element:AwaitAnswer in :c
         | accepted | false |
+      And user:tester @login with role of "HiringManager"
       And @invoke element:Interview in :c
         | outcome | "no-hire" |
     Then @check :c passed element:GetHeadcount
@@ -117,9 +129,11 @@ Feature: Hiring Pipeline
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:hiring-pipeline as :c
       | role | "Actuary" |
       | headcountApproved | true |
+      And user:tester @login with role of "Recruiter"
       And @invoke element:Screen in :c
         | shortlisted | 0 |
       And @invoke element:Screen in :c

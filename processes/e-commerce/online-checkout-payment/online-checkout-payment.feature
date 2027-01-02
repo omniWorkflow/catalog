@@ -34,6 +34,7 @@ Feature: Online Checkout Payment
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:online-checkout-payment as :c
       | cart | "C-1" |
       | amount | 60 |
@@ -75,6 +76,7 @@ Feature: Online Checkout Payment
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:online-checkout-payment as :c
       | cart | "C-2" |
       | amount | 60 |
@@ -117,6 +119,7 @@ Feature: Online Checkout Payment
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:online-checkout-payment as :c
       | cart | "C-3" |
       | amount | 60 |
@@ -160,6 +163,7 @@ Feature: Online Checkout Payment
       """javascript
       return {};
       """
+    And user:tester @login
     When @start process:online-checkout-payment as :c
       | cart | "C-4" |
       | amount | 60 |

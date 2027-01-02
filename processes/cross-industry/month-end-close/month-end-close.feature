@@ -22,12 +22,15 @@ Feature: Month-End Close
       """javascript
       return {};
       """
+    And user:tester @login with role of "AccountsPayable"
     When @start process:month-end-close as :c
       | period | "2026-11" |
       And @invoke element:CloseAP in :c
         | apClosed | true |
+      And user:tester @login with role of "AccountsReceivable"
       And @invoke element:CloseAR in :c
         | arClosed | true |
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "sign-off" |
     Then @check :c passed element:LockPeriod
@@ -57,21 +60,27 @@ Feature: Month-End Close
       """javascript
       return {};
       """
+    And user:tester @login with role of "AccountsPayable"
     When @start process:month-end-close as :c
       | period | "2026-12" |
       And @invoke element:CloseAP in :c
         | apClosed | true |
+      And user:tester @login with role of "AccountsReceivable"
       And @invoke element:CloseAR in :c
         | arClosed | true |
+      And user:tester @login with role of "Accountant"
       And @invoke element:Investigate in :c
         | explanation | "FX revaluation" |
         | adjustment | 5400 |
       And @invoke element:Late in :c
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "reopen" |
+      And user:tester @login with role of "Accountant"
       And @invoke element:Investigate in :c
         | explanation | "Corrected rate" |
         | adjustment | 5400 |
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "sign-off" |
     Then @check :c passed element:PostAdjustment 2 times
@@ -103,15 +112,19 @@ Feature: Month-End Close
       """javascript
       return {};
       """
+    And user:tester @login with role of "AccountsPayable"
     When @start process:month-end-close as :c
       | period | "2027-01" |
       And @invoke element:CloseAP in :c
         | apClosed | false |
+      And user:tester @login with role of "AccountsReceivable"
       And @invoke element:CloseAR in :c
         | arClosed | true |
     Then @check :c passed element:TrialBalance 0 times
+    And user:tester @login with role of "AccountsPayable"
     When @invoke element:CloseAP in :c
         | apClosed | true |
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "sign-off" |
     Then @check :c passed element:CloseAP 2 times
@@ -140,15 +153,18 @@ Feature: Month-End Close
       """javascript
       return {};
       """
+    And user:tester @login with role of "AccountsPayable"
     When @start process:month-end-close as :c
       | period | "2027-02" |
       And @invoke element:CloseAP in :c
         | apClosed | true |
+      And user:tester @login with role of "AccountsReceivable"
       And @invoke element:CloseAR in :c
         | arClosed | false |
     Then @check :c passed element:TrialBalance 0 times
     When @invoke element:CloseAR in :c
         | arClosed | true |
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "sign-off" |
     Then @check :c passed element:CloseAR 2 times
@@ -176,18 +192,22 @@ Feature: Month-End Close
       """javascript
       return {};
       """
+    And user:tester @login with role of "AccountsPayable"
     When @start process:month-end-close as :c
       | period | "2027-03" |
       And @invoke element:CloseAP in :c
         | apClosed | true |
+      And user:tester @login with role of "AccountsReceivable"
       And @invoke element:CloseAR in :c
         | arClosed | true |
+      And user:tester @login with role of "Accountant"
       And @invoke element:Investigate in :c
         | explanation | "Partial accrual" |
         | adjustment | 400 |
       And @invoke element:Investigate in :c
         | explanation | "Full FX revaluation" |
         | adjustment | 5400 |
+      And user:tester @login with role of "Controller"
       And @invoke element:Review in :c
         | signOff | "sign-off" |
     Then @check :c passed element:Investigate 2 times

@@ -10,12 +10,15 @@ Feature: Supplier Onboarding
       """javascript
       return {"supplierId":"S-1"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Boxco" |
       | category | "goods" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T1" |
         | iban | "GB01" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
     Then @check :c passed element:NoReview
@@ -32,20 +35,27 @@ Feature: Supplier Onboarding
       """javascript
       return {"supplierId":"S-2"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Cloudco" |
       | category | "it-critical" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T2" |
         | iban | "GB02" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | false |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | true |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Fix in :c
         | iban | "GB03" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | true |
     Then @check :c passed element:Security 2 times
@@ -64,20 +74,27 @@ Feature: Supplier Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Leakyco" |
       | category | "it-critical" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T3" |
         | iban | "GB04" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | false |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Fix in :c
         | iban | "GB04" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | false |
     Then @check :c passed element:Security 2 times
@@ -94,20 +111,27 @@ Feature: Supplier Onboarding
       """javascript
       return {"supplierId":"S-5"};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Fixedco" |
       | category | "it-critical" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T5" |
         | iban | "GB05" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | false |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Fix in :c
         | iban | "GB05" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | true |
+      And user:tester @login with role of "InfoSec"
       And @invoke element:Security in :c
         | securityOk | true |
     Then @check :c passed element:Fix 1 times
@@ -123,16 +147,21 @@ Feature: Supplier Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Wrongbankco" |
       | category | "goods" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T6" |
         | iban | "GB06" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | false |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Fix in :c
         | iban | "GB07" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | false |
     Then @check :c passed element:Fix 1 times
@@ -149,12 +178,15 @@ Feature: Supplier Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Quietco" |
       | category | "goods" |
+      And user:tester @login with role of "Supplier"
       And @invoke element:Details in :c
         | taxId | "T8" |
         | iban | "GB08" |
+      And user:tester @login with role of "Finance"
       And @invoke element:Callback in :c
         | bankOk | false |
       And @invoke element:FixSilent in :c
@@ -171,6 +203,7 @@ Feature: Supplier Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Shadyco" |
       | category | "services" |
@@ -187,6 +220,7 @@ Feature: Supplier Onboarding
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:supplier-onboarding as :c
       | supplier | "Slowco" |
       | category | "goods" |

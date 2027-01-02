@@ -14,11 +14,13 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:training-course-request as :c
       | employee | "ana.ruiz" |
       | course | "Fire safety" |
       | cost | 0 |
       | mandatory | true |
+      And user:tester @login with role of "Employee"
       And @invoke element:Attend in :c
         | attended | true |
     Then @check :c passed element:RecordCompletion
@@ -39,15 +41,19 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:training-course-request as :c
       | employee | "tom.lee" |
       | course | "Cloud architecture" |
       | cost | 3500 |
       | mandatory | false |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerApproves in :c
         | decision | "approve" |
+      And user:tester @login with role of "HR"
       And @invoke element:HRApproves in :c
         | hrDecision | "approve" |
+      And user:tester @login with role of "Employee"
       And @invoke element:Attend in :c
         | attended | false |
     Then @check :c passed element:HRApproves
@@ -67,11 +73,13 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:training-course-request as :c
       | employee | "tom.lee" |
       | course | "Golf" |
       | cost | 900 |
       | mandatory | false |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerApproves in :c
         | decision | "reject" |
     Then @check :c passed element:TellDeclined
@@ -92,13 +100,16 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:training-course-request as :c
       | employee | "ana.ruiz" |
       | course | "MBA module" |
       | cost | 8000 |
       | mandatory | false |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerApproves in :c
         | decision | "approve" |
+      And user:tester @login with role of "HR"
       And @invoke element:HRApproves in :c
         | hrDecision | "reject" |
     Then @check :c passed element:TellDeclined
@@ -119,13 +130,16 @@ Feature: Training Course Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:training-course-request as :c
       | employee | "ana.ruiz" |
       | course | "Excel" |
       | cost | 400 |
       | mandatory | false |
+      And user:tester @login with role of "Manager"
       And @invoke element:ManagerApproves in :c
         | decision | "approve" |
+      And user:tester @login with role of "Employee"
       And @invoke element:Attend in :c
         | attended | true |
     Then @check :c passed element:Completed

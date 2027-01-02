@@ -7,6 +7,7 @@ Feature: Initiation
       """javascript
       return {"valid":true};
       """
+    And user:tester @login with role of "ProjectManager"
     When @start process:initiation as :c
     And @invoke element:Charter in :c
     And @invoke element:Kickoff in :c
@@ -19,6 +20,7 @@ Feature: Initiation
       """javascript
       return {"valid": data.revisionDecision === 'resubmit'};
       """
+    And user:tester @login with role of "ProjectManager"
     When @start process:initiation as :c
     And @invoke element:Charter in :c
     And @invoke element:Revise in :c
@@ -33,6 +35,7 @@ Feature: Initiation
       """javascript
       return {"valid":false};
       """
+    And user:tester @login with role of "ProjectManager"
     When @start process:initiation as :c
     And @invoke element:Charter in :c
     And @invoke element:Revise in :c

@@ -29,10 +29,12 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "Cleaning" |
       | budget | 50000 |
       And @invoke element:Closes in :c
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"Shineco":90,"Brightly":70} |
       And @invoke element:StandstillEnds in :c
@@ -69,20 +71,28 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "IT support" |
       | budget | 90000 |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Collect in :c
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"A":80,"B":70} |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Standstill in :c
         | challenged | true |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | upheld | true |
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"A":75,"B":85} |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Standstill in :c
         | challenged | true |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | upheld | false |
       And @invoke element:StandstillEnds in :c
@@ -117,9 +127,11 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "Catering" |
       | budget | 20000 |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Collect in :c
       And @invoke element:Collect in :c
     Then @check :c passed element:Retry
@@ -154,12 +166,16 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "Security" |
       | budget | 40000 |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Collect in :c
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"A":60,"B":70} |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Standstill in :c
         | challenged | false |
     Then @check :c passed element:Award 0 times
@@ -191,14 +207,19 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "Printing" |
       | budget | 30000 |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Collect in :c
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"A":60,"B":70} |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Standstill in :c
         | challenged | true |
+      And user:tester @login with role of "Legal"
       And @invoke element:Legal in :c
         | upheld | false |
     Then @check :c passed element:Legal
@@ -231,10 +252,13 @@ Feature: Tender
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:tender as :c
       | title | "Transport" |
       | budget | 60000 |
+      And user:tester @login with role of "Procurement"
       And @invoke element:Collect in :c
+      And user:tester @login with role of "Panel"
       And @invoke element:Technical in :c
         | techScores | {"A":90,"B":80} |
       And @invoke element:StandstillEnds in :c

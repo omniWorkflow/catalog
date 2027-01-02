@@ -2,6 +2,7 @@ Feature: hungry
   A recipe is chosen and a salad prepared, then the pasta or the steak cooked, and the meal eaten.
 
   Scenario: Pasta
+    Given user:tester @login
     When @start process:hungry as :h
       And @invoke element:UserTask_1a8i191 in :h
         | meal | "pasta" |
@@ -13,6 +14,7 @@ Feature: hungry
       And @check :h status is "end"
 
   Scenario: Steak
+    Given user:tester @login
     When @start process:hungry as :h
       And @invoke element:UserTask_1a8i191 in :h
         | meal | "steak" |
@@ -23,6 +25,7 @@ Feature: hungry
       And @check :h status is "end"
 
   Scenario: A dish not on the menu: nothing is cooked
+    Given user:tester @login
     When @start process:hungry as :h
       And @invoke element:UserTask_1a8i191 in :h
         | meal | "pizza" |

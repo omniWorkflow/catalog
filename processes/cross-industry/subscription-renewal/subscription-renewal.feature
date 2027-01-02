@@ -18,6 +18,7 @@ Feature: Subscription Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-renewal as :c
       | account | "A-1" |
       | price | 1200 |
@@ -44,9 +45,11 @@ Feature: Subscription Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-renewal as :c
       | account | "A-2" |
       | price | 1200 |
+      And user:tester @login with role of "AccountManager"
       And @invoke element:Call in :c
         | outcome | "renew" |
         | price | 1000 |
@@ -73,9 +76,11 @@ Feature: Subscription Renewal
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:subscription-renewal as :c
       | account | "A-3" |
       | price | 600 |
+      And user:tester @login with role of "AccountManager"
       And @invoke element:Call in :c
         | outcome | "churn" |
     Then @check :c passed element:Churned

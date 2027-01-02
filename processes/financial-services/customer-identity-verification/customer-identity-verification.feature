@@ -22,6 +22,7 @@ Feature: Customer Identity Verification
       """javascript
       return {"accountNumber":"001"};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Ann Lee" |
       | kind | "person" |
@@ -54,12 +55,15 @@ Feature: Customer Identity Verification
       """javascript
       return {"accountNumber":"002"};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Lee Ltd" |
       | kind | "business" |
       | country | "GB" |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Owners in :c
         | owners | 5 |
+      And user:tester @login with role of "Onboarding"
       And @invoke element:SecondDoc in :c
         | verified | true |
     Then @check :c passed element:Owners
@@ -90,10 +94,12 @@ Feature: Customer Identity Verification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Min Ister" |
       | kind | "person" |
       | country | "XX" |
+      And user:tester @login with role of "Compliance"
       And @invoke element:Edd in :c
         | verified | false |
     Then @check :c passed element:Edd
@@ -124,6 +130,7 @@ Feature: Customer Identity Verification
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Bad Actor" |
       | kind | "person" |
@@ -152,12 +159,14 @@ Feature: Customer Identity Verification
       """javascript
       return {"accountNumber":"009"};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Ann Lee" |
       | kind | "person" |
       | country | "GB" |
     Then @check :c passed element:Open 0 times
       And @check :c data.risk is "high"
+    And user:tester @login with role of "Compliance"
     When @invoke element:Edd in :c
         | verified | true |
     Then @check :c passed element:Record
@@ -185,6 +194,7 @@ Feature: Customer Identity Verification
       """javascript
       return {"accountNumber":"009"};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Ann Lee" |
       | kind | "person" |
@@ -214,13 +224,16 @@ Feature: Customer Identity Verification
       """javascript
       return {"accountNumber":"009"};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-identity-verification as :c
       | name | "Lee Ltd" |
       | kind | "business" |
       | country | "GB" |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Owners in :c
     Then @check :c passed element:Open 0 times
       And @check :c data.risk is "medium"
+    And user:tester @login with role of "Onboarding"
     When @invoke element:SecondDoc in :c
         | verified | false |
     Then @check :c passed element:TellDeclined

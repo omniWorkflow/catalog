@@ -8,6 +8,7 @@ Feature: invoicing
         | billableHours | 32 |
     Then @check :i passed element:ServiceTask_0hxiufq
       And @check :i element:UserTask_0wx3tbo status is "wait"
+    And user:tester @login
     When @invoke element:UserTask_0wx3tbo in :i
       And @invoke element:UserTask_18i4l0w in :i
     Then @check :i passed element:ReceiveTask_16xzizy
@@ -22,6 +23,7 @@ Feature: invoicing
         | billableHours | 12 |
       And @invoke element:IntermediateCatchEvent_0i2rmds in :i
     Then @check :i passed element:ServiceTask_01jk7ub 1 times
+    And user:tester @login
     When @invoke element:UserTask_0wx3tbo in :i
       And @invoke element:UserTask_18i4l0w in :i
     Then @check :i passed element:EndEvent_1b1au5y
@@ -42,6 +44,7 @@ Feature: invoicing
     Then @check :i passed element:ServiceTask_01jk7ub 3 times
     When @invoke element:IntermediateCatchEvent_0i2rmds in :i
     Then @check :i passed element:ServiceTask_01jk7ub 3 times
+    And user:tester @login
     When @invoke element:ReferToCollections in :i
     Then @check :i passed element:ReferredToCollections
       And @check :i passed element:EndEvent_1b1au5y 0 times

@@ -2,6 +2,7 @@ Feature: buy-used-car
   A used car is bought, then repaired, cleaned, both or neither (an inclusive gateway), then driven.
 
   Scenario: Needs both: repaired and cleaned, then driven
+    Given user:tester @login
     When @start process:buy-used-car as :c
       And @invoke element:UserTask_1o1bvub in :c
         | needsRepairs | true |
@@ -16,6 +17,7 @@ Feature: buy-used-car
       And @check :c status is "end"
 
   Scenario: Needs cleaning only
+    Given user:tester @login
     When @start process:buy-used-car as :c
       And @invoke element:UserTask_1o1bvub in :c
         | needsRepairs | false |
@@ -27,6 +29,7 @@ Feature: buy-used-car
       And @check :c status is "end"
 
   Scenario: Nothing needed: driven at once
+    Given user:tester @login
     When @start process:buy-used-car as :c
       And @invoke element:UserTask_1o1bvub in :c
         | needsRepairs | false |

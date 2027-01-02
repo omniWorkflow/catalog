@@ -18,10 +18,12 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-1" |
       | customer | "Acme" |
       | amount | 500 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Wait in :c
         | paid | true |
     Then @check :c passed element:Settled
@@ -47,14 +49,17 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-2" |
       | customer | "Beta" |
       | amount | 500 |
       And @invoke element:TenDays in :c
       And @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "promise" |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Promise in :c
     Then @check :c passed element:Call
       And @check :c passed element:Promise
@@ -80,13 +85,16 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-3" |
       | customer | "Gamma" |
       | amount | 900 |
+      And user:tester @login with role of "CreditControl"
       And @invoke element:Wait in :c
         | paid | false |
       And @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "promise" |
       And @invoke element:Broken in :c
@@ -111,14 +119,17 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-4" |
       | customer | "Delta" |
       | amount | 300 |
       And @invoke element:TenDays in :c
       And @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "dispute" |
+      And user:tester @login with role of "AccountManager"
       And @invoke element:Dispute in :c
         | creditNote | true |
     Then @check :c passed element:Credited
@@ -141,12 +152,14 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-5" |
       | customer | "Eps" |
       | amount | 300 |
       And @invoke element:TenDays in :c
       And @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "no-contact" |
     Then @check :c passed element:Referred
@@ -162,19 +175,23 @@ Feature: Overdue Payment Collection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:overdue-payment-collection as :c
       | invoice | "I-6" |
       | customer | "Zeta" |
       | amount | 300 |
       And @invoke element:TenDays in :c
       And @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "dispute" |
+      And user:tester @login with role of "AccountManager"
       And @invoke element:Dispute in :c
         | creditNote | false |
     Then @check :c passed element:Credited 0 times
       And @check :c passed element:Remind 3 times
     When @invoke element:TenDays in :c
+      And user:tester @login with role of "Collector"
       And @invoke element:Call in :c
         | outcome | "no-contact" |
     Then @check :c passed element:Referred

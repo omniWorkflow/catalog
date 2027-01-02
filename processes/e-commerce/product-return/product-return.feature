@@ -26,11 +26,13 @@ Feature: Product Return
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-return as :c
       | orderNumber | "SO-1" |
       | reason | "changed-mind" |
       | daysSincePurchase | 10 |
       | price | 80 |
+      And user:tester @login with role of "Warehouse"
       And @invoke element:AwaitParcel in :c
       And @invoke element:Inspect in :c
         | condition | "resellable" |
@@ -65,11 +67,13 @@ Feature: Product Return
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-return as :c
       | orderNumber | "SO-2" |
       | reason | "faulty" |
       | daysSincePurchase | 90 |
       | price | 120 |
+      And user:tester @login with role of "Warehouse"
       And @invoke element:AwaitParcel in :c
       And @invoke element:Inspect in :c
         | condition | "damaged" |
@@ -102,6 +106,7 @@ Feature: Product Return
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-return as :c
       | orderNumber | "SO-3" |
       | reason | "changed-mind" |
@@ -136,6 +141,7 @@ Feature: Product Return
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:product-return as :c
       | orderNumber | "SO-4" |
       | reason | "wrong-item" |

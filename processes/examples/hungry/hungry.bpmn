@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:signavio="http://www.signavio.com" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sid-38422fae-e03e-43a3-bef4-bd33b32041b2" targetNamespace="http://www.signavio.com/bpmn20" exporter="Signavio Process Editor, http://www.signavio.com" exporterVersion="7.9.1" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100501/BPMN20.xsd">
+<definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:owf="http://omniworkflow.com/schema/owf/1.0" xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:signavio="http://www.signavio.com" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="sid-38422fae-e03e-43a3-bef4-bd33b32041b2" targetNamespace="http://www.signavio.com/bpmn20" exporter="Signavio Process Editor, http://www.signavio.com" exporterVersion="7.9.1" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100501/BPMN20.xsd">
   <collaboration id="Collaboration_09pzcc5">
     <participant id="Participant_0yxylks" name="Hungry" processRef="sid-c8371393-9f09-410b-bd7f-b4838b26f391" />
   </collaboration>
@@ -79,6 +79,11 @@
       </extensionElements>
     </sequenceFlow>
     <userTask id="UserTask_1a8i191" name="choose recipe"><documentation>A recipe is chosen: pasta or steak (anything else is not on the menu, and nothing is cooked).</documentation>
+      <extensionElements>
+        <camunda:formData>
+          <camunda:formField id="meal" label="Meal" type="string" />
+        </camunda:formData>
+      </extensionElements>
       <incoming>sid-FFF01EF7-1FEC-4B83-986C-018858D97835</incoming>
       <outgoing>sid-5244058D-4A1C-49C7-A975-3D2AF4BFAFE0</outgoing>
     </userTask>

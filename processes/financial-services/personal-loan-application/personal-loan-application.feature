@@ -14,11 +14,13 @@ Feature: Personal Loan Application
       """javascript
       return {"loanAccount":"L-1"};
       """
+    And user:tester @login with role of "System"
     When @start process:personal-loan-application as :c
       | applicant | "ann" |
       | amount | 10000 |
       | months | 36 |
       | monthlyIncome | 3000 |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Offer in :c
         | signed | true |
     Then @check :c passed element:Funded
@@ -40,6 +42,7 @@ Feature: Personal Loan Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:personal-loan-application as :c
       | applicant | "bob" |
       | amount | 30000 |
@@ -62,14 +65,18 @@ Feature: Personal Loan Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:personal-loan-application as :c
       | applicant | "cy" |
       | amount | 15000 |
       | months | 48 |
       | monthlyIncome | 2500 |
+      And user:tester @login with role of "Underwriter"
       And @invoke element:Underwrite in :c
         | decision | "documents" |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Documents in :c
+      And user:tester @login with role of "Underwriter"
       And @invoke element:Underwrite in :c
         | decision | "approve" |
       And @invoke element:OfferLapses in :c
@@ -91,11 +98,13 @@ Feature: Personal Loan Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:personal-loan-application as :c
       | applicant | "di" |
       | amount | 15000 |
       | months | 48 |
       | monthlyIncome | 2500 |
+      And user:tester @login with role of "Underwriter"
       And @invoke element:Underwrite in :c
         | decision | "decline" |
     Then @check :c passed element:Underwrite
@@ -115,11 +124,13 @@ Feature: Personal Loan Application
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:personal-loan-application as :c
       | applicant | "ed" |
       | amount | 5000 |
       | months | 24 |
       | monthlyIncome | 4000 |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Offer in :c
         | signed | false |
     Then @check :c passed element:NotSigned

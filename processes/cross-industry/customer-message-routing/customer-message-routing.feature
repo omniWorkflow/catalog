@@ -10,9 +10,11 @@ Feature: Customer Message Routing
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-message-routing as :c
       | from | "ann" |
       | text | "Charged twice" |
+      And user:tester @login with role of "Billing"
       And @invoke element:Billing in :c
     Then @check :c passed element:Billing
       And @check :c passed element:Answered
@@ -29,9 +31,11 @@ Feature: Customer Message Routing
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-message-routing as :c
       | from | "bob" |
       | text | "Site down" |
+      And user:tester @login with role of "TechSupport"
       And @invoke element:Technical in :c
     Then @check :c passed element:Flag
       And @check :c passed element:Technical
@@ -46,11 +50,14 @@ Feature: Customer Message Routing
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-message-routing as :c
       | from | "cy" |
       | text | "Hmm" |
+      And user:tester @login with role of "Dispatcher"
       And @invoke element:Triage in :c
         | topic | "sales" |
+      And user:tester @login with role of "Sales"
       And @invoke element:Sales in :c
     Then @check :c passed element:Triage
       And @check :c passed element:Sales
@@ -66,9 +73,11 @@ Feature: Customer Message Routing
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:customer-message-routing as :c
       | from | "dee" |
       | text | "Can we partner?" |
+      And user:tester @login with role of "Sales"
       And @invoke element:Sales in :c
     Then @check :c passed element:Sales
       And @check :c passed element:Triage 0 times

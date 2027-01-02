@@ -10,7 +10,9 @@ Feature: Deliverable Acceptance
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:deliverable-acceptance as :c
+    And user:tester @login with role of "Client"
     And @invoke element:Review in :c
       | accepted | true |
     Then @check :c passed element:AcceptedEnd
@@ -26,9 +28,12 @@ Feature: Deliverable Acceptance
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:deliverable-acceptance as :c
+    And user:tester @login with role of "ProjectTeam"
     And @invoke element:Correct in :c
       | resubmit | true |
+    And user:tester @login with role of "Client"
     And @invoke element:Review in :c
       | accepted | true |
     Then @check :c passed element:Validate 2 times
@@ -46,7 +51,9 @@ Feature: Deliverable Acceptance
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:deliverable-acceptance as :c
+    And user:tester @login with role of "ProjectTeam"
     And @invoke element:Correct in :c
       | resubmit | false |
     Then @check :c passed element:Correction
@@ -63,11 +70,15 @@ Feature: Deliverable Acceptance
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:deliverable-acceptance as :c
+    And user:tester @login with role of "Client"
     And @invoke element:Review in :c
       | accepted | false |
+    And user:tester @login with role of "ProjectTeam"
     And @invoke element:Rework in :c
       | resubmit | true |
+    And user:tester @login with role of "Client"
     And @invoke element:Review in :c
       | accepted | true |
     Then @check :c passed element:Validate 2 times
@@ -85,9 +96,12 @@ Feature: Deliverable Acceptance
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:deliverable-acceptance as :c
+    And user:tester @login with role of "Client"
     And @invoke element:Review in :c
       | accepted | false |
+    And user:tester @login with role of "ProjectTeam"
     And @invoke element:Rework in :c
       | resubmit | false |
     Then @check :c passed element:ReworkEnd

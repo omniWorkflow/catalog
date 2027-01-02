@@ -22,10 +22,12 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "ann" |
       | course | "CS" |
       | points | 136 |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Accept in :c
         | scholarship | false |
       And @invoke element:Fee in :c
@@ -56,12 +58,15 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "bob" |
       | course | "CS" |
       | points | 122 |
+      And user:tester @login with role of "AdmissionsTutor"
       And @invoke element:Tutor in :c
         | decision | "offer" |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Accept in :c
         | scholarship | true |
     Then @check :c passed element:Tutor
@@ -90,10 +95,12 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "cy" |
       | course | "Med" |
       | points | 140 |
+      And user:tester @login with role of "AdmissionsTutor"
       And @invoke element:Tutor in :c
         | decision | "reject" |
     Then @check :c passed element:Rejected
@@ -120,6 +127,7 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "di" |
       | course | "Med" |
@@ -149,6 +157,7 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "ed" |
       | course | "CS" |
@@ -180,10 +189,12 @@ Feature: Student Enrolment
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:student-enrolment as :c
       | applicant | "flo" |
       | course | "CS" |
       | points | 128 |
+      And user:tester @login with role of "Applicant"
       And @invoke element:Accept in :c
         | scholarship | true |
     Then @check :c passed element:Tutor 0 times

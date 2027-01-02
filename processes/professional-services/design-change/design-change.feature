@@ -14,7 +14,9 @@ Feature: Design Change
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design-change as :c
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Approve in :c
       | approved | true |
     Then @check :c passed element:Applied
@@ -33,7 +35,9 @@ Feature: Design Change
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design-change as :c
+    And user:tester @login with role of "EngineeringLead"
     And @invoke element:Approve in :c
       | approved | false |
     Then @check :c passed element:RecordRejection
@@ -54,6 +58,7 @@ Feature: Design Change
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design-change as :c
     Then @check :c passed element:Approve 0 times
       And @check :c passed element:Applied
@@ -72,8 +77,10 @@ Feature: Design Change
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:design-change as :c
     Then @check :c passed element:Update 0 times
+    And user:tester @login with role of "EngineeringLead"
     When @invoke element:Approve in :c
       | approved | true |
     Then @check :c passed element:Applied

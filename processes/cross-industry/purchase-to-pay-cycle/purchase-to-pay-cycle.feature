@@ -26,11 +26,13 @@ Feature: Purchase-to-Pay Cycle
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-to-pay-cycle as :c
       | item | "Laptop" |
       | quantity | 2 |
       | unitPrice | 900 |
       | costCentre | "IT" |
+      And user:tester @login with role of "Warehouse"
       And @invoke element:ReceiveGoods in :c
         | receivedQuantity | 2 |
     Then @check :c passed element:Paid
@@ -64,15 +66,19 @@ Feature: Purchase-to-Pay Cycle
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-to-pay-cycle as :c
       | item | "Chairs" |
       | quantity | 10 |
       | unitPrice | 150 |
       | costCentre | "Ops" |
+      And user:tester @login with role of "BudgetOwner"
       And @invoke element:ApproveSpend in :c
         | decision | "approve" |
+      And user:tester @login with role of "Warehouse"
       And @invoke element:ReceiveGoods in :c
         | receivedQuantity | 8 |
+      And user:tester @login with role of "AccountsPayable"
       And @invoke element:Resolve in :c
         | resolution | "pay-for-received" |
     Then @check :c passed element:ApproveSpend
@@ -107,11 +113,13 @@ Feature: Purchase-to-Pay Cycle
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-to-pay-cycle as :c
       | item | "Server" |
       | quantity | 1 |
       | unitPrice | 20000 |
       | costCentre | "IT" |
+      And user:tester @login with role of "BudgetOwner"
       And @invoke element:ApproveSpend in :c
         | decision | "reject" |
     Then @check :c passed element:TellRequester
@@ -144,14 +152,17 @@ Feature: Purchase-to-Pay Cycle
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-to-pay-cycle as :c
       | item | "Paper" |
       | quantity | 50 |
       | unitPrice | 5 |
       | costCentre | "Admin" |
       And @invoke element:Chase in :c
+      And user:tester @login with role of "Warehouse"
       And @invoke element:ReceiveGoods in :c
         | receivedQuantity | 20 |
+      And user:tester @login with role of "AccountsPayable"
       And @invoke element:Resolve in :c
         | resolution | "cancel-order" |
     Then @check :c passed element:ChaseSupplier
@@ -186,13 +197,16 @@ Feature: Purchase-to-Pay Cycle
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:purchase-to-pay-cycle as :c
       | item | "Chairs" |
       | quantity | 10 |
       | unitPrice | 150 |
       | costCentre | "Ops" |
+      And user:tester @login with role of "Warehouse"
       And @invoke element:ReceiveGoods in :c
         | receivedQuantity | 12 |
+      And user:tester @login with role of "AccountsPayable"
       And @invoke element:Resolve in :c
         | resolution | "pay-for-received" |
     Then @check :c passed element:Reprice

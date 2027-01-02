@@ -14,7 +14,9 @@ Feature: Site Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:site-inspection as :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
       | defects | false |
     Then @check :c passed element:Closed
@@ -33,11 +35,15 @@ Feature: Site Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:site-inspection as :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
       | defects | true |
+    And user:tester @login with role of "SiteManager"
     And @invoke element:Corrective in :c
     Then @check :c passed element:Reinspect
+    And user:tester @login with role of "Inspector"
     When @invoke element:Inspect in :c
       | defects | false |
     Then @check :c passed element:Inspect 2 times
@@ -57,13 +63,19 @@ Feature: Site Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:site-inspection as :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
       | defects | true |
+    And user:tester @login with role of "SiteManager"
     And @invoke element:Corrective in :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
       | defects | true |
+    And user:tester @login with role of "SiteManager"
     And @invoke element:Corrective in :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
       | defects | false |
     Then @check :c passed element:Corrective 2 times
@@ -84,6 +96,8 @@ Feature: Site Inspection
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:site-inspection as :c
+    And user:tester @login with role of "Inspector"
     And @invoke element:Inspect in :c
     Then @check :c element:Corrective status is "wait"

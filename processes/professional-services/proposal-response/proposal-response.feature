@@ -16,23 +16,32 @@ Feature: Proposal Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "BidManager"
     When @start process:proposal-response as :c
       | buyer | "City" |
       | value | 400000 |
       And @invoke element:GoNoGo in :c
         | go | true |
         | winChance | 40 |
+      And user:tester @login with role of "SolutionsEngineer"
       And @invoke element:Solution in :c
+      And user:tester @login with role of "Finance"
       And @invoke element:Pricing in :c
         | price | 380000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Terms in :c
         | exceptions | "none" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Assemble in :c
+      And user:tester @login with role of "Executive"
       And @invoke element:SignOff in :c
         | decision | "reject" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Rework in :c
+      And user:tester @login with role of "Executive"
       And @invoke element:SignOff in :c
         | decision | "approve" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Outcome in :c
         | won | true |
     Then @check :c passed element:SignOff 2 times
@@ -55,20 +64,27 @@ Feature: Proposal Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "BidManager"
     When @start process:proposal-response as :c
       | buyer | "Port" |
       | value | 90000 |
       And @invoke element:GoNoGo in :c
         | go | true |
         | winChance | 20 |
+      And user:tester @login with role of "SolutionsEngineer"
       And @invoke element:Solution in :c
+      And user:tester @login with role of "Finance"
       And @invoke element:Pricing in :c
         | price | 85000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Terms in :c
         | exceptions | "liability cap" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Assemble in :c
+      And user:tester @login with role of "Executive"
       And @invoke element:SignOff in :c
         | decision | "approve" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Outcome in :c
         | won | false |
     Then @check :c passed element:LostEnd
@@ -88,6 +104,7 @@ Feature: Proposal Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "BidManager"
     When @start process:proposal-response as :c
       | buyer | "Far" |
       | value | 10000 |
@@ -109,17 +126,22 @@ Feature: Proposal Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "BidManager"
     When @start process:proposal-response as :c
       | buyer | "Late" |
       | value | 50000 |
       And @invoke element:GoNoGo in :c
         | go | true |
         | winChance | 50 |
+      And user:tester @login with role of "SolutionsEngineer"
       And @invoke element:Solution in :c
+      And user:tester @login with role of "Finance"
       And @invoke element:Pricing in :c
         | price | 48000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Terms in :c
         | exceptions | "" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Assemble in :c
       And @invoke element:Deadline in :c
     Then @check :c passed element:Missed
@@ -140,18 +162,24 @@ Feature: Proposal Response
       """javascript
       return {};
       """
+    And user:tester @login with role of "BidManager"
     When @start process:proposal-response as :c
       | buyer | "Slow" |
       | value | 70000 |
       And @invoke element:GoNoGo in :c
         | go | true |
         | winChance | 30 |
+      And user:tester @login with role of "SolutionsEngineer"
       And @invoke element:Solution in :c
+      And user:tester @login with role of "Finance"
       And @invoke element:Pricing in :c
         | price | 65000 |
+      And user:tester @login with role of "Legal"
       And @invoke element:Terms in :c
         | exceptions | "" |
+      And user:tester @login with role of "BidManager"
       And @invoke element:Assemble in :c
+      And user:tester @login with role of "Executive"
       And @invoke element:SignOff in :c
         | decision | "reject" |
       And @invoke element:ReworkDeadline in :c

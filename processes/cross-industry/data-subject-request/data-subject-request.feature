@@ -26,6 +26,7 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "ann" |
       | kind | "access" |
@@ -61,13 +62,16 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "bob" |
       | kind | "correct" |
       And @invoke element:Verify in :c
         | verified | true |
+      And user:tester @login with role of "DataOwner"
       And @invoke element:Correct in :c
       And @invoke element:Warn in :c
+      And user:tester @login with role of "PrivacyTeam"
       And @invoke element:Reply in :c
     Then @check :c passed element:Correct
       And @check :c passed element:SendWarn
@@ -99,6 +103,7 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "cy" |
       | kind | "erase" |
@@ -135,6 +140,7 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "di" |
       | kind | "erase" |
@@ -172,6 +178,7 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "ed" |
       | kind | "access" |
@@ -207,6 +214,7 @@ Feature: Data Subject Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "PrivacyTeam"
     When @start process:data-subject-request as :c
       | person | "fay" |
       | kind | "access" |

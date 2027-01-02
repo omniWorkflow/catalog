@@ -9,6 +9,11 @@
       <bpmn2:outgoing>SequenceFlow_0djrlc3</bpmn2:outgoing>
     </bpmn2:userTask>
     <bpmn2:startEvent id="StartEvent_1" name="Start Recommendation">
+      <bpmn2:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="clients" label="Clients" type="string" />
+        </camunda:formData>
+      </bpmn2:extensionElements>
       <bpmn2:outgoing>SequenceFlow_1ewqdci</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:serviceTask id="Task_1r34cck" name="Get Clients"><bpmn2:documentation>Finds the clients the recommendation concerns.</bpmn2:documentation>

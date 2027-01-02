@@ -10,7 +10,9 @@ Feature: Resolution Execution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:resolution-execution as :c
+    And user:tester @login with role of "ResolutionOwner"
     And @invoke element:Execute in :c
     Then @check :c passed element:Publish
       And @check :c passed element:Executed
@@ -25,6 +27,7 @@ Feature: Resolution Execution
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:resolution-execution as :c
     Then @check :c passed element:Blocked
       And @check :c passed element:Execute 0 times

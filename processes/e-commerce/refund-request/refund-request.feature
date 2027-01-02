@@ -22,6 +22,7 @@ Feature: Refund Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:refund-request as :c
       | orderNumber | "SO-1" |
       | amount | 60 |
@@ -53,12 +54,15 @@ Feature: Refund Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:refund-request as :c
       | orderNumber | "SO-2" |
       | amount | 800 |
       | method | "store-credit" |
+      And user:tester @login with role of "FraudTeam"
       And @invoke element:FraudReview in :c
         | legitimate | true |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "approve" |
     Then @check :c passed element:FraudReview
@@ -88,10 +92,12 @@ Feature: Refund Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:refund-request as :c
       | orderNumber | "SO-3" |
       | amount | 300 |
       | method | "card" |
+      And user:tester @login with role of "FraudTeam"
       And @invoke element:FraudReview in :c
         | legitimate | false |
     Then @check :c passed element:TellRefused
@@ -120,10 +126,12 @@ Feature: Refund Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:refund-request as :c
       | orderNumber | "SO-4" |
       | amount | 2000 |
       | method | "card" |
+      And user:tester @login with role of "Supervisor"
       And @invoke element:Supervisor in :c
         | decision | "reject" |
     Then @check :c passed element:TellRefused
@@ -152,12 +160,14 @@ Feature: Refund Request
       """javascript
       return {};
       """
+    And user:tester @login with role of "System"
     When @start process:refund-request as :c
       | orderNumber | "SO-5" |
       | amount | 40 |
       | method | "card" |
     Then @check :c passed element:ToCard 0 times
       And @check :c passed element:FraudReview
+    And user:tester @login with role of "FraudTeam"
     When @invoke element:FraudReview in :c
         | legitimate | true |
     Then @check :c passed element:ToCard
